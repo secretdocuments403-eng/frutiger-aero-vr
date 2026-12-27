@@ -212,7 +212,7 @@ if(text!==shown){shown=text;const c=cv.getContext('2d'),[a,b]=text.split('|');
  document.getElementById('s').textContent=a+' · '+b;}}
 
 // movement tuning: arm reach, flick-jump boost and speed limits (metres, seconds)
-const GT={reach:1.2,boost:1.5,minJump:.3,maxJump:8.5,handR:.09,maxStretch:1,snap:Math.PI/4,eye:1};
+const GT={reach:1.2,boost:1.5,minJump:.3,maxJump:8.5,handR:.09,maxStretch:1,snap:Math.PI/4,eye:.82};
 // how far the view is lowered in a level, so a standing player can reach the floor
 let standing=0,drop=0;
 const headQ=new THREE.Quaternion(),UP=V(0,1,0);
@@ -263,7 +263,7 @@ else{vel.y-=9.8*dt;rig.position.addScaledVector(vel,dt);
 const hp=head.clone().add(rig.position),fix=collide(hp,.2);
 if(fix.lengthSq()){rig.position.add(fix);const n=fix.normalize(),into=vel.dot(n);if(into<0)vel.addScaledVector(n,-into);}
 // keep the head at least 0.7 m above the floor
-const low=.7-(rig.position.y+head.y);if(low>0){rig.position.y+=low;if(vel.y<0)vel.y=0;}
+const low=.5-(rig.position.y+head.y);if(low>0){rig.position.y+=low;if(vel.y<0)vel.y=0;}
 if(planted){hist.push({d:rig.position.clone().sub(start),t:dt});let time=hist.reduce((a,s)=>a+s.t,0);while(hist.length>1&&time>.1)time-=hist.shift().t;}
 wasPlanted=planted>0;
 const l=hands[0];wrist.visible=l.on;wrist.position.copy(l.mesh.position).y+=.14;wrist.lookAt(head.clone().add(rig.position));}
@@ -520,7 +520,7 @@ setInterval(()=>{if(!ws||ws.readyState!==1)return;
  ws.send(JSON.stringify({room:playing?level:0,h:arr(rig.position.clone().add(head)),yaw:+e.y.toFixed(2),l:hand(0),r:hand(1)}));},66);
 // setInterval keeps running inside a VR session
 setInterval(()=>{for(const a of others.values()){const p=a.to,k=a.fresh?1:.4;a.fresh=false;
-  a.g.position.lerp(new THREE.Vector3(p.h[0],p.h[1]-1,p.h[2]),k);a.g.rotation.y=p.yaw+Math.PI;
+  a.g.position.lerp(new THREE.Vector3(p.h[0],p.h[1]-.85,p.h[2]),k);a.g.rotation.y=p.yaw+Math.PI;
   [p.l,p.r].forEach((v,i)=>{const h=a.hands[i];h.visible=!!v;if(v){h.position.lerp(new THREE.Vector3(...v),k);h.rotation.y=p.yaw;}});}
  tagEl.textContent=online?'Players online: '+online:'Connecting to other players…';},33);
 connect();})();
