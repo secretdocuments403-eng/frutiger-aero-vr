@@ -76,40 +76,68 @@ const bubbleMat=new THREE.SpriteMaterial({map:bubbleTex,transparent:true,depthWr
 const bubbles=Array.from({length:40},(_,i)=>{const b=new THREE.Sprite(bubbleMat),s=.25+(i%5)*.13;b.scale.set(s,s,1);b.position.set((i*17.3)%54-27,(i*1.9)%10+.5,(i*29.7)%54-27);arenaG.add(b);return b;});
 const shadeTex=paint(64,64,c=>{const g=c.createRadialGradient(32,32,2,32,32,31);g.addColorStop(0,'rgba(0,20,40,.5)');g.addColorStop(1,'rgba(0,20,40,0)');c.fillStyle=g;c.fillRect(0,0,64,64);});
 function shade(size){const m=new THREE.Mesh(new THREE.PlaneGeometry(size,size),new THREE.MeshBasicMaterial({map:shadeTex,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;scene.add(m);return m;}
-// horror section: the empty pastel mall (level 3). The monster goes in here later.
+// horror section: the pastel mall (level 3), a long hall with 40 rooms off it
 const mallG=new THREE.Group();mallG.visible=false;scene.add(mallG);
-const mallBoxes=[[-8,8,-1,0,-60,6],[-9,-8,0,8,-60,6],[8,9,0,8,-60,6],[-8,8,0,8,-61,-60],[-8,8,0,8,6,7]].map(([a,b,c,d,e,f])=>new THREE.Box3(V(a,c,e),V(b,d,f)));
+const mallBoxes=[];
+function solid(x0,x1,y0,y1,z0,z1){mallBoxes.push(new THREE.Box3(V(x0,y0,z0),V(x1,y1,z1)));}
 const flickers=[];
-{const lam=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o));
+{const lam=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o)),basic=c=>new THREE.MeshBasicMaterial({color:c});
  const tileCanvas=(cols,pick,grout)=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),w=256/cols;
   for(let i=0;i<cols;i++)for(let k=0;k<cols;k++){g.fillStyle=pick(i,k);g.fillRect(i*w,k*w,w,w);g.strokeStyle=grout;g.lineWidth=2;g.strokeRect(i*w,k*w,w,w);}
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=R.capabilities.getMaxAnisotropy();return t;};
  const floorCols=['#e8776b','#f2cc4a','#2f9d70','#4f83c9','#a98fd0','#eea3a0','#aab4cc','#8cc9b8'];
- const floorTex=tileCanvas(8,(i,k)=>floorCols[(i*5+k*3+((i*k)%4))%8],'#d8c8c8');floorTex.repeat.set(2.5,10.3);
- // the floor is slightly see-through, with a mirrored copy of the hall underneath to look freshly polished
- const floor=new THREE.Mesh(new THREE.PlaneGeometry(16,66),lam(0xdddddd,{map:floorTex,transparent:true,opacity:.8}));floor.rotation.x=-Math.PI/2;floor.position.set(0,.006,-27);mallG.add(floor);
- const props=new THREE.Group();mallG.add(props);
- const pink=lam(0xf2a9bb),cream=lam(0xe8dcd4),dark=new THREE.MeshBasicMaterial({color:0x1c1420});
- const add=(geo,m,x,y,z,ry=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.y=ry;props.add(o);return o;};
+ const floorTex=tileCanvas(8,(i,k)=>floorCols[(i*5+k*3+((i*k)%4))%8],'#d8c8c8');floorTex.repeat.set(9.4,15.6);
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(60,100),lam(0xdddddd,{map:floorTex,transparent:true,opacity:.8}));floor.rotation.x=-Math.PI/2;floor.position.set(0,.006,-44);mallG.add(floor);
+ // every static piece is collected by material and merged, so the headset only draws a handful of objects
+ const parts=new Map();
+ const add=(geo,m,x,y,z,ry=0,rx=0)=>{const o=new THREE.Object3D();o.position.set(x,y,z);o.rotation.set(rx,ry,0);o.updateMatrix();
+  const q=new THREE.BufferGeometry().copy(geo.index?geo.toNonIndexed():geo);q.applyMatrix4(o.matrix);if(!parts.has(m))parts.set(m,[]);parts.get(m).push(q);};
+ const block=(m,x0,x1,y0,y1,z0,z1,hard=true)=>{add(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),m,(x0+x1)/2,(y0+y1)/2,(z0+z1)/2);if(hard)solid(x0,x1,y0,y1,z0,z1);};
+ const pink=lam(0xf2a9bb),cream=lam(0xe8dcd4),mint=lam(0xa8dccb),sky=lam(0xa9c6ee),butter=lam(0xf3dc9a),wood=lam(0xb07a5a),dark=basic(0x1c1420),leaf=lam(0x3f9a66);
+ const toys=[0xe8554a,0xf2c230,0x2f9d70,0x3f73c9,0xa070d0,0xef7fb0].map(c=>lam(c)),screens=[0x66f0ff,0xff77cc,0xa6ff6a].map(basic);
+ solid(-31,31,-1,0,-95,7);
+ // a wall with a doorway: runs along z (at x) or along x (at z)
+ const wall=(m,alongZ,at,a,b,h,door)=>{const t=.2,piece=(u0,u1,y0,y1)=>alongZ?block(m,at-t,at+t,y0,y1,u0,u1):block(m,u0,u1,y0,y1,at-t,at+t);
+  if(door===undefined)return piece(a,b,0,h);piece(a,door-1.5,0,h);piece(door+1.5,b,0,h);piece(door-1.5,door+1.5,3.2,h);};
+ let seed=7;const rnd=()=>(seed=(seed*48271)%2147483647)/2147483647;
+ for(let row=0;row<10;row++){const z1=6-row*10,z0=z1-10,mid=z0+5;
+  for(const k of [-1,1]){
+   wall(pink,true,k*8,z0,z1,8,mid+(rnd()*4-2));
+   wall([mint,sky,butter][row%3],true,k*19,z0,z1,5,mid+(rnd()*4-2));
+   wall(pink,true,k*30,z0,z1,5);
+   if(row<9)for(const col of [0,1]){const x0=k>0?8+col*11:-19-col*11;wall([sky,butter,mint][(row+col)%3],false,z0,x0,x0+11,5,(row+col)%2?x0+5.5:undefined);}
+   for(const col of [0,1]){const cx=k*(13.5+col*11),kind=(row*2+col+(k>0?3:0))%5;
+    if(kind===0)for(let i=0;i<4;i++){const x=cx-3+i*2;block(toys[(i+row)%6],x-.45,x+.45,0,2,z0+.3,z0+1.2);add(new THREE.PlaneGeometry(.6,.45),screens[i%3],x,1.45,z0+1.21);}
+    else if(kind===1){for(const [a,b,c,d] of [[-2.6,2.6,-2.6,-2.3],[-2.6,2.6,2.3,2.6],[-2.6,-2.3,-2.3,2.3],[2.3,2.6,-2.3,2.3]])block(toys[3],cx+a,cx+b,0,.55,mid+c,mid+d);
+     for(let i=0;i<70;i++)add(new THREE.SphereGeometry(.22,6,5),toys[i%6],cx+rnd()*4.2-2.1,.2+rnd()*.25,mid+rnd()*4.2-2.1);}
+    else if(kind===2)for(const [dx,dz] of [[-2.6,-2.2],[2.6,-2],[-2.2,2.4],[2.4,2.3]]){add(new THREE.CylinderGeometry(.8,.8,.1,16),cream,cx+dx,.95,mid+dz);add(new THREE.CylinderGeometry(.1,.1,.9,8),wood,cx+dx,.45,mid+dz);solid(cx+dx-.6,cx+dx+.6,0,1,mid+dz-.6,mid+dz+.6);}
+    else if(kind===3)for(let i=0;i<6;i++){const h=.8+(i%3)*.8,x=cx-3+(i%3)*2.4,z=mid-2+Math.floor(i/3)*3;block(toys[(i+col)%6],x,x+1.4,0,h,z,z+1.4);}
+    else{block(wood,cx-3,cx+3,.75,.9,mid-.7,mid+.7);solid(cx-2.8,cx+2.8,0,.75,mid-.5,mid+.5);
+     for(let i=0;i<5;i++){const x=cx-2.4+i*1.2;add(new THREE.ConeGeometry(.18,.4,10),toys[i%6],x,1.1,mid);add(new THREE.SphereGeometry(.3,10,8),toys[(i+2)%6],x,2.6+(i%2)*.4,mid-2.5);}}
+    block(wood,cx+k*4-.4,cx+k*4+.4,0,.7,z1-1.4,z1-.6);add(new THREE.SphereGeometry(.6,10,8),leaf,cx+k*4,1.2,z1-1);
+    const m=basic(0xfff6dc);add(new THREE.CylinderGeometry(.8,.8,.14,24),(row+col)%4===3?m:cream,cx,4.92,mid);
+    if((row+col)%4===3)flickers.push({m,base:m.color.clone(),seed:row+col});}}}
+ // end walls and ceilings
+ block(pink,-30,30,0,8,6,6.4);block(pink,-30,30,0,8,-94.4,-94);add(new THREE.PlaneGeometry(7,3.2),dark,0,1.6,-93.95);
+ add(new THREE.PlaneGeometry(16,100),cream,0,8,-44,0,Math.PI/2);
+ for(const k of [-1,1])add(new THREE.PlaneGeometry(22,100),cream,k*19,5,-44,0,Math.PI/2);
+ // the hall: arches, tiled columns and lamps
  const columnMats=['#6f93d6','#e9c96a','#e89cae'].map(c=>{const t=tileCanvas(4,()=>c,'#f4eef0');t.repeat.set(4,4);return lam(0xffffff,{map:t});});
  const shape=new THREE.Shape();shape.moveTo(-8,4);shape.lineTo(-8,8);shape.lineTo(8,8);shape.lineTo(8,4);shape.lineTo(4.6,4);shape.absellipse(0,4,4.6,3,0,Math.PI,false);shape.lineTo(-8,4);
- const arch=new THREE.ExtrudeGeometry(shape,{depth:1,bevelEnabled:false,curveSegments:32});
- const column=new THREE.CylinderGeometry(.65,.65,4,24),cap=new THREE.CylinderGeometry(.72,.65,.3,24);
- [-2,-12,-22,-32,-42,-52].forEach((z,n)=>{add(arch,pink,0,0,z-.5);
-  [-5,5].forEach(x=>{add(column,columnMats[n%3===1?1:n%3===2&&x>0?2:0],x,2,z);add(cap,pink,x,4,z);mallBoxes.push(new THREE.Box3(V(x-.6,0,z-.6),V(x+.6,4.2,z+.6)));});});
- [-8,8].forEach(x=>{add(new THREE.PlaneGeometry(66,8),pink,x,4,-27,x<0?Math.PI/2:-Math.PI/2);
-  for(let z=-7;z>-55;z-=10)add(new THREE.PlaneGeometry(6,2.8),dark,x*.995,1.6,z,x<0?Math.PI/2:-Math.PI/2);});
- add(new THREE.PlaneGeometry(16,8),pink,0,4,6,Math.PI);add(new THREE.PlaneGeometry(16,8),pink,0,4,-60);
- add(new THREE.PlaneGeometry(7,3.2),dark,0,1.6,-59.95);
- add(new THREE.PlaneGeometry(16,66),cream,0,8,-27).rotation.x=Math.PI/2;
- // ceiling lamps; some of them flicker
- [3,-7,-17,-27,-37,-47,-56].forEach((z,n)=>{const m=new THREE.MeshBasicMaterial({color:0xfff6dc});
-  add(new THREE.CylinderGeometry(.9,.9,.18,32),m,0,7.9,z);if(n===2||n===4)flickers.push({m,base:m.color.clone(),seed:n});});
+ const arch=new THREE.ExtrudeGeometry(shape,{depth:1,bevelEnabled:false,curveSegments:24});
+ for(let n=0;n<9;n++){const z=-4-n*10;add(arch,pink,0,0,z-.5);
+  for(const x of [-5,5]){add(new THREE.CylinderGeometry(.65,.65,4,20),columnMats[n%3===1?1:n%3===2&&x>0?2:0],x,2,z);add(new THREE.CylinderGeometry(.72,.65,.3,20),pink,x,4,z);solid(x-.6,x+.6,0,4.2,z-.6,z+.6);}
+  const m=basic(0xfff6dc);add(new THREE.CylinderGeometry(.9,.9,.18,32),n%3===2?m:cream,0,7.9,z-5);if(n%3===2)flickers.push({m,base:m.color.clone(),seed:n+2});}
  // neon sign
  const c=document.createElement('canvas');c.width=512;c.height=192;const g=c.getContext('2d');g.fillStyle='#f0a42c';g.fillRect(0,0,512,192);g.fillStyle='#c81e62';g.fillRect(14,14,484,164);
  g.textAlign='center';g.fillStyle='#fff4a8';g.shadowColor='#ffdd55';g.shadowBlur=18;g.font='bold 76px system-ui';g.fillText('DREAMLAND',256,100,450);g.font='bold 40px system-ui';g.fillText('come play forever',256,155,450);
- const signM=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)});add(new THREE.PlaneGeometry(4.4,1.65),signM,0,5.6,-41.4);flickers.push({m:signM,base:signM.color.clone(),seed:9});
- const mirror=props.clone();mirror.scale.y=-1;mallG.add(mirror);}
+ const signM=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)});add(new THREE.PlaneGeometry(4.4,1.65),signM,0,5.6,-43.4);flickers.push({m:signM,base:signM.color.clone(),seed:9});
+ const merged=new THREE.Group();mallG.add(merged);
+ for(const [m,list] of parts){const geo=new THREE.BufferGeometry();
+  for(const [name,size] of [['position',3],['normal',3],['uv',2]]){const out=new Float32Array(list.reduce((n,q)=>n+q.attributes[name].array.length,0));let at=0;
+   for(const q of list){out.set(q.attributes[name].array,at);at+=q.attributes[name].array.length;}geo.setAttribute(name,new THREE.BufferAttribute(out,size));}
+  merged.add(new THREE.Mesh(geo,m));}
+ const mirror=merged.clone();mirror.scale.y=-1;mallG.add(mirror);}
 // spawn room: the model is scaled to 1/4 and turned so the computer faces the spawn point
 const arenaBoxes=boxes.slice(),roomG=new THREE.Group();scene.add(roomG);
 const B=(x0,x1,y0,y1,z0,z1)=>new THREE.Box3(V(z0*.25-1.83,y0*.25-.022,5.75-x1*.25),V(z1*.25-1.83,y1*.25-.022,5.75-x0*.25));
@@ -141,11 +169,18 @@ grip.addEventListener('connected',e=>{h.on=true;h.src=e.data;mesh.scale.x=e.data
 
 // push a sphere out of every box; returns the total correction
 const near=V();
-function collide(p,r,list=boxes){const total=V(),q=p.clone();
+let cells=null;
+// only test the blocks near a point; big levels have hundreds
+function nearby(p){if(!cells){cells=new Map();for(const b of boxes)for(let x=Math.floor((b.min.x-1)/4);x<=Math.floor((b.max.x+1)/4);x++)for(let z=Math.floor((b.min.z-1)/4);z<=Math.floor((b.max.z+1)/4);z++){const k=x+','+z;if(!cells.has(k))cells.set(k,[]);cells.get(k).push(b);}}
+ return cells.get(Math.floor(p.x/4)+','+Math.floor(p.z/4))||[];}
+function collide(p,r,list=boxes){const total=V(),q=p.clone();if(list===boxes)list=nearby(q);
 for(const b of list){if(q.x<b.min.x-r||q.x>b.max.x+r||q.z<b.min.z-r||q.z>b.max.z+r||q.y>b.max.y+r)continue;const c=b.clampPoint(q,near),d=q.clone().sub(c),l=d.length();
  if(l>=r)continue;let n;
  if(l>1e-5)n=d.multiplyScalar((r-l)/l);
- else{const o=[[b.max.y-q.y,0,1,0],[q.x-b.min.x,-1,0,0],[b.max.x-q.x,1,0,0],[q.z-b.min.z,0,0,-1],[b.max.z-q.z,0,0,1]].sort((a,z)=>a[0]-z[0])[0];n=V(o[1],o[2],o[3]).multiplyScalar(o[0]+r);}
+ else{const o=[[b.max.y-q.y,0,1,0],[q.x-b.min.x,-1,0,0],[b.max.x-q.x,1,0,0],[q.z-b.min.z,0,0,-1],[b.max.z-q.z,0,0,1]];if(b.min.y>.5)o.push([q.y-b.min.y,0,-1,0]);o.sort((a,z)=>a[0]-z[0]);
+  const way=c=>V(c[1],c[2],c[3]).multiplyScalar(c[0]+r);
+  // leave through a face that does not lead straight into the next block
+  n=way(o.find(c=>{const out=q.clone().add(way(c));return!list.some(x=>x!==b&&x.containsPoint(out));})||o[0]);}
  q.add(n);total.add(n);}
 return total;}
 
@@ -273,8 +308,8 @@ function startMusic(){if(audio){audio.resume();return;}
 ['pointerdown','keydown'].forEach(t=>addEventListener(t,startMusic,true));
 function show(on){playing=!on;panel.visible=false;if(gain)gain.gain.setTargetAtTime(on?.6:0,audio.currentTime,.3);menu.visible=menu2.visible=roomG.visible=on;if(on)level=1;const two=!on&&level===2,three=!on&&level===3;mallG.visible=three;arenaG.visible=!on&&level===1;pizG.visible=two;sign.visible=!on&&!three;
  sign.position.set(two?COL.s[0]:0,two?5:7,two?COL.s[1]-6:-29.3);bots.forEach((b,i)=>{const at=two?COL.e[i]:[[8,-8],[-9,-6],[6,12]][i];b.g.position.set(at[0],0,at[1]);});wrist.visible=false;bots.forEach(b=>b.g.visible=!on&&!three);shown='';
- scene.background.set(on?0x14102b:two?0x17131f:three?0x4a2c38:0xd6efe9);scene.fog.color.copy(scene.background);scene.fog.near=on?20:three?9:45;scene.fog.far=on?55:three?50:130;
- boxes.length=0;boxes.push(...(on?roomBoxes:two?pizBoxes:three?mallBoxes:arenaBoxes));
+ scene.background.set(on?0x14102b:two?0x17131f:three?0x4a2c38:0xd6efe9);scene.fog.color.copy(scene.background);scene.fog.near=on?20:three?8:45;scene.fog.far=on?55:three?42:130;
+ cells=null;boxes.length=0;boxes.push(...(on?roomBoxes:two?pizBoxes:three?mallBoxes:arenaBoxes));if(three)setTimeout(resetHunt,0);
  rig.position.set(two?COL.s[0]:on?-1.8:0,0,two?COL.s[1]:on?1.2:three?3:4);rig.rotation.set(0,0,0);vel.set(0,0,0);yaw=0;pitch=on?-.45:0;dropHands();}
 // the bots use the character model, 1.3 m tall, tinted in its own colour
 loader.parse(bytes(CHAR),'',g=>{const src=g.scene,bb=new THREE.Box3().setFromObject(src),k=1.3/bb.getSize(V()).y,c=bb.getCenter(V());
@@ -307,7 +342,7 @@ const close=()=>{panel.visible=false;};
 function start(n){level=n;score=0;best=0;it=0;cool=3;show(false);}
 const singleMenu=()=>openPanel('Choose a level',[['Level 1: Waiting room',()=>start(1)],['Level 2: Pizzeria',()=>start(2)],['Back',close]]);
 function press(){const u=ray.intersectObject(panel)[0];if(!u)return false;const x=u.uv.x*640,y=(1-u.uv.y)*480,b=btns.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);if(b)b.fn();return true;}
-const horrorMenu=()=>openPanel('Horror',[['The empty mall',()=>start(3)],['Back',close]]);
+const horrorMenu=()=>openPanel('Horror',[['Dreamland mall',()=>start(3)],['Back',close]]);
 function pick(){if(panel.visible){panel.updateMatrixWorld();if(press())return;}
  if(hits())return singleMenu();menu2.updateMatrixWorld(true);if(ray.intersectObject(label2).length)horrorMenu();}
 const lasers=[0,1].map(i=>{const c=R.xr.getController(i);rig.add(c);
@@ -319,18 +354,59 @@ R.domElement.addEventListener('pointerup',e=>{if(playing||R.xr.isPresenting||Mat
  rig.updateMatrixWorld(true);ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);pick();});
 addEventListener('keydown',e=>{if(e.code==='Escape')show(true);});
 // hard limits so the head can never pass a wall, however fast or far it moves
-function keepInside(){const [x0,x1,z0,z1]=playing?(level===3?[-7.6,7.6,-59.6,5.6]:level===2?[-38,37,-30,30]:[-29.3,29.3,-29.3,29.3]):[-8.15,4.5,-1.25,2.55];
+function keepInside(){
+ // highest the head may go in each place
+ const top=!playing?3.5:level===1?10.5:level===2?8:Math.abs(rig.position.x+head.x)<8?7.5:4.6,over=rig.position.y+head.y-top;
+ if(over>0){rig.position.y-=over;if(vel.y>0)vel.y=0;hands.forEach(h=>{h.anchor=null;});hist=[];}const [x0,x1,z0,z1]=playing?(level===3?[-29.6,29.6,-93.6,5.6]:level===2?[-38,37,-30,30]:[-29.3,29.3,-29.3,29.3]):[-8.15,4.5,-1.25,2.55];
  for(const [a,lo,hi] of [['x',x0,x1],['z',z0,z1]]){const p=rig.position[a]+head[a],c=Math.max(lo,Math.min(hi,p));
   if(c!==p){rig.position[a]+=c-p;vel[a]=0;dropHands();}}}
 show(true);
 let held=false;
 function menuButton(){const down=hands.some(h=>{const b=h.on&&h.src&&h.src.gamepad&&h.src.gamepad.buttons;return b&&((b[4]&&b[4].pressed)||(b[5]&&b[5].pressed));});if(down&&!held&&playing)show(true);held=down;}
 let last=0;R.setAnimationLoop((t,frame)=>{const dt=Math.min(.033,(t-last)/1000)||.016;last=t;
-renderingVR=!!frame;frame?moveVR(dt,frame):moveFlat(dt);scenerySync(t);keepInside();if(frame)menuButton();if(playing&&level!==3)tag(dt);else wrist.visible=false;touchUI();lasers.forEach(l=>l.visible=(!playing||panel.visible)&&!!frame);R.render(scene,cam);});
+renderingVR=!!frame;frame?moveVR(dt,frame):moveFlat(dt);huntStep(dt);scenerySync(t);keepInside();if(frame)menuButton();if(playing&&level!==3)tag(dt);else wrist.visible=false;touchUI();lasers.forEach(l=>l.visible=(!playing||panel.visible)&&!!frame);R.render(scene,cam);});
 
 const botShades=bots.map(()=>shade(1)),handShades=hands.map(()=>shade(.3));
 // highest surface under a point, for placing shadows
 function ground(p){let y=0;for(const b of boxes)if(p.x>b.min.x&&p.x<b.max.x&&p.z>b.min.z&&p.z<b.max.z&&b.max.y<=p.y+.05&&b.max.y>y)y=b.max.y;return y;}
+// the monster: hunts you through the mall, much faster when you are not looking at him
+const monster=new THREE.Group();monster.visible=false;scene.add(monster);
+{const tex=new THREE.TextureLoader(),mats=['clothing','skin'].map(n=>new THREE.MeshLambertMaterial({map:tex.load('monster/'+n+'.jpg'),emissive:n==='skin'?0x3a3a3a:0x0c0c10}));
+ fetch('monster/slender.bin').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer();}).then(buf=>{const count=new Uint32Array(buf,0,2);let at=8;
+  count.forEach((n,i)=>{const data=new THREE.InterleavedBuffer(new Float32Array(buf,at,n*8),8),geo=new THREE.BufferGeometry();at+=n*32;
+   geo.setAttribute('position',new THREE.InterleavedBufferAttribute(data,3,0));geo.setAttribute('normal',new THREE.InterleavedBufferAttribute(data,3,3));geo.setAttribute('uv',new THREE.InterleavedBufferAttribute(data,2,6));
+   const m=new THREE.Mesh(geo,mats[i]);m.frustumCulled=false;monster.add(m);});monster.scale.setScalar(1.15);}).catch(e=>console.error('Monster failed to load',e));}
+const NAV={x:-30,z:-94,w:60,d:100};let low,tall;
+function navGrid(minTop,pad){const g=new Uint8Array(NAV.w*NAV.d);for(const b of mallBoxes){if(b.min.y>2||b.max.y<minTop)continue;
+ for(let x=Math.max(0,Math.floor(b.min.x-pad-NAV.x));x<NAV.w&&x+NAV.x<b.max.x+pad;x++)for(let z=Math.max(0,Math.floor(b.min.z-pad-NAV.z));z<NAV.d&&z+NAV.z<b.max.z+pad;z++){const cx=x+NAV.x+.5,cz=z+NAV.z+.5;if(cx>b.min.x-pad&&cx<b.max.x+pad&&cz>b.min.z-pad&&cz<b.max.z+pad)g[z*NAV.w+x]=1;}}return g;}
+const cell=(x,z)=>Math.max(0,Math.min(NAV.d-1,Math.floor(z-NAV.z)))*NAV.w+Math.max(0,Math.min(NAV.w-1,Math.floor(x-NAV.x)));
+// walking distance from the player to every square of the floor
+function flood(from){const dist=new Int16Array(NAV.w*NAV.d).fill(-1),q=[from];dist[from]=0;
+ for(let i=0;i<q.length;i++){const c=q[i],x=c%NAV.w;for(const n of [x>0?c-1:-1,x<NAV.w-1?c+1:-1,c-NAV.w,c+NAV.w])if(n>=0&&n<dist.length&&dist[n]<0&&!low[n]){dist[n]=dist[c]+1;q.push(n);}}return dist;}
+function sees(a,b){const n=Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)*3);for(let i=1;i<n;i++)if(tall[cell(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n)])return false;return true;}
+const note=document.createElement('canvas');note.width=512;note.height=256;const noteTex=new THREE.CanvasTexture(note);
+const notice=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.7),new THREE.MeshBasicMaterial({map:noteTex,transparent:true,depthTest:false}));notice.renderOrder=30;notice.visible=false;scene.add(notice);
+const hunt={wait:0,caught:0,alive:0,path:null,next:0,shown:0};
+function say(big,small,time){const c=note.getContext('2d');c.clearRect(0,0,512,256);c.fillStyle='rgba(8,0,6,.82)';c.fillRect(0,0,512,256);c.textAlign='center';c.fillStyle='#ff3355';c.font='bold 62px system-ui';c.fillText(big,256,110,480);c.fillStyle='#fff';c.font='32px system-ui';c.fillText(small,256,180,480);noteTex.needsUpdate=true;hunt.shown=time;}
+function resetHunt(){monster.position.set(0,0,-88);hunt.wait=12;hunt.caught=0;hunt.alive=0;hunt.path=null;say('HE IS COMING','Run. He is faster when you look away.',4);}
+function huntStep(dt){const on=playing&&level===3;monster.visible=on;if(!on){notice.visible=false;return;}
+ if(!low){low=navGrid(.9,.3);tall=navGrid(2.2,0);}
+ const me=head.clone().add(rig.position),view=V(0,0,-1).applyQuaternion(renderingVR?headQ:cam.quaternion),p=monster.position;
+ hunt.shown-=dt;notice.visible=hunt.shown>0;const flat=view.clone();flat.y=0;flat.normalize();notice.position.set(me.x+flat.x*1.2,me.y-.15,me.z+flat.z*1.2);notice.lookAt(me);
+ if(hunt.caught>0){hunt.caught-=dt;p.set(me.x+flat.x*.9,me.y-2.45,me.z+flat.z*.9);monster.rotation.y=Math.atan2(-flat.x,-flat.z);
+  if(hunt.caught<=0){rig.position.set(0,0,3);vel.set(0,0,0);dropHands();resetHunt();}return;}
+ hunt.alive+=dt;if(hunt.wait>0){hunt.wait-=dt;return;}
+ const dx=me.x-p.x,dz=me.z-p.z,gap=Math.hypot(dx,dz),clear=sees(p,me);
+ const watched=clear&&view.dot(V(p.x-me.x,p.y+2.4-me.y,p.z-me.z).normalize())>.6;
+ if(gap<1.1&&clear){hunt.caught=2;say('HE GOT YOU','You lasted '+Math.floor(hunt.alive)+' seconds',3);hands.forEach(h=>buzz(h,1));return;}
+ hunt.next-=dt;if(hunt.next<=0||!hunt.path){hunt.next=.5;hunt.path=flood(cell(me.x,me.z));}
+ const speed=(watched?.9:3.8)*(1+Math.min(.3,hunt.alive/400));
+ let tx=me.x,tz=me.z;
+ if(!clear||gap>6){const c=cell(p.x,p.z),x=c%NAV.w,d=hunt.path;let best=c,score=d[c]<0?1e9:d[c];
+  for(const n of [x>0?c-1:-1,x<NAV.w-1?c+1:-1,c-NAV.w,c+NAV.w])if(n>=0&&n<d.length&&d[n]>=0&&d[n]<score){score=d[n];best=n;}
+  tx=best%NAV.w+NAV.x+.5;tz=Math.floor(best/NAV.w)+NAV.z+.5;}
+ const mx=tx-p.x,mz=tz-p.z,len=Math.hypot(mx,mz);if(len>.01){const step=Math.min(len,speed*dt);p.x+=mx/len*step;p.z+=mz/len*step;}
+ monster.rotation.y=Math.atan2(dx,dz);}
 function scenerySync(t){if(mallG.visible)for(const f of flickers){const k=Math.sin(t*.013+f.seed)*Math.sin(t*.0037*f.seed)>.55&&Math.sin(t*.09)>0?.2:1;f.m.color.copy(f.base).multiplyScalar(k);}
  bubbles.forEach((b,i)=>{b.position.y=.5+((t*.00025*(1+i%3*.4)+i*1.9)%10);});
  bots.forEach((b,i)=>{const s=botShades[i],p=b.g.position;s.visible=b.g.visible;s.position.set(p.x,ground(p)+.018,p.z);});
