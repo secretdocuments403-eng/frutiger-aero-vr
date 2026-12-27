@@ -12,7 +12,7 @@ canvas{display:block;touch-action:none}
 button{font:700 18px system-ui;padding:12px 20px;border:0;border-radius:8px;background:#3ff0c5;color:#102}
 </style></head><body>
 <div id="ui"><h2>Frutiger Aero VR</h2>
-<p>Click the computer to play. Stay free for 60s to reach level 2 (in VR, A, B, X or Y returns to the computers; on a keyboard, Esc).</p><p>VR: put your hands on the floor or a block, then push or pull to move. Flick to jump. Right stick turns. Slap a bot to tag it.</p>
+<p>Click a computer to play (the second one is horror). Stay free for 60s to reach level 2 (in VR, A, B, X or Y returns to the computers; on a keyboard, Esc).</p><p>VR: put your hands on the floor or a block, then push or pull to move. Flick to jump. Right stick turns. Slap a bot to tag it.</p>
 <p>Flat screen: WASD, Shift to sprint, Space to jump, drag to look.</p>
 <button id="vr" disabled>Checking VR…</button><p id="s"></p><p style="font-size:12px">Window model: <a style="color:#9cf" href="https://sketchfab.com/3d-models/frutiger-aero-windows-window-4d4bb8b1a2ff4b3f8316515845894c38" target="_blank">“Frutiger Aero Windows Window”</a> by <a style="color:#9cf" href="https://sketchfab.com/Cooldude16" target="_blank">Cooldude16</a>, <a style="color:#9cf" href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a>, resized. Room: <a style="color:#9cf" href="https://sketchfab.com/3d-models/frutiger-aero-room-63cc0512d5b24bb6a803a593f119d778" target="_blank">“Frutiger Aero Room”</a> by <a style="color:#9cf" href="https://sketchfab.com/lit09" target="_blank">WindowsVista2009</a>, <a style="color:#9cf" href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a>, resized and simplified. Character: <a style="color:#9cf" href="https://sketchfab.com/3d-models/frutiger-aero-character-v2-b58344c11a064f36bbc6992067e7f9e0" target="_blank">“Frutiger Aero Character V2”</a> by <a style="color:#9cf" href="https://sketchfab.com/Cooldude16" target="_blank">Cooldude16</a>, CC BY 4.0, resized and recoloured. Level 2: <a style="color:#9cf" href="https://sketchfab.com/3d-models/fnaf-minecraft-pizzeria-restaurant-v1-79f7c1c05e09413fa7da323f801fd967" target="_blank">“FNAF Minecraft Pizzeria Restaurant v1”</a> by <a style="color:#9cf" href="https://sketchfab.com/VoxelBear" target="_blank">VoxelBear</a>, <a style="color:#9cf" href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank">CC BY-NC 4.0</a>, compressed. Non-commercial use only.</p></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -76,6 +76,40 @@ const bubbleMat=new THREE.SpriteMaterial({map:bubbleTex,transparent:true,depthWr
 const bubbles=Array.from({length:40},(_,i)=>{const b=new THREE.Sprite(bubbleMat),s=.25+(i%5)*.13;b.scale.set(s,s,1);b.position.set((i*17.3)%54-27,(i*1.9)%10+.5,(i*29.7)%54-27);arenaG.add(b);return b;});
 const shadeTex=paint(64,64,c=>{const g=c.createRadialGradient(32,32,2,32,32,31);g.addColorStop(0,'rgba(0,20,40,.5)');g.addColorStop(1,'rgba(0,20,40,0)');c.fillStyle=g;c.fillRect(0,0,64,64);});
 function shade(size){const m=new THREE.Mesh(new THREE.PlaneGeometry(size,size),new THREE.MeshBasicMaterial({map:shadeTex,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;scene.add(m);return m;}
+// horror section: the empty pastel mall (level 3). The monster goes in here later.
+const mallG=new THREE.Group();mallG.visible=false;scene.add(mallG);
+const mallBoxes=[[-8,8,-1,0,-60,6],[-9,-8,0,8,-60,6],[8,9,0,8,-60,6],[-8,8,0,8,-61,-60],[-8,8,0,8,6,7]].map(([a,b,c,d,e,f])=>new THREE.Box3(V(a,c,e),V(b,d,f)));
+const flickers=[];
+{const lam=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o));
+ const tileCanvas=(cols,pick,grout)=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),w=256/cols;
+  for(let i=0;i<cols;i++)for(let k=0;k<cols;k++){g.fillStyle=pick(i,k);g.fillRect(i*w,k*w,w,w);g.strokeStyle=grout;g.lineWidth=2;g.strokeRect(i*w,k*w,w,w);}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=R.capabilities.getMaxAnisotropy();return t;};
+ const floorCols=['#e8776b','#f2cc4a','#2f9d70','#4f83c9','#a98fd0','#eea3a0','#aab4cc','#8cc9b8'];
+ const floorTex=tileCanvas(8,(i,k)=>floorCols[(i*5+k*3+((i*k)%4))%8],'#d8c8c8');floorTex.repeat.set(2.5,10.3);
+ // the floor is slightly see-through, with a mirrored copy of the hall underneath to look freshly polished
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(16,66),lam(0xdddddd,{map:floorTex,transparent:true,opacity:.8}));floor.rotation.x=-Math.PI/2;floor.position.set(0,.006,-27);mallG.add(floor);
+ const props=new THREE.Group();mallG.add(props);
+ const pink=lam(0xf2a9bb),cream=lam(0xe8dcd4),dark=new THREE.MeshBasicMaterial({color:0x1c1420});
+ const add=(geo,m,x,y,z,ry=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.y=ry;props.add(o);return o;};
+ const columnMats=['#6f93d6','#e9c96a','#e89cae'].map(c=>{const t=tileCanvas(4,()=>c,'#f4eef0');t.repeat.set(4,4);return lam(0xffffff,{map:t});});
+ const shape=new THREE.Shape();shape.moveTo(-8,4);shape.lineTo(-8,8);shape.lineTo(8,8);shape.lineTo(8,4);shape.lineTo(4.6,4);shape.absellipse(0,4,4.6,3,0,Math.PI,false);shape.lineTo(-8,4);
+ const arch=new THREE.ExtrudeGeometry(shape,{depth:1,bevelEnabled:false,curveSegments:32});
+ const column=new THREE.CylinderGeometry(.65,.65,4,24),cap=new THREE.CylinderGeometry(.72,.65,.3,24);
+ [-2,-12,-22,-32,-42,-52].forEach((z,n)=>{add(arch,pink,0,0,z-.5);
+  [-5,5].forEach(x=>{add(column,columnMats[n%3===1?1:n%3===2&&x>0?2:0],x,2,z);add(cap,pink,x,4,z);mallBoxes.push(new THREE.Box3(V(x-.6,0,z-.6),V(x+.6,4.2,z+.6)));});});
+ [-8,8].forEach(x=>{add(new THREE.PlaneGeometry(66,8),pink,x,4,-27,x<0?Math.PI/2:-Math.PI/2);
+  for(let z=-7;z>-55;z-=10)add(new THREE.PlaneGeometry(6,2.8),dark,x*.995,1.6,z,x<0?Math.PI/2:-Math.PI/2);});
+ add(new THREE.PlaneGeometry(16,8),pink,0,4,6,Math.PI);add(new THREE.PlaneGeometry(16,8),pink,0,4,-60);
+ add(new THREE.PlaneGeometry(7,3.2),dark,0,1.6,-59.95);
+ add(new THREE.PlaneGeometry(16,66),cream,0,8,-27).rotation.x=Math.PI/2;
+ // ceiling lamps; some of them flicker
+ [3,-7,-17,-27,-37,-47,-56].forEach((z,n)=>{const m=new THREE.MeshBasicMaterial({color:0xfff6dc});
+  add(new THREE.CylinderGeometry(.9,.9,.18,32),m,0,7.9,z);if(n===2||n===4)flickers.push({m,base:m.color.clone(),seed:n});});
+ // neon sign
+ const c=document.createElement('canvas');c.width=512;c.height=192;const g=c.getContext('2d');g.fillStyle='#f0a42c';g.fillRect(0,0,512,192);g.fillStyle='#c81e62';g.fillRect(14,14,484,164);
+ g.textAlign='center';g.fillStyle='#fff4a8';g.shadowColor='#ffdd55';g.shadowBlur=18;g.font='bold 76px system-ui';g.fillText('DREAMLAND',256,100,450);g.font='bold 40px system-ui';g.fillText('come play forever',256,155,450);
+ const signM=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)});add(new THREE.PlaneGeometry(4.4,1.65),signM,0,5.6,-41.4);flickers.push({m:signM,base:signM.color.clone(),seed:9});
+ const mirror=props.clone();mirror.scale.y=-1;mallG.add(mirror);}
 // spawn room: the model is scaled to 1/4 and turned so the computer faces the spawn point
 const arenaBoxes=boxes.slice(),roomG=new THREE.Group();scene.add(roomG);
 const B=(x0,x1,y0,y1,z0,z1)=>new THREE.Box3(V(z0*.25-1.83,y0*.25-.022,5.75-x1*.25),V(z1*.25-1.83,y1*.25-.022,5.75-x0*.25));
@@ -222,12 +256,14 @@ loader.parse(bytes(ROOM),'',g=>{const r=g.scene;r.scale.multiplyScalar(.25);r.ro
  e=>{document.getElementById('s').textContent='The room failed to load.';console.error(e);});
 loader.parse(bytes(GLB),'',g=>{
  const m=g.scene,bb=new THREE.Box3().setFromObject(m),size=bb.getSize(V()),k=2.2/size.x;
- m.scale.multiplyScalar(k);m.position.sub(bb.getCenter(V()).multiplyScalar(k));menu.add(m);});
+ m.scale.multiplyScalar(k);m.position.sub(bb.getCenter(V()).multiplyScalar(k));menu.add(m);menu2.add(m.clone());});
 function makeLabel(title,word,color){const mc=document.createElement('canvas');mc.width=mc.height=512;const c=mc.getContext('2d');c.textAlign='center';
  c.fillStyle='#fff';c.shadowColor='#024';c.shadowBlur=12;c.font='bold 80px system-ui';c.fillText('Frutiger Aero VR',256,150,480);
  c.fillStyle=color;c.fillRect(56,230,400,110);c.fillStyle='#fff';c.font='bold 50px system-ui';c.fillText(word,256,303);c.font='26px system-ui';c.fillText(title,256,400);
  const l=new THREE.Mesh(new THREE.PlaneGeometry(1.8,1.8),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(mc),transparent:true,depthTest:false}));l.position.z=.2;l.renderOrder=9;return l;}
 const label=makeLabel('Play against bots','PLAY','#2f9e1c');menu.add(label);
+const menu2=new THREE.Group();menu2.position.set(-3.615,1.125,-.83);menu2.scale.copy(menu.scale);scene.add(menu2);
+const label2=makeLabel('Enter if you dare','HORROR','#a8102c');menu2.add(label2);
 // start room music: loops until PLAY. Browsers only allow sound after a click, key or trigger pull
 let audio,gain;
 function startMusic(){if(audio){audio.resume();return;}
@@ -235,11 +271,11 @@ function startMusic(){if(audio){audio.resume();return;}
  audio.decodeAudioData(bytes(MUSIC)).then(buf=>{const n=audio.createBufferSource();n.buffer=buf;n.loop=true;n.connect(gain);n.start();})
  .catch(e=>console.error('Music failed',e));}
 ['pointerdown','keydown'].forEach(t=>addEventListener(t,startMusic,true));
-function show(on){playing=!on;panel.visible=false;if(gain)gain.gain.setTargetAtTime(on?.6:0,audio.currentTime,.3);menu.visible=roomG.visible=on;if(on)level=1;const two=!on&&level===2;arenaG.visible=!on&&level===1;pizG.visible=two;sign.visible=!on;
- sign.position.set(two?COL.s[0]:0,two?5:7,two?COL.s[1]-6:-29.3);bots.forEach((b,i)=>{const at=two?COL.e[i]:[[8,-8],[-9,-6],[6,12]][i];b.g.position.set(at[0],0,at[1]);});wrist.visible=false;bots.forEach(b=>b.g.visible=!on);shown='';
- scene.background.set(on?0x14102b:two?0x17131f:0xd6efe9);scene.fog.color.copy(scene.background);scene.fog.near=on?20:45;scene.fog.far=on?55:130;
- boxes.length=0;boxes.push(...(on?roomBoxes:two?pizBoxes:arenaBoxes));
- rig.position.set(two?COL.s[0]:on?-1.8:0,0,two?COL.s[1]:on?1.2:4);rig.rotation.set(0,0,0);vel.set(0,0,0);yaw=0;pitch=on?-.45:0;dropHands();}
+function show(on){playing=!on;panel.visible=false;if(gain)gain.gain.setTargetAtTime(on?.6:0,audio.currentTime,.3);menu.visible=menu2.visible=roomG.visible=on;if(on)level=1;const two=!on&&level===2,three=!on&&level===3;mallG.visible=three;arenaG.visible=!on&&level===1;pizG.visible=two;sign.visible=!on&&!three;
+ sign.position.set(two?COL.s[0]:0,two?5:7,two?COL.s[1]-6:-29.3);bots.forEach((b,i)=>{const at=two?COL.e[i]:[[8,-8],[-9,-6],[6,12]][i];b.g.position.set(at[0],0,at[1]);});wrist.visible=false;bots.forEach(b=>b.g.visible=!on&&!three);shown='';
+ scene.background.set(on?0x14102b:two?0x17131f:three?0x4a2c38:0xd6efe9);scene.fog.color.copy(scene.background);scene.fog.near=on?20:three?9:45;scene.fog.far=on?55:three?50:130;
+ boxes.length=0;boxes.push(...(on?roomBoxes:two?pizBoxes:three?mallBoxes:arenaBoxes));
+ rig.position.set(two?COL.s[0]:on?-1.8:0,0,two?COL.s[1]:on?1.2:three?3:4);rig.rotation.set(0,0,0);vel.set(0,0,0);yaw=0;pitch=on?-.45:0;dropHands();}
 // the bots use the character model, 1.3 m tall, tinted in its own colour
 loader.parse(bytes(CHAR),'',g=>{const src=g.scene,bb=new THREE.Box3().setFromObject(src),k=1.3/bb.getSize(V()).y,c=bb.getCenter(V());
  src.scale.multiplyScalar(k);src.position.set((src.position.x-c.x)*k,(src.position.y-bb.min.y)*k,(src.position.z-c.z)*k);
@@ -271,7 +307,9 @@ const close=()=>{panel.visible=false;};
 function start(n){level=n;score=0;best=0;it=0;cool=3;show(false);}
 const singleMenu=()=>openPanel('Choose a level',[['Level 1: Waiting room',()=>start(1)],['Level 2: Pizzeria',()=>start(2)],['Back',close]]);
 function press(){const u=ray.intersectObject(panel)[0];if(!u)return false;const x=u.uv.x*640,y=(1-u.uv.y)*480,b=btns.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);if(b)b.fn();return true;}
-function pick(){if(panel.visible){panel.updateMatrixWorld();if(press())return;}if(hits())singleMenu();}
+const horrorMenu=()=>openPanel('Horror',[['The empty mall',()=>start(3)],['Back',close]]);
+function pick(){if(panel.visible){panel.updateMatrixWorld();if(press())return;}
+ if(hits())return singleMenu();menu2.updateMatrixWorld(true);if(ray.intersectObject(label2).length)horrorMenu();}
 const lasers=[0,1].map(i=>{const c=R.xr.getController(i);rig.add(c);
  const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(),V(0,0,-2)]),new THREE.LineBasicMaterial({color:0xffffff}));c.add(l);
  c.addEventListener('selectstart',()=>{startMusic();if(playing)return;rig.updateMatrixWorld(true);ray.ray.origin.setFromMatrixPosition(c.matrixWorld);
@@ -281,19 +319,20 @@ R.domElement.addEventListener('pointerup',e=>{if(playing||R.xr.isPresenting||Mat
  rig.updateMatrixWorld(true);ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);pick();});
 addEventListener('keydown',e=>{if(e.code==='Escape')show(true);});
 // hard limits so the head can never pass a wall, however fast or far it moves
-function keepInside(){const [x0,x1,z0,z1]=playing?(level===2?[-38,37,-30,30]:[-29.3,29.3,-29.3,29.3]):[-8.15,4.5,-1.25,2.55];
+function keepInside(){const [x0,x1,z0,z1]=playing?(level===3?[-7.6,7.6,-59.6,5.6]:level===2?[-38,37,-30,30]:[-29.3,29.3,-29.3,29.3]):[-8.15,4.5,-1.25,2.55];
  for(const [a,lo,hi] of [['x',x0,x1],['z',z0,z1]]){const p=rig.position[a]+head[a],c=Math.max(lo,Math.min(hi,p));
   if(c!==p){rig.position[a]+=c-p;vel[a]=0;dropHands();}}}
 show(true);
 let held=false;
 function menuButton(){const down=hands.some(h=>{const b=h.on&&h.src&&h.src.gamepad&&h.src.gamepad.buttons;return b&&((b[4]&&b[4].pressed)||(b[5]&&b[5].pressed));});if(down&&!held&&playing)show(true);held=down;}
 let last=0;R.setAnimationLoop((t,frame)=>{const dt=Math.min(.033,(t-last)/1000)||.016;last=t;
-renderingVR=!!frame;frame?moveVR(dt,frame):moveFlat(dt);scenerySync(t);keepInside();if(frame)menuButton();if(playing)tag(dt);else wrist.visible=false;touchUI();lasers.forEach(l=>l.visible=(!playing||panel.visible)&&!!frame);R.render(scene,cam);});
+renderingVR=!!frame;frame?moveVR(dt,frame):moveFlat(dt);scenerySync(t);keepInside();if(frame)menuButton();if(playing&&level!==3)tag(dt);else wrist.visible=false;touchUI();lasers.forEach(l=>l.visible=(!playing||panel.visible)&&!!frame);R.render(scene,cam);});
 
 const botShades=bots.map(()=>shade(1)),handShades=hands.map(()=>shade(.3));
 // highest surface under a point, for placing shadows
 function ground(p){let y=0;for(const b of boxes)if(p.x>b.min.x&&p.x<b.max.x&&p.z>b.min.z&&p.z<b.max.z&&b.max.y<=p.y+.05&&b.max.y>y)y=b.max.y;return y;}
-function scenerySync(t){bubbles.forEach((b,i)=>{b.position.y=.5+((t*.00025*(1+i%3*.4)+i*1.9)%10);});
+function scenerySync(t){if(mallG.visible)for(const f of flickers){const k=Math.sin(t*.013+f.seed)*Math.sin(t*.0037*f.seed)>.55&&Math.sin(t*.09)>0?.2:1;f.m.color.copy(f.base).multiplyScalar(k);}
+ bubbles.forEach((b,i)=>{b.position.y=.5+((t*.00025*(1+i%3*.4)+i*1.9)%10);});
  bots.forEach((b,i)=>{const s=botShades[i],p=b.g.position;s.visible=b.g.visible;s.position.set(p.x,ground(p)+.018,p.z);});
  hands.forEach((h,i)=>{const s=handShades[i],p=h.mesh.position;s.visible=renderingVR&&h.on;s.position.set(p.x,ground(p)+.02,p.z);});}
 

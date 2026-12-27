@@ -18,7 +18,7 @@ function send(sock,text){const b=Buffer.from(text);let h;
 const num=v=>Number.isFinite(v)&&Math.abs(v)<200;
 const vec=v=>Array.isArray(v)&&v.length===3&&v.every(num)?v:null;
 function onText(c,text){let m;try{m=JSON.parse(text);}catch{return;}
-  if(!m||![0,1,2].includes(m.room)||!vec(m.h)||!num(m.yaw))return;
+  if(!m||![0,1,2,3].includes(m.room)||!vec(m.h)||!num(m.yaw))return;
   c.state={id:c.id,room:m.room,h:m.h,yaw:m.yaw,l:vec(m.l),r:vec(m.r)};c.seen=Date.now();}
 server.on('upgrade',(req,sock)=>{
   const key=req.headers['sec-websocket-key'];
