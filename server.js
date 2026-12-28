@@ -1,7 +1,7 @@
 // Web server + public lobby for Frutiger Aero VR. No packages needed.
 const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
 const root=path.join(__dirname,'public'),MAX=40,clients=new Set();let nextId=1;
-const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.png':'image/png','.jpg':'image/jpeg','.webmanifest':'application/manifest+json','.apk':'application/vnd.android.package-archive'};
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.png':'image/png','.jpg':'image/jpeg','.glb':'model/gltf-binary','.webmanifest':'application/manifest+json','.apk':'application/vnd.android.package-archive'};
 const server=http.createServer((req,res)=>{
   let p;try{p=decodeURIComponent(req.url.split('?')[0]);}catch{res.writeHead(400);return res.end();}
   if(p==='/play'){res.writeHead(301,{Location:'/play/'});return res.end();}
@@ -17,15 +17,51 @@ function send(sock,text){const b=Buffer.from(text);let h;
   sock.write(Buffer.concat([h,b]));}
 const num=v=>Number.isFinite(v)&&Math.abs(v)<200;
 const vec=v=>Array.isArray(v)&&v.length===3&&v.every(num)?v:null;
+const clean=v=>String(v||'').replace(/[^A-Za-z0-9 _-]/g,'').trim().slice(0,12);
+// shared game state for each level: who is "it", what has been found, and the one monster
+const rooms={};for(const n of [0,1,2,3,4,5])rooms[n]={it:0,cool:0,got:[],seed:1+Math.floor(Math.random()*1e6),mon:null,empty:0,done:0};
+const things={3:['a golden key','a golden key','a golden key'],5:['the Golden Ankh','the Eye of Horus','the Sacred Scarab']};
+const events=[];let eventId=0;
+// room 0 means everyone
+function announce(room,text){events.push({n:++eventId,room,text,at:Date.now()});}
+const nameOf=c=>c.name||'Player'+c.id;
 function onText(c,text){let m;try{m=JSON.parse(text);}catch{return;}
-  if(!m||![0,1,2,3,4].includes(m.room)||!vec(m.h)||!num(m.yaw))return;
-  c.state={id:c.id,room:m.room,h:m.h,yaw:m.yaw,l:vec(m.l),r:vec(m.r)};c.seen=Date.now();}
+  if(!m||!(m.room in rooms)||!vec(m.h)||!num(m.yaw))return;
+  c.name=clean(m.name);
+  c.state={id:c.id,name:nameOf(c),room:m.room,h:m.h,yaw:m.yaw,e:num(m.e)?m.e:1.6,l:vec(m.l),r:vec(m.r)};c.seen=Date.now();
+  const room=rooms[m.room];
+  if(Array.isArray(m.mon)&&m.mon.length===3&&m.mon.every(num)&&hostOf(m.room)===c.id)room.mon=m.mon;
+  const i=m.take;
+  if(things[m.room]&&[0,1,2].includes(i)&&!room.got.includes(i)){room.got.push(i);
+    announce(0,nameOf(c)+' found '+things[m.room][i]+' ('+room.got.length+'/3)');
+    if(room.got.length===3){
+      if(m.room===3)announce(0,'The exit door in the mall is open!');
+      else{announce(0,'All artifacts found. You escaped the pyramids!');room.done=Date.now();}}}}
+const inRoom=n=>[...clients].filter(c=>c.state&&c.state.room===n&&Date.now()-c.seen<3000);
+function hostOf(n){const list=inRoom(n);return list.length?Math.min(...list.map(c=>c.id)):0;}
+// tag: a touch by body or hand passes "it" on
+function touching(a,b){const d=(p,x,y,z)=>Math.hypot(p[0]-x,p[1]-y,p[2]-z),[x,y,z]=b.h;
+  if(Math.hypot(a.h[0]-x,a.h[2]-z)<1&&Math.abs(a.h[1]-y)<1.6)return true;
+  return [a.l,a.r].some(h=>h&&d(h,x,y-.3,z)<.7);}
+function step(){const now=Date.now();
+  for(const n of [1,2,3,4,5]){const room=rooms[n],list=inRoom(n);
+    if(!list.length){if(!room.empty)room.empty=now;else if(now-room.empty>10000){room.got=[];room.mon=null;room.it=0;room.done=0;room.seed=1+Math.floor(Math.random()*1e6);}continue;}
+    room.empty=0;
+    if(room.done&&now-room.done>9000){room.done=0;room.got=[];room.mon=null;room.seed=1+Math.floor(Math.random()*1e6);}
+    if(n>2)continue;
+    if(list.length<2){room.it=0;continue;}
+    let it=list.find(c=>c.id===room.it);
+    if(!it){it=list[Math.floor(Math.random()*list.length)];room.it=it.id;room.cool=now+4000;announce(n,nameOf(it)+' is it!');}
+    if(now<room.cool)continue;
+    const hit=list.find(c=>c!==it&&touching(it.state,c.state));
+    if(hit){room.it=hit.id;room.cool=now+3000;announce(n,nameOf(it)+' tagged '+nameOf(hit)+'!');}}
+  while(events.length&&now-events[0].at>5000)events.shift();}
 server.on('upgrade',(req,sock)=>{
   const key=req.headers['sec-websocket-key'];
   if(!key||clients.size>=MAX)return sock.destroy();
   const accept=crypto.createHash('sha1').update(key+'258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
   sock.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: '+accept+'\r\n\r\n');
-  const c={id:nextId++,sock,state:null,seen:Date.now()};clients.add(c);let buf=Buffer.alloc(0);
+  const c={id:nextId++,sock,state:null,name:'',lastEvent:eventId,seen:Date.now()};clients.add(c);let buf=Buffer.alloc(0);
   const drop=()=>{clients.delete(c);sock.destroy();};
   sock.on('error',drop);sock.on('close',drop);sock.on('end',drop);
   sock.on('data',d=>{buf=Buffer.concat([buf,d]);
@@ -41,8 +77,10 @@ server.on('upgrade',(req,sock)=>{
 });
 setInterval(()=>{const now=Date.now();
   for(const c of clients){if(now-c.seen>30000){clients.delete(c);c.sock.destroy();}}
+  step();
   for(const c of clients){if(!c.state||c.sock.writableLength>1e6)continue;
-    const others=[...clients].filter(o=>o!==c&&o.state&&o.state.room===c.state.room&&now-o.seen<3000).map(o=>o.state);
-    send(c.sock,JSON.stringify({online:clients.size,players:others}));}
+    const n=c.state.room,room=rooms[n],others=inRoom(n).filter(o=>o!==c).map(o=>o.state);
+    const ev=events.filter(e=>e.n>c.lastEvent&&(e.room===0||e.room===n)).map(e=>e.text);c.lastEvent=eventId;
+    send(c.sock,JSON.stringify({you:c.id,room:n,online:clients.size,players:others,it:room.it,host:hostOf(n),mon:room.mon,got:room.got,seed:room.seed,ev}));}
 },66);
 server.listen(process.env.PORT||3000,()=>console.log('listening'));
