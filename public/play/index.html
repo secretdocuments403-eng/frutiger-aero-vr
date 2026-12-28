@@ -840,14 +840,26 @@ function prowl(dt,me,view){const p=hunt.pos;
  const mx=tx-p.x,mz=tz-p.z,len=Math.hypot(mx,mz);if(len>.01){const step=Math.min(len,speed*dt);p.x+=mx/len*step;p.z+=mz/len*step;}
  hunt.yaw=Math.atan2(prey.x-p.x,prey.z-p.z);}
 // each horror level has its own song: it starts when you go in and cuts out when you are caught
-const TUNES={3:{url:'music/mall.mp3',loud:.55},5:{url:'music/egypt.mp3',loud:1.3}};
+const TUNES={3:{url:'music/mall.mp3',loud:.55},5:{url:'music/egypt.mp3',loud:1.3},6:{url:'music/dream.mp3',loud:.5}};
 let tune=null;
 function levelTune(lv){if(!audio)return;
  if(tune&&tune.lv!==lv){tune.src.stop();tune=null;}
  const t=TUNES[lv];if(!t)return;
- if(!t.load)t.load=fetch(t.url).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer();}).then(b=>new Promise((ok,no)=>audio.decodeAudioData(b,ok,no))).then(b=>t.buf=b).catch(e=>{t.load=null;console.error('Level music failed to load',e);});
+ if(!t.load){const file=t.own;t.load=(file?file.arrayBuffer():fetch(t.url).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer();})).then(b=>new Promise((ok,no)=>audio.decodeAudioData(b,ok,no))).then(b=>{if(t.own===file)t.buf=b;})
+  .catch(e=>{console.error('Level music failed to load',e);if(file&&t.own===file){t.own=null;t.load=null;songNote("That file would not play, so the lullaby is back.");}else setTimeout(()=>{t.load=null;},5000);});}
  if(t.buf&&!tune){const src=audio.createBufferSource(),vol=audio.createGain();src.buffer=t.buf;src.loop=true;src.connect(vol);vol.connect(audio.destination);src.start();tune={src,vol,lv};}
  if(tune)tune.vol.gain.value=hunt.caught>0?0:t.loud;}
+// your own song for level 3: it is read from your device and kept in this browser only, never uploaded
+const songDb=()=>new Promise((ok,no)=>{const q=indexedDB.open('aeroSong',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error);});
+const songBox=document.createElement('div');songBox.style.cssText='margin:4px 0 8px;font:13px system-ui';
+songBox.innerHTML='<label style="cursor:pointer;text-decoration:underline">🎵 Use my own song for horror level 3<input type="file" accept="audio/*,.m4a,.mp3" hidden></label> <button hidden>Remove it</button><div></div>';
+document.getElementById('vr').before(songBox);
+const songPick=songBox.querySelector('input'),songDrop=songBox.querySelector('button'),songNote=t=>{songBox.querySelector('div').textContent=t;songDrop.hidden=!TUNES[6].own;};
+function useSong(file,name){const t=TUNES[6];t.own=file;t.buf=null;t.load=null;t.loud=file?.6:.5;if(tune&&tune.lv===6){tune.src.stop();tune=null;}
+ songNote(file?'Your song: '+name+' (only on this device)':'');}
+songPick.onchange=()=>{const f=songPick.files[0];if(!f)return;useSong(f,f.name);songPick.value='';songDb().then(d=>d.transaction('s','readwrite').objectStore('s').put({file:f,name:f.name},'level3')).catch(()=>{});};
+songDrop.onclick=()=>{useSong(null);songDb().then(d=>d.transaction('s','readwrite').objectStore('s').delete('level3')).catch(()=>{});};
+songDb().then(d=>{const q=d.transaction('s').objectStore('s').get('level3');q.onsuccess=()=>{if(q.result&&!TUNES[6].own)useSong(q.result.file,q.result.name);};}).catch(()=>{});
 function huntStep(dt){const lv=playing&&(level===3||level===5||level===6)?level:0;monster.visible=!!lv;mood(lv);levelTune(lv);if(!lv){notice.visible=false;return;}
  slender.visible=lv===3;mummy.visible=lv===5;watcher.visible=lv===6;if(lv===6)moveWatcher(performance.now(),hunt.caught>0);if(lv===5)moveMummy(performance.now(),hunt.caught>0);
  const group=lv===3?mallG:lv===5?egyptG:dreamG;
