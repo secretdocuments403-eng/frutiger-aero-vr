@@ -603,11 +603,54 @@ const botShades=bots.map(()=>shade(1)),handShades=hands.map(()=>shade(.3));
 function ground(p){let y=playing&&level===4?H(p.x,p.z):0;for(const b of boxes)if(p.x>b.min.x&&p.x<b.max.x&&p.z>b.min.z&&p.z<b.max.z&&b.max.y<=p.y+.05&&b.max.y>y)y=b.max.y;return y;}
 // the monster: hunts you through the mall, much faster when you are not looking at him
 const monster=new THREE.Group();monster.visible=false;scene.add(monster);
+const slender=new THREE.Group();monster.add(slender);monster.scale.setScalar(1.3);
 {const tex=new THREE.TextureLoader(),mats=['clothing','skin'].map(n=>new THREE.MeshLambertMaterial({map:tex.load('monster/'+n+'.jpg'),emissive:n==='skin'?0x3a3a3a:0x0c0c10}));
  fetch('monster/slender.bin').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer();}).then(buf=>{const count=new Uint32Array(buf,0,2);let at=8;
   count.forEach((n,i)=>{const data=new THREE.InterleavedBuffer(new Float32Array(buf,at,n*8),8),geo=new THREE.BufferGeometry();at+=n*32;
    geo.setAttribute('position',new THREE.InterleavedBufferAttribute(data,3,0));geo.setAttribute('normal',new THREE.InterleavedBufferAttribute(data,3,3));geo.setAttribute('uv',new THREE.InterleavedBufferAttribute(data,2,6));
-   const m=new THREE.Mesh(geo,mats[i]);m.frustumCulled=false;monster.add(m);});monster.scale.setScalar(1.3);}).catch(e=>console.error('Monster failed to load',e));}
+   const m=new THREE.Mesh(geo,mats[i]);m.frustumCulled=false;slender.add(m);});}).catch(e=>console.error('Monster failed to load',e));}
+// Egypt has its own monster: a tall rotting mummy, built here so it needs no download
+const mummy=new THREE.Group();monster.add(mummy);
+const mummyParts=(()=>{let n=7;const r=()=>(n=(n*48271)%2147483647)/2147483647;
+ const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#4a3b26';g.fillRect(0,0,256,256);
+ for(let y=-10;y<266;y+=11){const t=r()*7-3.5,l=105+r()*75;g.fillStyle='rgb('+l+','+(l*.88|0)+','+(l*.64|0)+')';g.beginPath();g.moveTo(0,y);g.lineTo(256,y+t*3);g.lineTo(256,y+t*3+9);g.lineTo(0,y+9);g.fill();}
+ for(let i=0;i<70;i++){g.fillStyle=r()<.25?'rgba(80,10,5,.55)':'rgba(30,20,8,.45)';g.beginPath();g.ellipse(r()*256,r()*256,3+r()*16,2+r()*9,r()*3,0,7);g.fill();}
+ const map=new THREE.CanvasTexture(c);map.wrapS=map.wrapT=THREE.RepeatWrapping;
+ const cloth=new THREE.MeshPhongMaterial({map,shininess:4,emissive:0x0e0b07}),strip=new THREE.MeshPhongMaterial({map,side:THREE.DoubleSide,emissive:0x0e0b07}),
+  dark=new THREE.MeshBasicMaterial({color:0x070302}),bone=new THREE.MeshPhongMaterial({color:0xb8a472,emissive:0x1a150a}),eye=new THREE.MeshBasicMaterial({color:0xff2a10,fog:false}),UP=V(0,1,0);
+ const add=(to,geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);to.add(o);return o;};
+ const ball=(to,m,x,y,z,sx,sy,sz)=>{const o=add(to,new THREE.SphereGeometry(1,20,16),m,x,y,z);o.scale.set(sx,sy,sz);return o;};
+ // a wrapped limb between two points, with loose turns of bandage around it
+ const limb=(to,a,b,r0,r1,wraps)=>{const d=b.clone().sub(a),len=d.length(),q=new THREE.Quaternion().setFromUnitVectors(UP,d.clone().normalize());
+  const o=add(to,new THREE.CylinderGeometry(r1,r0,len,14),cloth,0,0,0);o.position.copy(a).addScaledVector(d,.5);o.quaternion.copy(q);
+  for(let i=0;i<wraps;i++){const k=(i+.5)/wraps,t=add(to,new THREE.TorusGeometry(r0+(r1-r0)*k,.014+r()*.01,5,18),cloth,0,0,0);t.position.copy(a).addScaledVector(d,k);t.quaternion.copy(q);t.rotateX(Math.PI/2+(r()-.5)*.5);t.rotateY((r()-.5)*.5);}};
+ const dangle=(to,x,y,z,len)=>{const geo=new THREE.PlaneGeometry(.05,len,1,4),p=geo.attributes.position;for(let i=0;i<p.count;i++){const k=.5-p.getY(i)/len;p.setX(i,p.getX(i)*(1-k*.6)+Math.sin(k*5+x*9)*.04*k);p.setZ(i,k*k*.1);}geo.computeVertexNormals();geo.translate(0,-len/2,0);const o=add(to,geo,strip,x,y,z);o.rotation.y=r()*1.2-.6;return o;};
+ const legs=[-1,1].map(s=>{const leg=new THREE.Group();leg.position.set(s*.16,1.12,0);mummy.add(leg);
+  limb(leg,V(0,0,0),V(s*.03,-.55,.05),.13,.09,6);limb(leg,V(s*.03,-.55,.05),V(s*.05,-1.08,0),.09,.07,6);ball(leg,cloth,s*.05,-1.08,.07,.09,.05,.18);return leg;});
+ limb(mummy,V(0,1.08,0),V(0,1.5,.02),.22,.17,6);limb(mummy,V(0,1.48,.02),V(0,1.93,.12),.17,.3,7);ball(mummy,cloth,0,1.91,.11,.34,.16,.2);
+ limb(mummy,V(0,1.92,.12),V(0,2.16,.24),.1,.08,3);
+ // broken gold collar
+ const gold_=new THREE.MeshPhongMaterial({color:0xd8a32c,emissive:0x2a1a00,specular:0xfff0b0,shininess:80});
+ for(let i=0;i<13;i++){if(i===3||i===9)continue;const a=(i/12-.5)*2.6,o=add(mummy,new THREE.BoxGeometry(.07,.16,.025),gold_,Math.sin(a)*.27,1.92-Math.cos(a)*.08,.2+Math.cos(a)*.13);o.rotation.set(-.35,a*.6,-a*.3);}
+ const arms=[-1,1].map(s=>{const arm=new THREE.Group();arm.position.set(s*.34,1.93,.1);mummy.add(arm);
+  limb(arm,V(0,0,0),V(s*.14,-.42,.22),.085,.06,6);limb(arm,V(s*.14,-.42,.22),V(s*.08,-.56,.82),.06,.045,6);ball(arm,cloth,s*.08,-.57,.87,.06,.035,.08);
+  for(let f=-2;f<=2;f++)limb(arm,V(s*.08+f*.028,-.57,.9),V(s*.08+f*.055,-.68-Math.abs(f)*.015,1.08),.016,.004,0);
+  dangle(arm,s*.12,-.44,.24,.55);dangle(arm,s*.09,-.55,.68,.35);return arm;});
+ const head=new THREE.Group();head.position.set(0,2.28,.3);mummy.add(head);
+ ball(head,cloth,0,.02,0,.17,.22,.18);for(let i=0;i<7;i++){const y=-.06+i*.038+(i>2?.04:0),t=add(head,new THREE.TorusGeometry(.168*Math.sqrt(Math.max(.2,1-(y/.23)**2)),.016,5,24),cloth,0,y,0);t.rotation.set(Math.PI/2+(r()-.5)*.35,(r()-.5)*.35,0);t.scale.y=1.07;}
+ const eyes=[-1,1].map(s=>{ball(head,dark,s*.066,.045,.158,.052,.04,.04);return ball(head,eye,s*.064,.045,.195,.017,s>0?.022:.015,.012);});
+ ball(head,dark,0,-.015,.18,.022,.03,.02);
+ const jaw=new THREE.Group();jaw.position.set(0,-.07,.04);head.add(jaw);
+ ball(head,dark,0,-.1,.13,.085,.07,.06);ball(jaw,cloth,0,-.115,.06,.11,.045,.12);
+ for(let i=-3;i<=3;i++){const x=i*.022,z=.19-Math.abs(i)*.006;add(head,new THREE.ConeGeometry(.009,.035+r()*.015,5),bone,x,-.068,z).rotation.x=Math.PI;add(jaw,new THREE.ConeGeometry(.009,.03+r()*.015,5),bone,x,-.066,z-.04);}
+ for(const [x,y,z,len] of [[-.15,.02,.08,.6],[.16,-.05,.05,.75],[-.3,1.95,.2,.8],[.27,1.7,.2,.6],[-.1,1.45,.2,.55],[.14,1.2,.2,.7]])dangle(y>1?mummy:head,x,y,z,len);
+ return{legs,arms,head,jaw,eyes};})();
+// it limps, reaches for you and snaps its jaw
+function moveMummy(t,biting){const {legs,arms,head,jaw}=mummyParts,s=t*.0055;
+ legs.forEach((l,i)=>l.rotation.x=biting?0:Math.sin(s+i*Math.PI)*(i?.45:.25));
+ arms.forEach((a,i)=>a.rotation.x=biting?-.35+Math.sin(t*.04+i*2)*.12:Math.sin(s*.7+i*2.2)*.14);
+ mummy.rotation.z=biting?0:Math.sin(s)*.045;head.rotation.z=biting?Math.sin(t*.07)*.08:.14+Math.sin(t*.0017)*.2+(Math.sin(t*.0113)>.97?.35:0);
+ jaw.rotation.x=biting?.55+Math.sin(t*.05)*.08:.14+Math.max(0,Math.sin(t*.003))*.25;}
 // where the monster lives in each horror level: the floor area it can walk, where you start, where it can appear
 const NAVS={3:{x:-30,z:-94,w:60,d:100,boxes:mallBoxes,start:[0,3],lairs:[[0,-88],[0,-48],[0,-18]]},
  5:{x:-80,z:-80,w:160,d:160,boxes:egBoxes,start:[0,40],lairs:[[-30,-30],[30,-30],[0,-27],[30,30],[-30,30]]}};
@@ -623,8 +666,10 @@ function board(w,h,cw,ch){const c=document.createElement('canvas');c.width=cw;c.
 const note=board(1.4,.7,512,256),notice=note.m;
 const hunt={wait:0,caught:0,alive:0,path:null,next:0,shown:0,safe:0,hold:0,pos:V(),yaw:0,level:0};
 function say(big,small,time){const c=note.c;c.clearRect(0,0,512,256);c.fillStyle='rgba(8,0,6,.82)';c.fillRect(0,0,512,256);c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle='#ff3355';c.font='bold 56px system-ui';c.fillText(big,256,110,480);c.fillStyle='#fff';c.font='30px system-ui';c.fillText(small,256,180,480);note.t.needsUpdate=true;hunt.shown=time;}
-function resetHunt(){if(level!==3&&level!==5)return;const [x,z]=NAVS[level].lairs[0];hunt.pos.set(x,0,z);hunt.wait=12;hunt.safe=8;hunt.hold=0;hunt.caught=0;hunt.alive=0;hunt.path=null;hunt.jump=undefined;hunt.beat=0;
- if(level===3)say('FIND 3 KEYS','Then get out the far door. He is coming.',6);else say('FIND 3 ARTIFACTS','One in each pyramid. He followed you.',6);}
+function resetHunt(){if(level!==3&&level!==5)return;
+ // you may have left in the middle of a jump scare: bring the level back
+ mallG.visible=level===3;egyptG.visible=level===5;scene.background.copy(scene.fog.color);const [x,z]=NAVS[level].lairs[0];hunt.pos.set(x,0,z);hunt.wait=12;hunt.safe=8;hunt.hold=0;hunt.caught=0;hunt.alive=0;hunt.path=null;hunt.jump=undefined;hunt.beat=0;
+ if(level===3)say('FIND 3 KEYS','Then get out the far door. He is coming.',6);else say('FIND 3 ARTIFACTS','One in each pyramid. The dead woke up.',6);}
 // horror mood: darkness, a small lantern, and sounds made in code
 const skyLights=scene.children.filter(o=>o.isHemisphereLight||o.isDirectionalLight),brightness=skyLights.map(l=>l.intensity);
 const lantern=new THREE.PointLight(0xffd9b0,0,11,2);scene.add(lantern);
@@ -641,6 +686,8 @@ function sounds(){if(sfx||!audio)return sfx;
   o.connect(g);o.start(at);o.stop(at+len);};
  return sfx={drone,fuzz,hit};}
 function scream(){const a=sounds();if(!a)return;[[880,210],[932,190],[1320,300]].forEach(([f0,f1])=>a.hit('sawtooth',f0,f1,1.5,.22));a.hit('noise',0,0,1.1,.4);a.hit('sine',110,30,1.6,.7);}
+// a deep dry roar for the mummy
+function groan(){const a=sounds();if(!a)return;[[150,48],[163,41],[97,33],[310,70]].forEach(([f0,f1])=>a.hit('sawtooth',f0,f1,2.1,.26));a.hit('noise',0,0,1.6,.3);a.hit('sine',80,24,2,.8);}
 function hush(){if(sfx){sfx.drone.gain.value=0;sfx.fuzz.gain.value=0;}}
 function mood(lv){skyLights.forEach((l,i)=>l.intensity=brightness[i]*(lv===3?.38:lv===5?.22:1));lantern.intensity=lv===3?.85:lv===5?.7:0;if(!lv)hush();}
 // only one player's game (the host) moves the monster; everyone else follows it, so all see the same one
@@ -667,13 +714,14 @@ function prowl(dt,me,view){const p=hunt.pos;
  const mx=tx-p.x,mz=tz-p.z,len=Math.hypot(mx,mz);if(len>.01){const step=Math.min(len,speed*dt);p.x+=mx/len*step;p.z+=mz/len*step;}
  hunt.yaw=Math.atan2(prey.x-p.x,prey.z-p.z);}
 function huntStep(dt){const lv=playing&&(level===3||level===5)?level:0;monster.visible=!!lv;mood(lv);if(!lv){notice.visible=false;return;}
+ slender.visible=lv===3;mummy.visible=lv===5;if(lv===5)moveMummy(performance.now(),hunt.caught>0);
  const group=lv===3?mallG:egyptG;
  if(!low||navLevel!==lv){NAV=NAVS[lv];navLevel=lv;low=navGrid(.9,.3);tall=navGrid(2.2,0);hunt.path=null;}
  const me=head.clone().add(rig.position);lantern.position.copy(me);const view=V(0,0,-1).applyQuaternion(renderingVR?headQ:cam.quaternion),p=hunt.pos;
  hunt.shown-=dt;notice.visible=hunt.shown>0;const flat=view.clone();flat.y=0;flat.normalize();notice.position.set(me.x+flat.x*1.2,me.y-.15,me.z+flat.z*1.2);notice.lookAt(me);
  if(NET.host)prowl(dt,me,view);
  else if(NET.mon){const [x,z,yw]=NET.mon,k=Math.hypot(x-p.x,z-p.z)>4?1:Math.min(1,dt*12);p.x+=(x-p.x)*k;p.z+=(z-p.z)*k;hunt.yaw=yw;hunt.wait=0;}
- if(hunt.caught>0){hunt.caught-=dt;const t=2.4-hunt.caught,size=1.3,far=Math.max(.5,1.8-t*7),shake=t<1.3?.025:0;
+ if(hunt.caught>0){hunt.caught-=dt;const t=2.4-hunt.caught,size=1.3,far=Math.max(.5,1.8-t*7)+(lv===5?.5:0),shake=t<1.3?.025:0;
   group.visible=false;scene.background.set(0x000000);lantern.intensity=1;hush();
   monster.position.set(me.x+flat.x*far+(Math.random()-.5)*shake,me.y-2.28*size+(Math.random()-.5)*shake,me.z+flat.z*far+(Math.random()-.5)*shake);
   monster.rotation.set(0,Math.atan2(-flat.x,-flat.z),0);
@@ -683,11 +731,12 @@ function huntStep(dt){const lv=playing&&(level===3||level===5)?level:0;monster.v
  monster.position.set(p.x,0,p.z);monster.rotation.set(0,hunt.yaw,0);monster.visible=NET.host||!!NET.mon;
  hunt.safe-=dt;
  const gap=Math.hypot(me.x-p.x,me.z-p.z),clear=sees(p,me),watched=clear&&view.dot(V(p.x-me.x,2.7-me.y,p.z-me.z).normalize())>.6;
- if(monster.visible&&hunt.safe<=0&&hunt.wait<=0&&gap<1.25&&clear){hunt.caught=2.4;say('HE GOT YOU','Back to the start',3.4);scream();hands.forEach(h=>buzz(h,1));return;}
+ if(monster.visible&&hunt.safe<=0&&hunt.wait<=0&&gap<1.25&&clear){hunt.caught=2.4;say(lv===3?'HE GOT YOU':'THE CURSE TOOK YOU','Back to the start',3.4);(lv===3?scream:groan)();hands.forEach(h=>buzz(h,1));return;}
  const a=sounds();
  if(a){a.drone.gain.value=.09;a.fuzz.gain.value=watched?Math.max(0,.2*(1-gap/22)):0;
   // your heart beats faster as he gets close
-  hunt.beat=(hunt.beat||0)-dt;if(gap<20&&hunt.beat<=0){hunt.beat=.38+gap/20;a.hit('sine',75,40,.18,.55);a.hit('sine',65,35,.16,.4,.16);}}}
+  hunt.beat=(hunt.beat||0)-dt;if(gap<20&&hunt.beat<=0){hunt.beat=.38+gap/20;a.hit('sine',75,40,.18,.55);a.hit('sine',65,35,.16,.4,.16);}
+  hunt.moan=(hunt.moan||3)-dt;if(lv===5&&gap<22&&hunt.moan<=0){hunt.moan=3+Math.random()*4;a.hit('sawtooth',105,62,1.4,.22*(1-gap/24));a.hit('sawtooth',111,57,1.4,.18*(1-gap/24));}}}
 // notifications that float in front of you
 const hud=board(1.1,.14,1024,128),toasts=[];let toastTime=0;
 function toast(text){if(toasts.length<6)toasts.push(text);}
