@@ -713,14 +713,16 @@ function prowl(dt,me,view){const p=hunt.pos;
   tx=best%NAV.w+NAV.x+.5;tz=Math.floor(best/NAV.w)+NAV.z+.5;}
  const mx=tx-p.x,mz=tz-p.z,len=Math.hypot(mx,mz);if(len>.01){const step=Math.min(len,speed*dt);p.x+=mx/len*step;p.z+=mz/len*step;}
  hunt.yaw=Math.atan2(prey.x-p.x,prey.z-p.z);}
-// the mall has its own song: it starts when you go in and cuts out when he gets you
-let tune=null,tuneBuf=null,tuneLoad=false;
-function mallTune(lv){if(!audio)return;
- if(lv!==3){if(tune){tune.src.stop();tune=null;}return;}
- if(!tuneLoad){tuneLoad=true;fetch('music/mall.mp3').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer();}).then(b=>new Promise((ok,no)=>audio.decodeAudioData(b,ok,no))).then(b=>tuneBuf=b).catch(e=>{tuneLoad=false;console.error('Mall music failed to load',e);});}
- if(tuneBuf&&!tune){const src=audio.createBufferSource(),vol=audio.createGain();src.buffer=tuneBuf;src.loop=true;src.connect(vol);vol.connect(audio.destination);src.start();tune={src,vol};}
- if(tune)tune.vol.gain.value=hunt.caught>0?0:.55;}
-function huntStep(dt){const lv=playing&&(level===3||level===5)?level:0;monster.visible=!!lv;mood(lv);mallTune(lv);if(!lv){notice.visible=false;return;}
+// each horror level has its own song: it starts when you go in and cuts out when you are caught
+const TUNES={3:{url:'music/mall.mp3',loud:.55},5:{url:'music/egypt.mp3',loud:1.3}};
+let tune=null;
+function levelTune(lv){if(!audio)return;
+ if(tune&&tune.lv!==lv){tune.src.stop();tune=null;}
+ const t=TUNES[lv];if(!t)return;
+ if(!t.load)t.load=fetch(t.url).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer();}).then(b=>new Promise((ok,no)=>audio.decodeAudioData(b,ok,no))).then(b=>t.buf=b).catch(e=>{t.load=null;console.error('Level music failed to load',e);});
+ if(t.buf&&!tune){const src=audio.createBufferSource(),vol=audio.createGain();src.buffer=t.buf;src.loop=true;src.connect(vol);vol.connect(audio.destination);src.start();tune={src,vol,lv};}
+ if(tune)tune.vol.gain.value=hunt.caught>0?0:t.loud;}
+function huntStep(dt){const lv=playing&&(level===3||level===5)?level:0;monster.visible=!!lv;mood(lv);levelTune(lv);if(!lv){notice.visible=false;return;}
  slender.visible=lv===3;mummy.visible=lv===5;if(lv===5)moveMummy(performance.now(),hunt.caught>0);
  const group=lv===3?mallG:egyptG;
  if(!low||navLevel!==lv){NAV=NAVS[lv];navLevel=lv;low=navGrid(.9,.3);tall=navGrid(2.2,0);hunt.path=null;}
@@ -740,7 +742,7 @@ function huntStep(dt){const lv=playing&&(level===3||level===5)?level:0;monster.v
  const gap=Math.hypot(me.x-p.x,me.z-p.z),clear=sees(p,me),watched=clear&&view.dot(V(p.x-me.x,2.7-me.y,p.z-me.z).normalize())>.6;
  if(monster.visible&&hunt.safe<=0&&hunt.wait<=0&&gap<1.25&&clear){hunt.caught=2.4;say(lv===3?'HE GOT YOU':'THE CURSE TOOK YOU','Back to the start',3.4);(lv===3?scream:groan)();hands.forEach(h=>buzz(h,1));return;}
  const a=sounds();
- if(a){a.drone.gain.value=lv===3?.04:.09;a.fuzz.gain.value=watched?Math.max(0,.2*(1-gap/22)):0;
+ if(a){a.drone.gain.value=.04;a.fuzz.gain.value=watched?Math.max(0,.2*(1-gap/22)):0;
   // your heart beats faster as he gets close
   hunt.beat=(hunt.beat||0)-dt;if(gap<20&&hunt.beat<=0){hunt.beat=.38+gap/20;a.hit('sine',75,40,.18,.55);a.hit('sine',65,35,.16,.4,.16);}
   hunt.moan=(hunt.moan||3)-dt;if(lv===5&&gap<22&&hunt.moan<=0){hunt.moan=3+Math.random()*4;a.hit('sawtooth',105,62,1.4,.22*(1-gap/24));a.hit('sawtooth',111,57,1.4,.18*(1-gap/24));}}}
