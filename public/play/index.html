@@ -12,7 +12,7 @@ canvas{display:block;touch-action:none}
 button{font:700 18px system-ui;padding:12px 20px;border:0;border-radius:8px;background:#3ff0c5;color:#102}
 </style></head><body>
 <div id="ui"><h2>Frutiger Aero VR</h2>
-<p>Click a computer to play: tag with friends (the first) or horror (the second). Escape the mall to find what is beyond it. (in VR, A, B, X or Y returns to the computers; on a keyboard, Esc).</p><p>Credits: Egyptian temple by numaan.k99, CC BY 4.0. Chess Board by Anthony Yanez, CC BY 4.0. </p><p>VR: put your hands on the floor or a block, then push or pull to move. Flick to jump. Right stick turns. Touch a player to tag them.</p>
+<p>Click a computer to play: tag with friends (the first) or horror (the second). Escape the mall to find what is beyond it. (in VR, A, B, X or Y returns to the computers; on a keyboard, Esc).</p><p>Credits: Egyptian temple by numaan.k99, CC BY 4.0. Chess Board by Anthony Yanez, CC BY 4.0. 3D models by Kay Lousberg (KayKit, CC0). </p><p>VR: put your hands on the floor or a block, then push or pull to move. Flick to jump. Right stick turns. Touch a player to tag them.</p>
 <p>Flat screen: WASD, hold Shift to sprint, tap Shift for shift lock, Space to jump, drag to look.</p>
 <button id="vr" disabled>Checking VR…</button><p id="s"></p><p style="font-size:12px">Window model: <a style="color:#9cf" href="https://sketchfab.com/3d-models/frutiger-aero-windows-window-4d4bb8b1a2ff4b3f8316515845894c38" target="_blank">“Frutiger Aero Windows Window”</a> by <a style="color:#9cf" href="https://sketchfab.com/Cooldude16" target="_blank">Cooldude16</a>, <a style="color:#9cf" href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a>, resized. Room: <a style="color:#9cf" href="https://sketchfab.com/3d-models/frutiger-aero-room-63cc0512d5b24bb6a803a593f119d778" target="_blank">“Frutiger Aero Room”</a> by <a style="color:#9cf" href="https://sketchfab.com/lit09" target="_blank">WindowsVista2009</a>, <a style="color:#9cf" href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a>, resized and simplified. Character: <a style="color:#9cf" href="https://sketchfab.com/3d-models/frutiger-aero-character-v2-b58344c11a064f36bbc6992067e7f9e0" target="_blank">“Frutiger Aero Character V2”</a> by <a style="color:#9cf" href="https://sketchfab.com/Cooldude16" target="_blank">Cooldude16</a>, CC BY 4.0, resized and recoloured. Level 2: <a style="color:#9cf" href="https://sketchfab.com/3d-models/fnaf-minecraft-pizzeria-restaurant-v1-79f7c1c05e09413fa7da323f801fd967" target="_blank">“FNAF Minecraft Pizzeria Restaurant v1”</a> by <a style="color:#9cf" href="https://sketchfab.com/VoxelBear" target="_blank">VoxelBear</a>, <a style="color:#9cf" href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank">CC BY-NC 4.0</a>, compressed. Non-commercial use only.</p></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -312,7 +312,7 @@ function squash(root,deep){root.updateMatrixWorld(true);const back=new THREE.Mat
    for(const g of list){const a=g.attributes[name];if(a)for(let i=0;i<a.count;i++){out[at+i*size]=a.getX(i);out[at+i*size+1]=a.getY(i);if(size===3)out[at+i*size+2]=a.getZ(i);}at+=g.attributes.position.count*size;}
    geo.setAttribute(name,new THREE.BufferAttribute(out,size));}
   root.add(new THREE.Mesh(geo,m));}}
-const egBoxes=[],flames=[],torchLights=[],PYRAMIDS=[[0,-55,0],[-55,0,1],[55,0,-1]],artifactSpots=[];
+const egTorches=[],egSkulls=[],egBoxes=[],flames=[],torchLights=[],PYRAMIDS=[[0,-55,0],[-55,0,1],[55,0,-1]],artifactSpots=[];
 function egSolid(x0,x1,y0,y1,z0,z1){egBoxes.push(new THREE.Box3(V(x0,y0,z0),V(x1,y1,z1)));}
 {let seed=5;const rnd=()=>(seed=(seed*48271)%2147483647)/2147483647;
  const canvasTex=(w,h,draw,rep)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=R.capabilities.getMaxAnisotropy();t.wrapS=t.wrapT=THREE.RepeatWrapping;if(rep)t.repeat.set(rep,rep);return t;};
@@ -340,7 +340,7 @@ function egSolid(x0,x1,y0,y1,z0,z1){egBoxes.push(new THREE.Box3(V(x0,y0,z0),V(x1
  const block=(m,x0,x1,y0,y1,z0,z1,hard)=>{const g=new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0);g.translate((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);addGeo(g,m);if(hard)egSolid(x0,x1,y0,y1,z0,z1);};
  const flameTex=canvasTex(64,96,c=>{const g=c.createRadialGradient(32,62,2,32,54,34);g.addColorStop(0,'#fff8d0');g.addColorStop(.35,'#ffb030');g.addColorStop(.75,'rgba(255,80,0,.5)');g.addColorStop(1,'rgba(255,60,0,0)');c.fillStyle=g;c.beginPath();c.moveTo(32,0);c.quadraticCurveTo(64,56,48,82);c.quadraticCurveTo(32,98,16,82);c.quadraticCurveTo(0,56,32,0);c.fill();});
  const flameM=new THREE.SpriteMaterial({map:flameTex,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true});
- const torch=(x,y,z)=>{block(wood,x-.06,x+.06,y-.6,y,z-.06,z+.06);const s=new THREE.Sprite(flameM);s.scale.set(.4,.6,1);s.position.set(x,y+.25,z);egyptG.add(s);flames.push(s);};
+ const torch=(x,y,z,ry)=>{egTorches.push([x,y,z,ry||0]);const s=new THREE.Sprite(flameM);s.scale.set(.4,.6,1);s.position.set(x,y+.25,z);egyptG.add(s);flames.push(s);};
  // the desert floor
  const sand=new THREE.Mesh(new THREE.PlaneGeometry(400,400),phong({map:sandTex,shininess:2}));sand.rotation.x=-Math.PI/2;egyptG.add(sand);
  egSolid(-90,90,-1,0,-90,90);
@@ -359,7 +359,7 @@ function egSolid(x0,x1,y0,y1,z0,z1){egBoxes.push(new THREE.Box3(V(x0,y0,z0),V(x1
   lbox(stone,-.3,0,0,4,12,20.5);lbox(stone,3,3.3,0,4,12,20.5);lbox(stone,-.3,3.3,3.9,4.4,12,20.5);
   // doorway frame
   lbox(glyphs,-1,0,0,4.4,20.4,21);lbox(glyphs,3,4,0,4.4,20.4,21);lbox(glyphs,-1.4,4.4,4.2,5.2,20,21.1);
-  for(const x of [-1.6,4.6]){const [tx,tz]=W(x,21.4);torch(tx,2.4,tz);}
+  for(const x of [-1.6,4.6]){const [tx,tz]=W(x,21.4);torch(tx,2.4,tz,a);}
   // floor and ceiling inside
   lbox(floorM,-12,12,-.05,.02,-12,12);lbox(floorM,0,3,-.05,.02,12,21);lbox(stone,-12,12,4,4.3,-12,12);
   // the maze: 8 x 8 cells of 3 m
@@ -371,12 +371,12 @@ function egSolid(x0,x1,y0,y1,z0,z1){egBoxes.push(new THREE.Box3(V(x0,y0,z0),V(x1
   const wallM=()=>rnd()<.18?glyphs:stone;
   for(let i=0;i<=N;i++)for(let k=0;k<N;k++){const x=-12+i*3,z=-12+k*3;if(i===0||i===N||!open.has(key(i-1,k,i,k)))lbox(wallM(),x-.2,x+.2,0,4,z-.2,z+3.2,true);}
   for(let k=0;k<=N;k++)for(let i=0;i<N;i++){const x=-12+i*3,z=-12+k*3;if(k===N&&i===4)continue;if(k===0||k===N||!open.has(key(i,k-1,i,k)))lbox(wallM(),x-.2,x+3.2,0,4,z-.2,z+.2,true);}
-  for(const [i,k] of [[4,7],[1,5],[6,4],[2,2],[5,1],[0,0],[7,7]]){const [x,z]=W(-12+i*3+.35,-12+k*3+1.5);torch(x,2.4,z);}
+  for(const [i,k] of [[4,7],[1,5],[6,4],[2,2],[5,1],[0,0],[7,7]]){const [x,z]=W(-12+i*3+.35,-12+k*3+1.5);torch(x,2.4,z,a+Math.PI/2);}
   // the artifact hides in one of the cells farthest from the door
   const dist={'4,7':0},q=[[4,7]];for(let n=0;n<q.length;n++){const [i,k]=q[n];for(const [x,z] of [[1,0],[-1,0],[0,1],[0,-1]]){const j=i+x,l=k+z;if(open.has(key(i,k,j,l))&&dist[j+','+l]===undefined){dist[j+','+l]=dist[i+','+k]+1;q.push([j,l]);}}}
   artifactSpots.push(q.slice(-6).map(([i,k])=>{const [x,z]=W(-12+i*3+1.5,-12+k*3+1.5);return V(x,1.1,z);}));
   // bones and broken pots on the floor
-  for(let n=0;n<14;n++){const i=Math.floor(rnd()*8),k=Math.floor(rnd()*8),[x,z]=W(-12+i*3+.6+rnd()*1.8,-12+k*3+.6+rnd()*1.8);const skull=new THREE.SphereGeometry(.14,8,6);skull.translate(x,.12,z);addGeo(skull,phong({color:0xc9bda0}));}
+  for(let n=0;n<14;n++){const i=Math.floor(rnd()*8),k=Math.floor(rnd()*8),[x,z]=W(-12+i*3+.6+rnd()*1.8,-12+k*3+.6+rnd()*1.8);egSkulls.push([x,z]);}
  });
  // ruins, obelisks and fallen stones between them
  for(let i=0;i<60;i++){const x=rnd()*150-75,z=rnd()*150-75;if(Math.hypot(x,z)<28||Math.hypot(x,z-40)<8||PYRAMIDS.some(([px,pz])=>Math.abs(x-px)<27&&Math.abs(z-pz)<27))continue;const w=.6+rnd()*1.6,h=.4+rnd()*1.8;block(stone,x-w,x+w,0,h,z-w*.7,z+w*.7,true);}
@@ -511,7 +511,7 @@ const dreamG=new THREE.Group(),dreamBoxes=[],dreamGates=[],dreamEyes=[],dreamDim
  parts.forEach(p=>squash(p));}
 // level 7, the secret chess board
 const chessG=new THREE.Group(),chessBoxes=[new THREE.Box3(new THREE.Vector3(-26,-3,-26),new THREE.Vector3(26,0,26))];chessG.visible=false;scene.add(chessG);
-let storyTime=0;
+let storyTime=0,speaking=null,speakId=0;const voices={};
 const sunG=new THREE.Group(),sunBoxes=[];sunG.visible=false;scene.add(sunG);
 // spawn room: the model is scaled to 1/4 and turned so the computer faces the spawn point
 const arenaBoxes=boxes.slice(),roomG=new THREE.Group();scene.add(roomG);
@@ -672,7 +672,7 @@ function unlock(n){if(n<=reached)return;reached=n;try{localStorage.setItem('aero
 function show(on){playing=!on;if(!on&&level===5)unlock(2);if(!on&&level===6)unlock(3);panel.visible=false;if(gain)gain.gain.setTargetAtTime(on?.6:0,audio.currentTime,.3);menu.visible=menu2.visible=roomG.visible=on;if(on)level=1;const two=!on&&level===2,three=!on&&level===3,four=!on&&level===4,five=!on&&level===5,six=!on&&level===6,seven=!on&&level===7,eight=!on&&level===8;chessG.visible=seven;sunG.visible=eight;egyptG.visible=five;dreamG.visible=six;NET.got=[];NET.mon=null;NET.others=[];NET.it=0;NET.take=null;NET.host=!NET.online;NET.seed=1+Math.floor(Math.random()*1e6);tagShown=exitShown='';mallG.visible=three;parkG.visible=four;keypad.visible=on;if(on){typed='';padNote='ENTER CODE';drawPad();}cam.far=four||five||six||eight?520:200;cam.updateProjectionMatrix();arenaG.visible=!on&&level===1;pizG.visible=two;sign.visible=!on&&!three&&!four&&!five&&!six&&!seven&&!eight;
  sign.position.set(two?COL.s[0]:0,two?5:7,two?COL.s[1]-6:-29.3);bots.forEach((b,i)=>{const at=two?COL.e[i]:[[8,-8],[-9,-6],[6,12]][i];b.g.position.set(at[0],0,at[1]);});wrist.visible=false;bots.forEach(b=>b.g.visible=false);shown='';
  scene.background.set(on?0x14102b:two?0x17131f:three?0x4a2c38:four?0xcfeeff:five?0x0d0a14:six?0x9ea8d1:seven?0x0b0d1a:eight?0xffd9b8:0xd6efe9);scene.fog.color.copy(scene.background);scene.fog.near=on?20:three?8:five?6:four?80:45;scene.fog.far=on?55:three?42:five?75:four?330:130;
- cells=null;boxes.length=0;boxes.push(...(on?roomBoxes:two?pizBoxes:three?mallBoxes:four?parkBoxes:five?egBoxes:six?dreamBoxes.concat(dreamGates.map(g=>g.box)):seven?chessBoxes:eight?sunBoxes:arenaBoxes));if(seven){scene.fog.near=80;scene.fog.far=330;}if(eight){scene.fog.near=60;scene.fog.far=380;sunReset();}if(six){dreamGates.forEach(g=>g.door.visible=true);}storyTime=0;if(three||five||six||eight)setTimeout(resetHunt,0);
+ cells=null;boxes.length=0;boxes.push(...(on?roomBoxes:two?pizBoxes:three?mallBoxes:four?parkBoxes:five?egBoxes:six?dreamBoxes.concat(dreamGates.map(g=>g.box)):seven?chessBoxes:eight?sunBoxes:arenaBoxes));if(seven){scene.fog.near=80;scene.fog.far=330;}if(eight){scene.fog.near=60;scene.fog.far=380;sunReset();}if(six){dreamGates.forEach(g=>g.door.visible=true);}storyTime=0;hushVoice();if(three||five||six||eight)setTimeout(resetHunt,0);
  rig.position.set(two?COL.s[0]:on?-1.8:0,0,two?COL.s[1]:on?1.2:three?3:four?8:five?40:six?16:seven?12:eight?52:4);if(seven)pitch=.35;rig.rotation.set(0,0,0);vel.set(0,0,0);yaw=0;pitch=on?-.45:0;dropHands();}
 // the bots use the character model, 1.3 m tall, tinted in its own colour
 loader.parse(bytes(CHAR),'',g=>{const src=g.scene,bb=new THREE.Box3().setFromObject(src),k=1.3/bb.getSize(V()).y,c=bb.getCenter(V());
@@ -818,7 +818,7 @@ const isHorror=n=>n===3||n===5||n===6||n===8;
 function resetHunt(){if(!isHorror(level))return;
  // you may have left in the middle of a jump scare: bring the level back
  mallG.visible=level===3;egyptG.visible=level===5;dreamG.visible=level===6;sunG.visible=level===8;scene.background.copy(scene.fog.color);const [x,z]=NAVS[level].lairs[0];hunt.pos.set(x,0,z);hunt.wait=12;hunt.safe=8;hunt.hold=0;hunt.caught=0;hunt.alive=0;hunt.path=null;hunt.jump=undefined;hunt.beat=0;
- hunt.shown=0;story(...CHAPTERS[level]);}
+ hunt.shown=0;story(...CHAPTERS[level]);speak(level);}
 // horror mood: darkness, a small lantern, and sounds made in code
 const skyLights=scene.children.filter(o=>o.isHemisphereLight||o.isDirectionalLight),brightness=skyLights.map(l=>l.intensity);
 const lantern=new THREE.PointLight(0xffd9b0,0,11,2);scene.add(lantern);
@@ -875,7 +875,7 @@ function levelTune(lv){if(!audio)return;
  if(!t.load){const file=t.own;t.load=(file?file.arrayBuffer():fetch(t.url).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer();})).then(b=>new Promise((ok,no)=>audio.decodeAudioData(b,ok,no))).then(b=>{if(t.own===file)t.buf=b;})
   .catch(e=>{console.error('Level music failed to load',e);if(file&&t.own===file){t.own=null;t.load=null;songNote("That file would not play, so the lullaby is back.");}else setTimeout(()=>{t.load=null;},5000);});}
  if(t.buf&&!tune){const src=audio.createBufferSource(),vol=audio.createGain();src.buffer=t.buf;src.loop=true;src.connect(vol);vol.connect(audio.destination);src.start();tune={src,vol,lv};}
- if(tune)tune.vol.gain.value=hunt.caught>0?0:t.loud;}
+ if(tune)tune.vol.gain.value=hunt.caught>0?0:t.loud*(speaking?.3:1);}
 // your own song for level 3: it is read from your device and kept in this browser only, never uploaded
 const songDb=()=>new Promise((ok,no)=>{const q=indexedDB.open('aeroSong',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error);});
 const songBox=document.createElement('div');songBox.style.cssText='margin:4px 0 8px;font:13px system-ui';
@@ -1355,6 +1355,17 @@ function chessStep(t,dt){const lv=playing?level:0;chessBtn.visible=!playing;
  cardWait-=dt;if(!movie.src&&cardWait<=0){cardWait=.1;drawCard(t);}}
 // ---- story: one tale that runs through every horror level ----
 const storyBoard=board(1.5,1,768,512);storyBoard.m.renderOrder=33;
+// the narrator reads each chapter out loud
+
+function hushVoice(){if(speaking){try{speaking.stop();}catch(e){}speaking=null;}speakId++;}
+
+function speak(name){hushVoice();if(!audio)return;const id=speakId;
+ if(!voices[name])voices[name]=fetch('voice/'+name+'.mp3').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer();}).then(b=>new Promise((ok,no)=>audio.decodeAudioData(b,ok,no)));
+ voices[name].then(buf=>{if(id!==speakId||!playing)return;audio.resume();const src=audio.createBufferSource(),vol=audio.createGain();src.buffer=buf;vol.gain.value=.95;src.connect(vol);vol.connect(audio.destination);
+  src.onended=()=>{if(speaking===src)speaking=null;};src.start();speaking=src;
+  // the card stays up, and the monster holds back, until the story has been told
+  storyTime=Math.max(storyTime,buf.duration+1.5);hunt.wait=Math.max(hunt.wait,buf.duration+2);hunt.safe=Math.max(hunt.safe,buf.duration+2);})
+  .catch(e=>{delete voices[name];console.error('Narration failed to load',e);});}
 function story(title,text,goal,time){const c=storyBoard.c;c.clearRect(0,0,768,512);c.fillStyle='rgba(14,6,12,.94)';c.fillRect(0,0,768,512);c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle='#ff9a3c';c.font='bold 46px system-ui';c.fillText(title,384,72,730);
  const wrap=(s,y,step)=>{let line='';for(const w of s.split(' ')){if(line&&c.measureText(line+' '+w).width>700){c.fillText(line,384,y);y+=step;line=w;}else line=line?line+' '+w:w;}c.fillText(line,384,y);return y;};
  c.fillStyle='#fff';c.font='29px system-ui';wrap(text,130,41);c.fillStyle='#ffe37a';c.font='bold 31px system-ui';wrap(goal,438,40);storyBoard.t.needsUpdate=true;storyTime=time||11;}
@@ -1364,6 +1375,36 @@ const CHAPTERS={3:['Chapter 1: After Closing','You fell asleep at the old comput
  8:['Chapter 4: The Sunny Line','You wake in warm grass under a perfect sky. One train can take you home. The station keeper has the key. Sunny, the smiling mascot, wants you to stay forever. It only moves when nobody is looking.','Find the keeper in the field and get the key.']};
 function storyStep(dt){storyTime-=dt;storyBoard.m.visible=storyTime>0&&playing&&!(hunt.caught>0);if(!storyBoard.m.visible)return;
  const me=head.clone().add(rig.position),f=V(0,0,-1).applyQuaternion(renderingVR?headQ:cam.quaternion);f.y=0;f.normalize();storyBoard.m.position.copy(me).addScaledVector(f,1.5);storyBoard.m.position.y-=.05;storyBoard.m.lookAt(me);}
+// ---- real 3D models (KayKit by Kay Lousberg, CC0) for the things in the levels ----
+const PROPS={car1:[.42,.37,.94],car2:[.42,.43,.94],car3:[.42,.37,.81],hydrant:[.14,.22,.13],bin:[.13,.05,.13],bench:[.4,.1,.15],bush:[.19,.38,.2],streetlight:[.27,.96,.07],dumpster:[.57,.32,.35],barrel:[1.8,2,1.8],barrels:[1.85,1.77,1],crates:[2.09,2.14,2.25],column:[.7,1.4,.7],pillar:[2.23,4,1.71],torch:[.55,1.06,.62],key:[.9,.4,.14],chest:[1.7,1.3,1.45],couch:[3,1.22,1.6],armchair:[1.8,1.22,1.6],lamp:[1,2.52,1],cactus:[.88,.83,.84],pine:[4.76,7.48,4.15],pine2:[3.33,5.87,3.12],skull:[.92,.9,.91],ribcage:[.85,.86,.75],coffin:[2,.9,3],deadtree:[2.3,5.07,1.38],candles:[.45,.79,.35]};
+const placed=[],keyHolders=[];
+// put a model somewhere, scaled so that it is `height` tall. With `solid`, you cannot walk through it
+function prop(name,parent,x,y,z,ry,height,solid,tint){const s=PROPS[name],k=height/s[1];placed.push({name,parent,x,y,z,ry:ry||0,k,tint:tint||0xffffff});
+ if(solid){const c=Math.abs(Math.cos(ry||0)),n=Math.abs(Math.sin(ry||0)),w=(s[0]*c+s[2]*n)*k/2,d=(s[0]*n+s[2]*c)*k/2;solid.push(new THREE.Box3(V(x-w,y,z-d),V(x+w,y+height,z+d)));}}
+new THREE.GLTFLoader().load('models/props.glb',g=>{const parts={},mats=new Map(),holders=new Map();g.scene.children.forEach(o=>parts[o.name]=o);
+ const mat=(m,tint)=>{const k=m.uuid+tint;if(!mats.has(k))mats.set(k,new THREE.MeshLambertMaterial({map:m.map,color:tint}));return mats.get(k);};
+ const meshesOf=o=>{const list=[];o.traverse(c=>{if(c.isMesh)list.push(c);});return list;};
+ for(const p of placed){if(!holders.has(p.parent)){const h=new THREE.Group();p.parent.add(h);holders.set(p.parent,h);}
+  for(const src of meshesOf(parts[p.name])){const m=new THREE.Mesh(src.geometry,mat(src.material,p.tint));m.position.set(p.x,p.y,p.z);m.rotation.y=p.ry;m.scale.setScalar(p.k);holders.get(p.parent).add(m);}}
+ holders.forEach(h=>squash(h));
+ // the golden keys become a modelled key
+ const key=meshesOf(parts.key)[0].geometry.clone();key.computeBoundingBox();const c=key.boundingBox.getCenter(V());key.translate(-c.x,-c.y,-c.z);key.rotateZ(Math.PI/2);
+ for(const holder of keyHolders){holder.children.filter(o=>o.isMesh&&(o.material===gold||o.material===blue)).forEach(o=>holder.remove(o));const m=new THREE.Mesh(key,gold);m.scale.setScalar(.55);holder.add(m);}
+},undefined,e=>console.error('Models failed to load',e));
+// the mall: plants, bins and benches between the shop doors
+for(let n=0;n<9;n++)for(const s of [-1,1]){const kind=(n+(s>0?1:0))%3,z=-4-n*10;
+ if(kind===0)prop('cactus',mallG,s*7.25,0,z,n,1.1,mallBoxes);else if(kind===1)prop('lamp',mallG,s*7.3,0,z,0,2.2,mallBoxes);else prop('bench',mallG,s*7.35,0,z,-s*Math.PI/2,.55,mallBoxes);}
+// the desert: modelled torches, skulls, barrels, coffins and pillars
+egTorches.forEach(([x,y,z,ry])=>prop('torch',egyptG,x,y-.62,z,ry,.75));
+egSkulls.forEach(([x,z],i)=>prop(i%5===4?'ribcage':'skull',egyptG,x,0,z,i*2.3,i%5===4?.4:.3));
+PYRAMIDS.forEach(([cx,cz,turn])=>{const a=turn*Math.PI/2,ca=Math.round(Math.cos(a)),sa=Math.round(Math.sin(a)),at=(x,z)=>[cx+x*ca+z*sa,cz-x*sa+z*ca];
+ [['barrels',-4.5,23,1.2],['coffin',-8,24,.9],['barrel',7,23,1.3],['crates',9.5,24,1.4],['candles',-2.4,22,.7],['candles',5.4,22,.7]].forEach(([n,x,z,h])=>{const [px,pz]=at(x,z);prop(n,egyptG,px,0,pz,a,h,egBoxes);});});
+for(const z of [34,44])for(const x of [-5,5])prop('pillar',egyptG,x,0,z,0,3.4,egBoxes);
+// the dream street: parked cars, hydrants, bins and bushes
+[[-5.9,4,'car1'],[5.9,-13,'car2'],[-5.9,-32,'car3'],[5.9,-50,'car1'],[-5.9,-68,'car2']].forEach(([x,z,n])=>prop(n,dreamG,x,0,z,0,1.45,dreamBoxes));
+for(let z=10;z>-74;z-=21){prop('hydrant',dreamG,6.9,0,z,0,.8,dreamBoxes);prop('bin',dreamG,-6.9,0,z-9,0,.45);prop('bush',dreamG,-8.6,0,z-4,0,1.1);prop('bush',dreamG,8.6,0,z-13,1,1.1);}
+// the tag room: a plant and a lamp in each corner
+for(const x of [-28,28])for(const z of [-28,28]){prop('cactus',arenaG,x,0,z,0,2.2,arenaBoxes);prop('lamp',arenaG,x-Math.sign(x)*3,0,z,0,4,arenaBoxes);}
 // ---- level 8, horror chapter 4: a field, a keeper with a key, a huge sunset station and a smiling thing ----
 const sunStill=new THREE.Group(),sunLive=new THREE.Group();sunG.add(sunStill,sunLive);
 const sunStatic=[],sunDoors=[];
@@ -1396,8 +1437,8 @@ function porthole(x,y,z,r,side){const a=side*Math.PI/2;mesh(new THREE.CircleGeom
  const hill=new THREE.MeshLambertMaterial({color:0x57b834});for(const [x,z,r] of [[-75,20,32],[78,40,36],[0,100,44],[-60,75,28],[66,-10,26]])mesh(new THREE.SphereGeometry(r,20,12,0,7,0,1.6),hill,x,-r*.6,z);
  // hedges and round trees to hide behind
  const leaf=sm({color:0x2f9e3a,emissive:0x0a2a0c}),trunk=sm({color:0xf4f7fa});
- for(const [x,z,w] of [[-30,40,10],[22,44,9],[-14,24,12],[18,20,12],[-34,14,9],[34,12,9],[0,34,7],[30,30,8]]){slab(leaf,x-w/2,x+w/2,0,3,z-.6,z+.6,true);for(let i=0;i<w;i+=2)mesh(new THREE.SphereGeometry(1.1,12,8),leaf,x-w/2+1+i,3,z);}
- for(const [x,z] of [[-40,52],[-22,52],[14,54],[38,50],[-6,12],[8,44],[-40,28],[40,26],[-24,6],[26,6]]){slab(trunk,x-.25,x+.25,0,2.6,z-.25,z+.25,true);mesh(new THREE.SphereGeometry(1.7,18,14),leaf,x,3.8,z);}
+ for(const [x,z,w] of [[-30,40,10],[22,44,9],[-14,24,12],[18,20,12],[-34,14,9],[34,12,9],[0,34,7],[30,30,8]]){sunStatic.push(new THREE.Box3(V(x-w/2,0,z-.6),V(x+w/2,3,z+.6)));for(let i=0;i<w-.5;i+=1.1)prop('bush',sunLive,x-w/2+.6+i,0,z,i*3,3);}
+ for(const [x,z] of [[-40,52],[-22,52],[14,54],[38,50],[-6,12],[8,44],[-40,28],[40,26],[-24,6],[26,6]]){sunStatic.push(new THREE.Box3(V(x-.35,0,z-.35),V(x+.35,3,z+.35)));prop('pine',sunLive,x,0,z,x,6,null,0x8cff70);}
  for(const [x0,x1,z0,z1] of [[-46,-45,0,61],[45,46,0,61],[-46,46,60,61]])sunStatic.push(new THREE.Box3(V(x0,0,z0),V(x1,30,z1)));
  // the station front
  slab(cream,-45,-3,0,12,-1,0,true);slab(cream,3,45,0,12,-1,0,true);slab(cream,-3,3,4.5,12,-1,0);mesh(new THREE.TorusGeometry(3.6,.55,12,32,Math.PI),orange,0,3.4,.2);
@@ -1406,7 +1447,7 @@ function porthole(x,y,z,r,side){const a=side*Math.PI/2;mesh(new THREE.CircleGeom
 function floorAt(x0,x1,z0,z1,map,h){mesh(new THREE.PlaneGeometry(x1-x0,z1-z0),sm({map,emissive:0x2a1a10,emissiveMap:map},{shininess:90}),(x0+x1)/2,.012,(z0+z1)/2).rotation.x=-Math.PI/2;
  mesh(new THREE.PlaneGeometry(x1-x0,z1-z0),roofM,(x0+x1)/2,h,(z0+z1)/2).rotation.x=Math.PI/2;}
 function ceilingLamp(x,z,h,r){mesh(new THREE.TorusGeometry(r,r*.18,8,28),goldy,x,h-.12,z).rotation.x=Math.PI/2;mesh(new THREE.CircleGeometry(r*.9,28),lampM,x,h-.06,z).rotation.x=Math.PI/2;}
-function bench(x,z,len){slab(orange,x-.8,x+.8,0,.55,z-len/2,z+len/2,true);slab(deep,x+(x<0?-.8:.45),x+(x<0?-.45:.8),.55,1.5,z-len/2,z+len/2,true);}
+function bench(x,z,len){sunStatic.push(new THREE.Box3(V(x-.8,0,z-len/2),V(x+.8,.62,z+len/2)));const n=Math.max(1,Math.round(len/3)),each=len/n;for(let i=0;i<n;i++)prop('couch',sunLive,x,0,z-len/2+each*(i+.5),x<0?Math.PI/2:-Math.PI/2,each*1.22/3,null,0xffa850);}
 function doorway(z,step,width){const m=slab(deep,-width/2,width/2,0,4.5,z-.3,z+.3);sunStill.remove(m);sunLive.add(m);const ring=mesh(new THREE.TorusGeometry(1.2,.18,10,28),goldy,0,0,.34,m);
  sunDoors.push({m,ring,open:false,step,box:new THREE.Box3(V(-width/2,0,z-.3),V(width/2,9,z+.3))});slab(cream,-width/2,width/2,4.5,9,z-.3,z+.3);}
 doorway(-.5,()=>has(0),6);
@@ -1449,21 +1490,23 @@ const sunBubbles=[];{const m=new THREE.MeshPhongMaterial({color:0xd8f4ff,transpa
  for(let i=0;i<60;i++){const o=mesh(geo,m,Math.random()*30-15,1+Math.random()*4,i<20?Math.random()*55+2:-Math.random()*195,sunLive);o.scale.setScalar(.12+Math.random()*.4);sunBubbles.push({o,y:o.position.y});}}
 // the keeper, who has the key
 const keeper=new THREE.Group();sunLive.add(keeper);const keeperKey=relic('key');
-{const coat=sm({color:0x2455a8,emissive:0x081830}),skin=sm({color:0xe8b48c,emissive:0x2a1a10}),dark=sm({color:0x202028});
- for(const x of [-.14,.14])mesh(new THREE.CylinderGeometry(.09,.09,.6,10),dark,x,.3,0,keeper);mesh(new THREE.CylinderGeometry(.22,.32,.75,16),coat,0,.95,0,keeper);mesh(new THREE.SphereGeometry(.22,18,14),skin,0,1.55,0,keeper);
- mesh(new THREE.CylinderGeometry(.2,.23,.16,18),coat,0,1.75,0,keeper);mesh(new THREE.BoxGeometry(.28,.04,.16),dark,0,1.69,.2,keeper);for(const x of [-.07,.07])mesh(new THREE.SphereGeometry(.025,8,6),dark,x,1.57,.205,keeper);
- keeperKey.position.set(.42,1.15,.1);keeper.add(keeperKey);mesh(new THREE.CylinderGeometry(.06,.06,.45,8),coat,.3,1.08,.05,keeper).rotation.z=1.1;shaft(keeper,0,7,0,.15,.7,12,0xffd060,.16);}
+let keeperMix=null;keyHolders.push(keeperKey,...mallKeys,...relics.filter((g,i)=>Math.floor(i/3)===1));
+new THREE.GLTFLoader().load('models/keeper.glb',g=>{const m=g.scene;m.scale.setScalar(.78);m.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.material=new THREE.MeshLambertMaterial({map:o.material.map,skinning:true,emissive:0x222222});}});keeper.add(m);keeperMix=new THREE.AnimationMixer(m);if(g.animations[0])keeperMix.clipAction(g.animations[0]).play();},undefined,e=>console.error('Keeper failed to load',e));
+{keeperKey.position.set(.42,1.15,.1);keeper.add(keeperKey);shaft(keeper,0,7,0,.15,.7,12,0xffd060,.16);}
+// decoration in the station
+for(const s of [-1,1]){for(const z of [-3.5,-47])prop('cactus',sunLive,s*18.8,0,z,0,1.4,sunStatic);for(const z of [-17,-33])prop('lamp',sunLive,s*19.2,0,z,0,2.8,sunStatic);
+ for(let z=-59;z>-196;z-=36)prop('armchair',sunLive,s*28.8,0,z,-s*Math.PI/2,1.2,sunStatic,0xffa850);prop('cactus',sunLive,s*5.2,0,-202.4,0,1.1,sunStatic);}
 const KEEPER_SPOTS=[[-30,37],[22,41],[-34,11],[34,9],[30,27],[-14,21],[18,17]];
 // the signal lights
 const COLOURS=[['RED',0xff3050],['GREEN',0x30e060],['BLUE',0x3090ff],['PINK',0xff60d0]];
-const orbs=COLOURS.map(([n,col],i)=>{const x=i%2?11:-11,z=i<2?-16:-36;const base=new THREE.Box3(V(x-.35,0,z-.35),V(x+.35,.8,z+.35));sunStatic.push(base);mesh(new THREE.CylinderGeometry(.3,.45,.8,16),chrome,x,.4,z,sunLive);
+const orbs=COLOURS.map(([n,col],i)=>{const x=i%2?11:-11,z=i<2?-16:-36;const base=new THREE.Box3(V(x-.35,0,z-.35),V(x+.35,.8,z+.35));sunStatic.push(base);prop('column',sunLive,x,0,z,0,.85);
  const m=new THREE.MeshBasicMaterial({color:col}),o=mesh(new THREE.SphereGeometry(.38,20,16),m,x,1.2,z,sunLive);return{x,z,o,m,col,lit:0,in:false};});
 const order=board(5,1.25,1024,256);order.m.material.depthTest=true;order.m.renderOrder=1;order.m.position.set(0,4.9,-49.8);scene.remove(order.m);sunLive.add(order.m);order.m.visible=true;
 let code=[],typedCode=0,codeSeed=0;
 function drawOrder(){const c=order.c;c.fillStyle='#1c0c14';c.fillRect(0,0,1024,256);c.textAlign='center';c.textBaseline='middle';
  code.forEach((n,i)=>{const x=112+i*200,done=has(1)||i<typedCode;c.fillStyle='#'+COLOURS[n][1].toString(16).padStart(6,'0');c.beginPath();c.arc(x,100,done?52:74,0,7);c.fill();c.fillStyle='#fff';c.font='bold 40px system-ui';c.fillText(done?'✔':COLOURS[n][0],x,215);});order.t.needsUpdate=true;}
 // the three pumps
-const pumps=[[-25,-77],[25,-131],[-25,-185]].map(([x,z],i)=>{sunStatic.push(new THREE.Box3(V(x-.6,0,z-.6),V(x+.6,1.6,z+.6)));mesh(new THREE.CylinderGeometry(.6,.7,1.6,20),chrome,x,.8,z,sunLive);
+const pumps=[[-25,-77],[25,-131],[-25,-185]].map(([x,z],i)=>{sunStatic.push(new THREE.Box3(V(x-.6,0,z-.6),V(x+.6,1.6,z+.6)));prop('barrel',sunLive,x,0,z,0,1.6);
  const m=new THREE.MeshBasicMaterial({color:0xff8020}),top=mesh(new THREE.SphereGeometry(.42,18,14),m,x,1.9,z,sunLive);const beam=shaft(sunLive,x,4.5,z,.2,.9,7,0xffa030,.25);
  const tag=board(1.6,.4,256,64);scene.remove(tag.m);sunLive.add(tag.m);tag.m.position.set(x,3,z);tag.m.visible=true;return{x,z,m,top,tag,fill:0,shown:-1,step:2+i};});
 // the lever that starts the train
@@ -1511,7 +1554,7 @@ function sunStep(t,dt){const on=playing&&level===8;shade8.visible=on&&blinking()
  sunDoors.forEach(d=>{d.m.position.y+=((d.open?6.9:2.25)-d.m.position.y)*Math.min(1,dt*3);d.ring.rotation.z=t*.001;});
  const free=!(hunt.caught>0);
  // the keeper waits somewhere in the field, a different place each time
- const [kx,kz]=KEEPER_SPOTS[NET.seed%KEEPER_SPOTS.length];keeper.position.set(kx,0,kz-2.2);keeper.rotation.y=Math.atan2(me.x-kx,me.z-kz+2.2);keeperKey.visible=!has(0);keeperKey.rotation.y=t*.002;
+ const [kx,kz]=KEEPER_SPOTS[NET.seed%KEEPER_SPOTS.length];keeper.position.set(kx,0,kz-2.2);keeper.rotation.y=Math.atan2(me.x-kx,me.z-kz+2.2);keeperKey.visible=!has(0);if(keeperMix)keeperMix.update(dt);keeperKey.rotation.y=t*.002;
  if(free&&!has(0)&&(near(kx,kz-2.2,1.6)||hand(kx,1.1,kz-2.2,.8)))takeStep(0);
  // signal lights
  if(codeSeed!==NET.seed){codeSeed=NET.seed;let s=NET.seed%2147483646+1;const rnd=()=>(s=(s*48271)%2147483647)/2147483647;rnd();rnd();code=[];while(code.length<5){const n=Math.floor(rnd()*4);if(n!==code[code.length-1])code.push(n);}typedCode=0;drawOrder();}
@@ -1529,7 +1572,7 @@ function sunStep(t,dt){const on=playing&&level===8;shade8.visible=on&&blinking()
  if(has(5)){outside.offset.x=(outside.offset.x+dt*.45)%1;
   if(!has(6)){if(hunt.caught>0)rideLeft=40;else rideLeft-=dt;if(rideLeft<=0)takeStep(6);
    const c=ride.c;c.fillStyle='#1c0c14';c.fillRect(0,0,512,128);c.fillStyle='#ffd86a';c.textAlign='center';c.textBaseline='middle';c.font='bold 58px system-ui';c.fillText('HOME IN '+Math.max(0,Math.ceil(rideLeft))+'s',256,68);ride.t.needsUpdate=true;ride.m.visible=true;}}
- if(has(6)&&!sunWon){sunWon=14;story('The End?','The train carries you out of the sunshine. You open your eyes at the old computer. It is morning, and you are home. Behind you the screen turns itself on. It says: have a lovely day! :)','You finished all four chapters.',14);}
+ if(has(6)&&!sunWon){sunWon=19;story('The End?','The train carries you out of the sunshine. You open your eyes at the old computer. It is morning, and you are home. Behind you the screen turns itself on. It says: have a lovely day! :)','You finished all four chapters.',14);speak('end');}
  if(sunWon){sunWon-=dt;if(sunWon<=0){sunWon=0;show(true);}}
  // little chimes, faster when it is close
  chimeWait-=dt;const gap=Math.hypot(me.x-hunt.pos.x,me.z-hunt.pos.z);if(chimeWait<=0&&has(0)&&!sunWon){chimeWait=gap<14?.35+gap*.04:2.2+Math.random()*2;const a=sounds();if(a){const f=[523,587,659,784,880][Math.floor(Math.random()*5)]*(gap<14?.94:1);a.hit('sine',f,f*.985,1.1,gap<14?.12:.05);}}}
