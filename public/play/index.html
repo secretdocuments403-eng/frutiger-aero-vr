@@ -982,6 +982,7 @@ THREE.ShaderChunk.tonemapping_pars_fragment=THREE.ShaderChunk.tonemapping_pars_f
  vec3 c = saturate( color );
  float l = dot( c, vec3( 0.299, 0.587, 0.114 ) );
  if ( toneMappingExposure > 3.5 ) { float n = clamp( toneMappingExposure - 4.0, 0.0, 1.0 ); vec3 day = mix( vec3( l ), c, 0.86 ) * vec3( 0.93, 0.89, 0.91 ) + vec3( 0.065, 0.045, 0.06 ); return saturate( mix( day, c * vec3( 0.82, 0.93, 1.2 ), n ) ); }
+ if ( toneMappingExposure > 1.15 && toneMappingExposure < 1.45 ) { float d = clamp( ( toneMappingExposure - 1.2 ) / 0.2, 0.0, 1.0 ); vec3 warm = mix( vec3( l ), c * 0.93, 1.14 ) * mix( vec3( 0.95, 0.93, 1.05 ), vec3( 1.05, 1.0, 0.93 ), smoothstep( 0.2, 0.8, l ) ); warm = mix( warm, warm * warm * ( 3.0 - 2.0 * warm ), 0.25 ); vec3 dread = mix( vec3( l ), c, 0.45 ) * vec3( 0.72, 0.9, 0.82 ); return saturate( mix( warm, dread, d ) ); }
  if ( toneMappingExposure < 1.5 ) c = mix( vec3( l ), c, 1.12 );
  else if ( toneMappingExposure < 2.5 ) { c = mix( vec3( l ), c, 0.82 ); c *= mix( vec3( 0.86, 1.04, 1.02 ), vec3( 1.06, 1.0, 0.94 ), smoothstep( 0.1, 0.7, l ) ); }
  else c *= mix( vec3( 0.84, 0.98, 1.14 ), vec3( 1.14, 1.02, 0.86 ), smoothstep( 0.06, 0.55, l ) );
@@ -1049,7 +1050,7 @@ function setQuality(hi){high=hi;try{localStorage.setItem('aeroGfx',hi?'high':'fa
  fancy.forEach(o=>o.visible=hi);pbr.forEach(([o,m])=>o.material=hi?m.hi:m.lo);instanced.forEach(([m,n])=>m.count=hi?n:Math.ceil(n*.25));
  const c=gfxBoard.c;c.fillStyle='#eafaff';c.fillRect(0,0,360,130);c.fillStyle=hi?'#7a3ab0':'#1a8a50';c.fillRect(8,8,344,114);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.font='24px system-ui';c.fillText('GRAPHICS (tap)',180,36);c.font='bold 40px system-ui';c.fillText(hi?'HIGH':'FAST',180,88);gfxBoard.t.needsUpdate=true;}
 setQuality(high);
-function gfxStep(t){beamTime.value=t*.001;gfxBtn.visible=!playing;R.toneMappingExposure=!playing?1:level===6?4+DREAM.dark:level===3?2:level===5?3:1;}
+function gfxStep(t){beamTime.value=t*.001;gfxBtn.visible=!playing;R.toneMappingExposure=!playing?1:level===6?4+DREAM.dark:level===3?2:level===5?3:level===8?1.2+.2*Math.max(0,Math.min(1,(16-Math.hypot(rig.position.x+head.x-hunt.pos.x,rig.position.z+head.z-hunt.pos.z))/11))*(monster.visible?1:0):1;}
 // ---- level 6: finding things, night and day, the flashlight, and the Watcher ----
 const DREAM={day:300,night:120,clock:0,dark:0,warned:false,was:false,flash:true,won:0};
 const ZONES=[{start:[0,16],lairs:[[0,-70],[-26,-50],[26,-30]],name:'a street fuse',spots:[[-27,-1],[27,-19],[-27,-37],[24,-55],[-24,-72],[27,8]]},
@@ -1261,7 +1262,7 @@ function blurStep(dt){const turn=Math.atan2(Math.sin(yaw-lastYaw),Math.cos(yaw-l
 // in the headset (and on screen) a monster that moves fast leaves a faint smear of itself behind
 const ghostMat=new THREE.MeshBasicMaterial({color:0x221830,transparent:true,opacity:.22,depthWrite:false,toneMapped:false});
 let ghosts=[],ghostOf=null,trail=[];
-function ghostStep(dt){const body=monster.visible&&high?[slender,mummy,watcher].find(g=>g.visible&&g.children.length):null;
+function ghostStep(dt){const body=monster.visible&&high?[slender,mummy,watcher,sunny].find(g=>g.visible&&g.children.length):null;
  if(body!==ghostOf){ghosts.forEach(g=>scene.remove(g));ghosts=[];trail=[];ghostOf=body;if(body)ghosts=[0,1].map(()=>{const g=new THREE.Group(),c=body.clone(true);c.traverse(o=>{if(o.isMesh)o.material=ghostMat;if(o.isSprite)o.visible=false;});g.add(c);scene.add(g);return g;});}
  if(!body)return;trail.unshift(monster.position.clone());if(trail.length>12)trail.pop();
  const speed=trail.length>6?trail[0].distanceTo(trail[6])/(dt*6):0;
@@ -1495,7 +1496,7 @@ function takeStep(i){if(has(i))return;if(NET.online){NET.take=i;return;}NET.got.
  toast(['The keeper gave you the KEY','The signal is lit','Pump 1 is running','Pump 2 is running','Pump 3 is running','The train is moving!','You are home'][i]);}
 function sunReset(){sunState='';rideLeft=40;sunWon=0;typedCode=0;codeSeed=0;pumps.forEach(p=>{p.fill=0;p.shown=-1;});orbs.forEach(o=>o.in=false);sunDoors.forEach(d=>{d.open=false;d.m.position.y=2.25;});ride.m.visible=false;sunWalls();}
 function sunStep(t,dt){const on=playing&&level===8;shade8.visible=on&&blinking()&&has(0)&&!sunWon&&!(hunt.caught>0);if(!on)return;
- const me=head.clone().add(rig.position);shade8.position.copy(me);
+ sunLights();const me=head.clone().add(rig.position);shade8.position.copy(me);
  const hand=(x,y,z,r)=>renderingVR&&hands.some(h=>h.on&&h.mesh.position.distanceTo(V(x,y,z))<r),near=(x,z,r)=>Math.hypot(me.x-x,me.z-z)<r;
  sunBubbles.forEach((b,i)=>b.o.position.y=b.y+Math.sin(t*.0008+i)*.5);
  for(const s of twirls){if(s.roof)s.o.rotation.set(Math.PI/2,0,t*.0004*(s.k%2?1:-1));else{s.o.rotation.z=t*.0009+s.k;s.o.position.x=s.sway+Math.sin(t*.001+s.k*.9)*.8;const g=1+Math.sin(t*.0017+s.k)*.07;s.o.scale.set(g,g*.9,1);}}
@@ -1535,6 +1536,57 @@ function sunStep(t,dt){const on=playing&&level===8;shade8.visible=on&&blinking()
 // Sunny's face and arms: polite while you watch, not when you look away
 function moveSunny(t,watched,biting){const wild=biting||!watched;const map=faces8[wild?1:0];if(faceM.map!==map)faceM.map=map;
  sunnyArms.forEach((a,i)=>{const s=i?1:-1;a.rotation.z=biting?s*(2+Math.sin(t*.05)*.2):watched?s*.12:s*1.35;a.rotation.x=biting?-.5:watched?0:-.8;});sunny.rotation.z=watched?0:Math.sin(t*.02)*.06;}
+// ---- the extra graphics for the Sunny Line ----
+const sunMark=fancy.length;
+{const clearOf=(x,z,list,r)=>list.every(([a,b])=>Math.hypot(x-a,z-b)>r),ponds=[[10,36,3.5],[-20,45,3]];
+ // procedural instancing: grass, flowers and pebbles outside, studs and little lights inside
+ const spot=()=>{let x,z;do{x=rand()*86-43;z=2+rand()*56;}while(!clearOf(x,z,ponds,4));return[x,z];};
+ scatter(sunLive,new THREE.ConeGeometry(.03,.3,3),lam(0x7ad848),3600,(()=>{let c=[0,30];return(o,i)=>{if(i%6===0)c=spot();o.position.set(c[0]+rand()*.7-.35,.11,c[1]+rand()*.7-.35);o.rotation.set((rand()-.5)*.6,0,(rand()-.5)*.6);o.scale.y=.5+rand();};})());
+ for(const col of [0xffffff,0xffe040,0xff8ab8])scatter(sunLive,new THREE.IcosahedronGeometry(.08,0),lam(col),220,o=>{const [x,z]=spot();o.position.set(x,.14+rand()*.08,z);});
+ scatter(sunLive,new THREE.IcosahedronGeometry(.07,0),lam(0xc8d4dc),300,o=>{const [x,z]=spot();o.position.set(x,.02,z);o.scale.set(1+rand(),.5,1+rand());});
+ // rows of studs along the walls, and tiny ceiling lights
+ const stud=new THREE.SphereGeometry(.07,8,6),glow=new THREE.MeshBasicMaterial({color:0xfff4cc});
+ for(const [x,z0,z1,h] of [[19.93,-49,-2,6.6],[29.93,-199,-52,5.8],[5.93,-244,-202,4.6]])for(const s of [-1,1])scatter(sunLive,stud,glow,Math.floor((z1-z0)/1.2)*3,(o,i)=>o.position.set(s*x,h+(i%3)*.32,z0+Math.floor(i/3)*1.2+(i%3)*.4));
+ for(const [w,z0,z1,h] of [[19,-48,-3,8.94],[29,-198,-53,7.94],[5,-243,-203,5.44]])scatter(sunLive,stud,glow,Math.floor(w*(z1-z0)/12),o=>o.position.set(rand()*w*2-w,h,z0+rand()*(z1-z0)));
+ // PBR: seams, bumps and gloss worked out from painted panels
+ const panel=paint(256,256,c=>{c.fillStyle='#fff';c.fillRect(0,0,256,256);c.fillStyle='#777';c.fillRect(0,0,256,7);c.fillRect(0,0,7,256);c.fillStyle='#e8e8e8';for(let x=40;x<256;x+=44)for(let y=40;y<256;y+=44){c.beginPath();c.arc(x,y,8,0,7);c.fill();}});
+ const relief=(t,k)=>fromTexture(t,(d,i,lum,x,y)=>{const dx=(lum(x-1,y)-lum(x+1,y))*k,dy=(lum(x,y+1)-lum(x,y-1))*k,n=Math.hypot(dx,dy,1);d[i]=(dx/n*.5+.5)*255;d[i+1]=(dy/n*.5+.5)*255;d[i+2]=(1/n*.5+.5)*255;});
+ const rough=t=>fromTexture(t,(d,i,lum,x,y)=>{d[i]=d[i+1]=d[i+2]=255*(1.15-lum(x,y)*.7);});
+ const bump=relief(panel,3),shine=rough(panel),made=new Map();
+ sunStill.children.filter(o=>o.isMesh&&o.material.isMeshPhongMaterial).forEach(o=>{const m=o.material;
+  if(!m.map){const p=o.geometry.attributes.position,n=o.geometry.attributes.normal,uv=o.geometry.attributes.uv;for(let i=0;i<p.count;i++){const ax=Math.abs(n.getX(i)),ay=Math.abs(n.getY(i));uv.setXY(i,(ax>.6?p.getZ(i):p.getX(i))/2.4,(ay>.8?p.getZ(i):p.getY(i))/2.4);}uv.needsUpdate=true;}
+  if(!made.has(m)){const map=m.map||panel;let normalMap=bump,roughnessMap=shine;if(m.map){normalMap=relief(map,1.4);roughnessMap=rough(map);normalMap.repeat.copy(map.repeat);roughnessMap.repeat.copy(map.repeat);}
+   const metal=m===chrome||m===goldy;
+   made.set(m,{hi:new THREE.MeshStandardMaterial({map,color:m.color,emissive:m.emissive,emissiveMap:m.emissiveMap,side:m.side,normalMap,roughnessMap,roughness:metal?.45:.8,metalness:metal?.45:.05}),lo:m});}
+  pbr.push([o,made.get(m)]);});
+ roofM.map=paint(256,256,c=>{c.fillStyle='#fff';c.fillRect(0,0,256,256);const g=c.createRadialGradient(128,128,20,128,128,170);g.addColorStop(0,'#fff');g.addColorStop(1,'#d8bfb0');c.fillStyle=g;c.fillRect(10,10,236,236);},9,30);roofM.needsUpdate=true;
+ // planar reflections: ponds in the field, gold mirrors in the floors
+ const mirrorAt=(geo,x,z,color,reach)=>{if(!THREE.Reflector)return;const m=new THREE.Reflector(geo,{textureWidth:512,textureHeight:512,color,clipBias:.003});m.rotation.x=-Math.PI/2;m.position.set(x,.03,z);sunLive.add(m);
+  const draw=m.onBeforeRender,at=V(x,0,z);m.onBeforeRender=(a,b,c)=>{if(V().setFromMatrixPosition(c.matrixWorld).distanceTo(at)<reach)draw(a,b,c);};fancy.push(m);};
+ const ring=(x,z,r)=>mesh(new THREE.TorusGeometry(r,.13,8,44),goldy,x,.05,z,sunLive).rotation.x=Math.PI/2;
+ const water=new THREE.MeshPhongMaterial({color:0x2a9ac8,specular:0xffffff,shininess:120});
+ for(const [x,z,r] of ponds){mesh(new THREE.CircleGeometry(r,36),water,x,.022,z,sunLive).rotation.x=-Math.PI/2;mirrorAt(new THREE.CircleGeometry(r,36),x,z,0x70b8d0,r+22);ring(x,z,r);}
+ mirrorAt(new THREE.CircleGeometry(4.5,40),0,-26,0xc89860,24);ring(0,-26,4.5);
+ for(let i=0;i<7;i++){const x=i%2===0?24:-24,z=-59-i*18;mirrorAt(new THREE.CircleGeometry(2.6,32),x,z,0xc89860,15);ring(x,z,2.6);}
+ mirrorAt(new THREE.PlaneGeometry(2.6,38),0,-223,0xb89070,30);
+ // emissive bloom: a glow around everything that shines
+ const halo=(x,y,z,size,color,k)=>bloomAt(sunLive,x,y,z,size,color,k);
+ for(let z=-8;z>-48;z-=10){halo(-9,8.7,z,6,0xffe0a0,.55);halo(9,8.7,z-5,4.5,0xffe0a0,.55);for(const s of [-1,1])halo(s*19.4,3.4,z,4,0xffc070,.4);}
+ for(let z=-59;z>-196;z-=18)for(const x of [-14,6])halo(x,7.7,z,5,0xffe0a0,.55);
+ for(let z=-60;z>-196;z-=12)for(const s of [-1,1])halo(s*29.4,3,z,3.6,0xffb060,.4);
+ for(let z=-204;z>-244;z-=6.5)halo(0,5.2,z,2.4,0xffd080,.35);
+ pumps.forEach(p=>halo(p.x,1.9,p.z,2.2,0xffa040,.6));orbs.forEach(o=>halo(o.x,1.2,o.z,1.6,o.col,.6));
+ bloomAt(stick8,0,.72,0,1.1,0xff4050,.7);bloomAt(keeperKey,0,0,0,1,0xffd060,.6);
+ // volumetric light: beams under the lamps, through the windows, and sunshine over the field
+ for(let z=-8;z>-48;z-=10){shaft(sunLive,-9,4.5,z,1.6,3.4,8.9,0xffb860,.13);shaft(sunLive,9,4.5,z-5,1.1,2.8,8.9,0xffb860,.13);}
+ for(let z=-59;z>-196;z-=18)for(const x of [-14,6])shaft(sunLive,x,4,z,1.2,3,7.9,0xffa850,.13);
+ for(let z=-204;z>-244;z-=6.5)shaft(sunLive,0,2.75,z,.8,2,5.4,0xffc070,.1);
+ for(let z=-72;z>-196;z-=36)for(const s of [-1,1])shaft(sunLive,s*28,2,z,.8,2.6,4.5,0xff9040,.25).rotation.z=s*.9;
+ for(const [x,z] of [[-28,30],[-6,48],[20,26],[36,46],[-38,6],[4,16]])shaft(sunLive,x,6,z,.6,2.6,12,0xfff0b0,.07).rotation.z=.3;}
+setQuality(high);
+// glows and beams far down the line are not drawn
+sunG.updateMatrixWorld(true);const sunCull=fancy.slice(sunMark).filter(o=>!(THREE.Reflector&&o instanceof THREE.Reflector)).map(o=>[o,V().setFromMatrixPosition(o.matrixWorld).z]);
+function sunLights(){if(!high)return;const z=rig.position.z+head.z;for(const [o,oz] of sunCull)o.visible=Math.abs(oz-z)<55;}
 function scenerySync(t){if(mallG.visible)for(const f of flickers){const k=Math.sin(t*.013+f.seed)*Math.sin(t*.0037*f.seed)>.55&&Math.sin(t*.09)>0?.2:1;f.m.color.copy(f.base).multiplyScalar(k);}
  bubbles.forEach((b,i)=>{b.position.y=.5+((t*.00025*(1+i%3*.4)+i*1.9)%10);});
  bots.forEach((b,i)=>{const s=botShades[i],p=b.g.position;s.visible=b.g.visible;s.position.set(p.x,ground(p)+.018,p.z);});
