@@ -27,9 +27,12 @@ const events=[];let eventId=0;
 function announce(room,text){events.push({n:++eventId,room,text,at:Date.now()});}
 const nameOf=c=>c.name||'Player'+c.id;
 function onText(c,text){let m;try{m=JSON.parse(text);}catch{return;}
+  // voice chat: pass the set-up message on to one other player in the same level
+  if(m&&m.sig){const to=[...clients].find(o=>o.id===m.sig.to),d=m.sig.data;
+    if(to&&to!==c&&c.state&&to.state&&to.state.room===c.state.room&&d&&typeof d==='object')send(to.sock,JSON.stringify({sig:{from:c.id,data:{sdp:d.sdp,ice:d.ice}}}));return;}
   if(!m||!(m.room in rooms)||!vec(m.h)||!num(m.yaw))return;
   c.name=clean(m.name);
-  c.state={id:c.id,name:nameOf(c),room:m.room,h:m.h,yaw:m.yaw,e:num(m.e)?m.e:1.6,l:vec(m.l),r:vec(m.r)};c.seen=Date.now();
+  c.state={id:c.id,name:nameOf(c),room:m.room,h:m.h,yaw:m.yaw,e:num(m.e)?m.e:1.6,l:vec(m.l),r:vec(m.r),voice:!!m.voice};c.seen=Date.now();
   const room=rooms[m.room];
   if(Array.isArray(m.mon)&&m.mon.length===3&&m.mon.every(num)&&hostOf(m.room)===c.id)room.mon=m.mon;
   const i=m.take;
@@ -74,7 +77,7 @@ server.on('upgrade',(req,sock)=>{
     while(buf.length>=6){const op=buf[0]&15;let len=buf[1]&127,o=2;
       if(!(buf[1]&128)||len===127)return drop();
       if(len===126){len=buf.readUInt16BE(2);o=4;}
-      if(len>2000)return drop();
+      if(len>20000)return drop();
       if(buf.length<o+4+len)return;
       const mask=buf.subarray(o,o+4),data=Buffer.from(buf.subarray(o+4,o+4+len));for(let i=0;i<len;i++)data[i]^=mask[i%4];
       buf=buf.subarray(o+4+len);
