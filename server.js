@@ -15,12 +15,13 @@ function send(sock,text){const b=Buffer.from(text);let h;
   if(b.length<126)h=Buffer.from([0x81,b.length]);else if(b.length<65536){h=Buffer.from([0x81,126,0,0]);h.writeUInt16BE(b.length,2);}
   else{h=Buffer.alloc(10);h[0]=0x81;h[1]=127;h.writeBigUInt64BE(BigInt(b.length),2);}
   sock.write(Buffer.concat([h,b]));}
-const num=v=>Number.isFinite(v)&&Math.abs(v)<200;
+const num=v=>Number.isFinite(v)&&Math.abs(v)<400;
 const vec=v=>Array.isArray(v)&&v.length===3&&v.every(num)?v:null;
 const clean=v=>String(v||'').replace(/[^A-Za-z0-9 _-]/g,'').trim().slice(0,12);
 // shared game state for each level: who is "it", what has been found, and the one monster
-const rooms={};for(const n of [0,1,2,3,4,5])rooms[n]={it:0,cool:0,got:[],seed:1+Math.floor(Math.random()*1e6),mon:null,empty:0,done:0};
-const things={3:['a golden key','a golden key','a golden key'],5:['the Golden Ankh','the Eye of Horus','the Sacred Scarab']};
+const rooms={};for(const n of [0,1,2,3,4,5,6])rooms[n]={start:0,it:0,cool:0,got:[],seed:1+Math.floor(Math.random()*1e6),mon:null,empty:0,done:0};
+const things={3:['a golden key','a golden key','a golden key'],5:['the Golden Ankh','the Eye of Horus','the Sacred Scarab'],
+  6:[...Array(3).fill('a street fuse'),...Array(3).fill('a tiny house key'),...Array(3).fill('a flower eye')]};
 const events=[];let eventId=0;
 // room 0 means everyone
 function announce(room,text){events.push({n:++eventId,room,text,at:Date.now()});}
@@ -32,9 +33,14 @@ function onText(c,text){let m;try{m=JSON.parse(text);}catch{return;}
   const room=rooms[m.room];
   if(Array.isArray(m.mon)&&m.mon.length===3&&m.mon.every(num)&&hostOf(m.room)===c.id)room.mon=m.mon;
   const i=m.take;
-  if(things[m.room]&&[0,1,2].includes(i)&&!room.got.includes(i)){room.got.push(i);
-    announce(0,nameOf(c)+' found '+things[m.room][i]+' ('+room.got.length+'/3)');
-    if(room.got.length===3){
+  if(m.win===true&&m.room===6&&room.got.length===9&&!c.won){c.won=true;announce(0,nameOf(c)+' woke up and escaped the dream!');}
+  if(m.room!==6)c.won=false;
+  const total=things[m.room]?things[m.room].length:0;
+  // the dream is played in order: a later place stays shut until the one before it is done
+  if(total&&Number.isInteger(i)&&i>=0&&i<total&&!room.got.includes(i)&&(m.room!==6||Math.floor(i/3)<=Math.floor(room.got.length/3))){room.got.push(i);
+    announce(0,nameOf(c)+' found '+things[m.room][i]+' ('+room.got.length+'/'+total+')');
+    if(m.room===6){if(room.got.length%3===0)announce(6,room.got.length<9?'A gate has opened!':'The pink house door is open!');}
+    else if(room.got.length===3){
       if(m.room===3)announce(0,'The exit door in the mall is open!');
       else{announce(0,'All artifacts found. You escaped the pyramids!');room.done=Date.now();}}}}
 const inRoom=n=>[...clients].filter(c=>c.state&&c.state.room===n&&Date.now()-c.seen<3000);
@@ -44,9 +50,9 @@ function touching(a,b){const d=(p,x,y,z)=>Math.hypot(p[0]-x,p[1]-y,p[2]-z),[x,y,
   if(Math.hypot(a.h[0]-x,a.h[2]-z)<1&&Math.abs(a.h[1]-y)<1.6)return true;
   return [a.l,a.r].some(h=>h&&d(h,x,y-.3,z)<.7);}
 function step(){const now=Date.now();
-  for(const n of [1,2,3,4,5]){const room=rooms[n],list=inRoom(n);
-    if(!list.length){if(!room.empty)room.empty=now;else if(now-room.empty>10000){room.got=[];room.mon=null;room.it=0;room.done=0;room.seed=1+Math.floor(Math.random()*1e6);}continue;}
-    room.empty=0;
+  for(const n of [1,2,3,4,5,6]){const room=rooms[n],list=inRoom(n);
+    if(!list.length){if(!room.empty)room.empty=now;else if(now-room.empty>10000){room.got=[];room.mon=null;room.it=0;room.done=0;room.start=0;room.seed=1+Math.floor(Math.random()*1e6);}continue;}
+    room.empty=0;if(!room.start)room.start=now;
     if(room.done&&now-room.done>9000){room.done=0;room.got=[];room.mon=null;room.seed=1+Math.floor(Math.random()*1e6);}
     if(n>2)continue;
     if(list.length<2){room.it=0;continue;}
@@ -81,6 +87,6 @@ setInterval(()=>{const now=Date.now();
   for(const c of clients){if(!c.state||c.sock.writableLength>1e6)continue;
     const n=c.state.room,room=rooms[n],others=inRoom(n).filter(o=>o!==c).map(o=>o.state);
     const ev=events.filter(e=>e.n>c.lastEvent&&(e.room===0||e.room===n)).map(e=>e.text);c.lastEvent=eventId;
-    send(c.sock,JSON.stringify({you:c.id,room:n,online:clients.size,players:others,it:room.it,host:hostOf(n),mon:room.mon,got:room.got,seed:room.seed,ev}));}
+    send(c.sock,JSON.stringify({you:c.id,room:n,online:clients.size,players:others,it:room.it,host:hostOf(n),mon:room.mon,got:room.got,seed:room.seed,clock:room.start?(Date.now()-room.start)/1000:0,ev}));}
 },66);
 server.listen(process.env.PORT||3000,()=>console.log('listening'));
