@@ -19,7 +19,7 @@ const num=v=>Number.isFinite(v)&&Math.abs(v)<400;
 const vec=v=>Array.isArray(v)&&v.length===3&&v.every(num)?v:null;
 const clean=v=>String(v||'').replace(/[^A-Za-z0-9 _-]/g,'').trim().slice(0,12);
 // shared game state for each level: who is "it", what has been found, and the one monster
-const rooms={};for(const n of [0,1,2,3,4,5,6])rooms[n]={start:0,it:0,cool:0,got:[],seed:1+Math.floor(Math.random()*1e6),mon:null,empty:0,done:0};
+const rooms={};for(const n of [0,1,2,3,4,5,6,7])rooms[n]={start:0,it:0,cool:0,got:[],seed:1+Math.floor(Math.random()*1e6),mon:null,empty:0,done:0};
 const things={3:['a golden key','a golden key','a golden key'],5:['the Golden Ankh','the Eye of Horus','the Sacred Scarab'],
   6:[...Array(3).fill('a street fuse'),...Array(3).fill('a tiny house key'),...Array(3).fill('a flower eye')]};
 const events=[];let eventId=0;
@@ -34,6 +34,8 @@ function onText(c,text){let m;try{m=JSON.parse(text);}catch{return;}
   c.name=clean(m.name);
   c.state={id:c.id,name:nameOf(c),room:m.room,h:m.h,yaw:m.yaw,e:num(m.e)?m.e:1.6,l:vec(m.l),r:vec(m.r),voice:!!m.voice};c.seen=Date.now();
   const room=rooms[m.room];
+  // the hidden chess pieces: tell everyone once when a player finds one
+  for(const piece of ['queen','king'])if(Array.isArray(m.pieces)&&m.pieces.includes(piece)&&!c.pieces.has(piece)){c.pieces.add(piece);announce(0,nameOf(c)+' found the secret '+piece+'!');}
   if(Array.isArray(m.mon)&&m.mon.length===3&&m.mon.every(num)&&hostOf(m.room)===c.id)room.mon=m.mon;
   const i=m.take;
   if(m.win===true&&m.room===6&&room.got.length===9&&!c.won){c.won=true;announce(0,nameOf(c)+' woke up and escaped the dream!');}
@@ -70,7 +72,7 @@ server.on('upgrade',(req,sock)=>{
   if(!key||clients.size>=MAX)return sock.destroy();
   const accept=crypto.createHash('sha1').update(key+'258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
   sock.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: '+accept+'\r\n\r\n');
-  const c={id:nextId++,sock,state:null,name:'',lastEvent:eventId,seen:Date.now()};clients.add(c);let buf=Buffer.alloc(0);
+  const c={id:nextId++,sock,state:null,name:'',pieces:new Set(),lastEvent:eventId,seen:Date.now()};clients.add(c);let buf=Buffer.alloc(0);
   const drop=()=>{clients.delete(c);sock.destroy();};
   sock.on('error',drop);sock.on('close',drop);sock.on('end',drop);
   sock.on('data',d=>{buf=Buffer.concat([buf,d]);
