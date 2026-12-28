@@ -19,13 +19,15 @@ const num=v=>Number.isFinite(v)&&Math.abs(v)<400;
 const vec=v=>Array.isArray(v)&&v.length===3&&v.every(num)?v:null;
 const clean=v=>String(v||'').replace(/[^A-Za-z0-9 _-]/g,'').trim().slice(0,12);
 // shared game state for each level: who is "it", what has been found, and the one monster
-const rooms={};for(const n of [0,1,2,3,4,5,6,7])rooms[n]={start:0,it:0,cool:0,got:[],seed:1+Math.floor(Math.random()*1e6),mon:null,empty:0,done:0};
-const things={3:['a golden key','a golden key','a golden key'],5:['the Golden Ankh','the Eye of Horus','the Sacred Scarab'],
+const rooms={};for(const n of [0,1,2,3,4,5,6,7,8])rooms[n]={start:0,it:0,cool:0,got:[],seed:1+Math.floor(Math.random()*1e6),mon:null,empty:0,done:0};
+const things={8:['the key','the signal','pump 1','pump 2','pump 3','the lever','the way home'],3:['a golden key','a golden key','a golden key'],5:['the Golden Ankh','the Eye of Horus','the Sacred Scarab'],
   6:[...Array(3).fill('a street fuse'),...Array(3).fill('a tiny house key'),...Array(3).fill('a flower eye')]};
 const events=[];let eventId=0;
 // room 0 means everyone
 function announce(room,text){events.push({n:++eventId,room,text,at:Date.now()});}
 const nameOf=c=>c.name||'Player'+c.id;
+// in chapter 4 each job needs the ones before it
+const needs=[[],[0],[1],[1],[1],[2,3,4],[5]];
 function onText(c,text){let m;try{m=JSON.parse(text);}catch{return;}
   // voice chat: pass the set-up message on to one other player in the same level
   if(m&&m.sig){const to=[...clients].find(o=>o.id===m.sig.to),d=m.sig.data;
@@ -42,9 +44,10 @@ function onText(c,text){let m;try{m=JSON.parse(text);}catch{return;}
   if(m.room!==6)c.won=false;
   const total=things[m.room]?things[m.room].length:0;
   // the dream is played in order: a later place stays shut until the one before it is done
-  if(total&&Number.isInteger(i)&&i>=0&&i<total&&!room.got.includes(i)&&(m.room!==6||Math.floor(i/3)<=Math.floor(room.got.length/3))){room.got.push(i);
-    announce(0,nameOf(c)+' found '+things[m.room][i]+' ('+room.got.length+'/'+total+')');
-    if(m.room===6){if(room.got.length%3===0)announce(6,room.got.length<9?'A gate has opened!':'The pink house door is open!');}
+  if(total&&Number.isInteger(i)&&i>=0&&i<total&&!room.got.includes(i)&&(m.room!==8||needs[i].every(k=>room.got.includes(k)))&&(m.room!==6||Math.floor(i/3)<=Math.floor(room.got.length/3))){room.got.push(i);
+    announce(m.room===8?8:0,m.room===8?nameOf(c)+[' got the key',' lit the signal',' started pump 1',' started pump 2',' started pump 3',' started the train',' got everyone home'][i]:nameOf(c)+' found '+things[m.room][i]+' ('+room.got.length+'/'+total+')');
+    if(m.room===8){if(i===6){announce(0,nameOf(c)+' rode the Sunny Line home!');room.done=Date.now();}}
+    else if(m.room===6){if(room.got.length%3===0)announce(6,room.got.length<9?'A gate has opened!':'The pink house door is open!');}
     else if(room.got.length===3){
       if(m.room===3)announce(0,'The exit door in the mall is open!');
       else{announce(0,'All artifacts found. You escaped the pyramids!');room.done=Date.now();}}}}
@@ -55,7 +58,7 @@ function touching(a,b){const d=(p,x,y,z)=>Math.hypot(p[0]-x,p[1]-y,p[2]-z),[x,y,
   if(Math.hypot(a.h[0]-x,a.h[2]-z)<1&&Math.abs(a.h[1]-y)<1.6)return true;
   return [a.l,a.r].some(h=>h&&d(h,x,y-.3,z)<.7);}
 function step(){const now=Date.now();
-  for(const n of [1,2,3,4,5,6]){const room=rooms[n],list=inRoom(n);
+  for(const n of [1,2,3,4,5,6,8]){const room=rooms[n],list=inRoom(n);
     if(!list.length){if(!room.empty)room.empty=now;else if(now-room.empty>10000){room.got=[];room.mon=null;room.it=0;room.done=0;room.start=0;room.seed=1+Math.floor(Math.random()*1e6);}continue;}
     room.empty=0;if(!room.start)room.start=now;
     if(room.done&&now-room.done>9000){room.done=0;room.got=[];room.mon=null;room.seed=1+Math.floor(Math.random()*1e6);}
