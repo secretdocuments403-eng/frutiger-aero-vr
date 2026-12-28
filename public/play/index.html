@@ -13,7 +13,7 @@ button{font:700 18px system-ui;padding:12px 20px;border:0;border-radius:8px;back
 </style></head><body>
 <div id="ui"><h2>Frutiger Aero VR</h2>
 <p>Click a computer to play: tag with friends (the first) or horror (the second). Escape the mall to find what is beyond it. (in VR, A, B, X or Y returns to the computers; on a keyboard, Esc).</p><p>Credits: Egyptian temple by numaan.k99, CC BY 4.0. </p><p>VR: put your hands on the floor or a block, then push or pull to move. Flick to jump. Right stick turns. Touch a player to tag them.</p>
-<p>Flat screen: WASD, Shift to sprint, Space to jump, drag to look.</p>
+<p>Flat screen: WASD, hold Shift to sprint, tap Shift for shift lock, Space to jump, drag to look.</p>
 <button id="vr" disabled>Checking VR…</button><p id="s"></p><p style="font-size:12px">Window model: <a style="color:#9cf" href="https://sketchfab.com/3d-models/frutiger-aero-windows-window-4d4bb8b1a2ff4b3f8316515845894c38" target="_blank">“Frutiger Aero Windows Window”</a> by <a style="color:#9cf" href="https://sketchfab.com/Cooldude16" target="_blank">Cooldude16</a>, <a style="color:#9cf" href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a>, resized. Room: <a style="color:#9cf" href="https://sketchfab.com/3d-models/frutiger-aero-room-63cc0512d5b24bb6a803a593f119d778" target="_blank">“Frutiger Aero Room”</a> by <a style="color:#9cf" href="https://sketchfab.com/lit09" target="_blank">WindowsVista2009</a>, <a style="color:#9cf" href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a>, resized and simplified. Character: <a style="color:#9cf" href="https://sketchfab.com/3d-models/frutiger-aero-character-v2-b58344c11a064f36bbc6992067e7f9e0" target="_blank">“Frutiger Aero Character V2”</a> by <a style="color:#9cf" href="https://sketchfab.com/Cooldude16" target="_blank">Cooldude16</a>, CC BY 4.0, resized and recoloured. Level 2: <a style="color:#9cf" href="https://sketchfab.com/3d-models/fnaf-minecraft-pizzeria-restaurant-v1-79f7c1c05e09413fa7da323f801fd967" target="_blank">“FNAF Minecraft Pizzeria Restaurant v1”</a> by <a style="color:#9cf" href="https://sketchfab.com/VoxelBear" target="_blank">VoxelBear</a>, <a style="color:#9cf" href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank">CC BY-NC 4.0</a>, compressed. Non-commercial use only.</p></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
@@ -621,6 +621,17 @@ let lx=0,ly=0;const joy={x:0,y:0};
 R.domElement.addEventListener('pointerdown',e=>{if(drag===false){drag=e.pointerId;lx=e.clientX;ly=e.clientY;}});
 const lookEnd=e=>{if(e.pointerId===drag)drag=false;};addEventListener('pointerup',lookEnd);addEventListener('pointercancel',lookEnd);
 addEventListener('pointermove',e=>{if(e.pointerId!==drag)return;yaw-=(e.clientX-lx)*.005;pitch=Math.max(-1.3,Math.min(1.3,pitch-(e.clientY-ly)*.005));lx=e.clientX;ly=e.clientY;});
+// shift lock for computers and laptops: tap Shift to steer the view with the mouse or trackpad, tap again to let go.
+// Holding Shift still sprints.
+const crosshair=document.createElement('div');crosshair.style.cssText='position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-5px 0 0 -5px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 4px #000;pointer-events:none;z-index:6;display:none';document.body.appendChild(crosshair);
+const locked=()=>document.pointerLockElement===R.domElement;
+let shiftAt=0;
+addEventListener('keydown',e=>{if(e.code==='ShiftLeft'||e.code==='ShiftRight'){if(!e.repeat)shiftAt=e.target.tagName==='INPUT'?0:performance.now();}else shiftAt=0;},true);
+addEventListener('keyup',e=>{if(e.code!=='ShiftLeft'&&e.code!=='ShiftRight')return;const tap=shiftAt&&performance.now()-shiftAt<300;shiftAt=0;
+ if(!tap||R.xr.isPresenting)return;
+ if(locked())document.exitPointerLock();else if(R.domElement.requestPointerLock){const p=R.domElement.requestPointerLock();if(p&&p.catch)p.catch(()=>{});}});
+addEventListener('mousemove',e=>{if(!locked())return;yaw-=e.movementX*.0025;pitch=Math.max(-1.3,Math.min(1.3,pitch-e.movementY*.0025));});
+document.addEventListener('pointerlockchange',()=>{crosshair.style.display=locked()?'block':'none';drag=false;});
 function moveFlat(dt){
 head.set(0,1.6,0);cam.position.copy(head);cam.rotation.set(pitch,yaw,0,'YXZ');wrist.visible=false;
 const f=(keys.KeyS?1:0)-(keys.KeyW?1:0),s=(keys.KeyD?1:0)-(keys.KeyA?1:0);
@@ -707,7 +718,7 @@ const lasers=[0,1].map(i=>{const c=R.xr.getController(i);rig.add(c);
   ray.ray.direction.set(0,0,-1).transformDirection(c.matrixWorld);pick();});return{c,beam,dot};});
 let down=[0,0];R.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
 R.domElement.addEventListener('pointerup',e=>{if(playing||R.xr.isPresenting||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;
- rig.updateMatrixWorld(true);ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);pick();});
+ rig.updateMatrixWorld(true);ray.setFromCamera(locked()?{x:0,y:0}:{x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);pick();});
 addEventListener('keydown',e=>{if(e.code==='Escape')show(true);});
 // hard limits so the head can never pass a wall, however fast or far it moves
 function keepInside(){
