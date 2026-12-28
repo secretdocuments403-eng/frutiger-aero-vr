@@ -709,7 +709,7 @@ show(true);
 let held=false;
 function menuButton(){const down=hands.some(h=>{const b=h.on&&h.src&&h.src.gamepad&&h.src.gamepad.buttons;return b&&((b[4]&&b[4].pressed)||(b[5]&&b[5].pressed));});if(down&&!held&&playing)show(true);held=down;}
 let last=0;R.setAnimationLoop((t,frame)=>{const dt=Math.min(.033,(t-last)/1000)||.016;last=t;
-renderingVR=!!frame;if(frame){const l=frame.session.renderState.baseLayer;if(l&&l.fixedFoveation<1)l.fixedFoveation=1;}frame?moveVR(dt,frame):moveFlat(dt);huntStep(dt);scenerySync(t);pokePad();if(parkG.visible)animatePark(t,rig.position);keepInside();if(frame)menuButton();tagHud();gfxStep(t);itemsStep(t,dt);dreamStep(t,dt);hudStep(dt);nameBtn.visible=!playing;if(egyptG.visible)animateEgypt(t,head.clone().add(rig.position));touchUI();aim(!!frame);R.render(scene,cam);});
+renderingVR=!!frame;if(frame){const l=frame.session.renderState.baseLayer;if(l&&l.fixedFoveation<1)l.fixedFoveation=1;}frame?moveVR(dt,frame):moveFlat(dt);huntStep(dt);scenerySync(t);pokePad();if(parkG.visible)animatePark(t,rig.position);keepInside();if(frame)menuButton();tagHud();gfxStep(t);itemsStep(t,dt);dreamStep(t,dt);dreamLights();hudStep(dt);nameBtn.visible=!playing;if(egyptG.visible)animateEgypt(t,head.clone().add(rig.position));touchUI();aim(!!frame);R.render(scene,cam);});
 
 const botShades=bots.map(()=>shade(1)),handShades=hands.map(()=>shade(.3));
 // highest surface under a point, for placing shadows
@@ -930,6 +930,7 @@ THREE.ShaderChunk.tonemapping_pars_fragment=THREE.ShaderChunk.tonemapping_pars_f
 `vec3 CustomToneMapping( vec3 color ) {
  vec3 c = saturate( color );
  float l = dot( c, vec3( 0.299, 0.587, 0.114 ) );
+ if ( toneMappingExposure > 3.5 ) { float n = clamp( toneMappingExposure - 4.0, 0.0, 1.0 ); vec3 day = mix( vec3( l ), c, 0.86 ) * vec3( 0.93, 0.89, 0.91 ) + vec3( 0.065, 0.045, 0.06 ); return saturate( mix( day, c * vec3( 0.82, 0.93, 1.2 ), n ) ); }
  if ( toneMappingExposure < 1.5 ) c = mix( vec3( l ), c, 1.12 );
  else if ( toneMappingExposure < 2.5 ) { c = mix( vec3( l ), c, 0.82 ); c *= mix( vec3( 0.86, 1.04, 1.02 ), vec3( 1.06, 1.0, 0.94 ), smoothstep( 0.1, 0.7, l ) ); }
  else c *= mix( vec3( 0.84, 0.98, 1.14 ), vec3( 1.14, 1.02, 0.86 ), smoothstep( 0.06, 0.55, l ) );
@@ -997,7 +998,7 @@ function setQuality(hi){high=hi;try{localStorage.setItem('aeroGfx',hi?'high':'fa
  fancy.forEach(o=>o.visible=hi);pbr.forEach(([o,m])=>o.material=hi?m.hi:m.lo);instanced.forEach(([m,n])=>m.count=hi?n:Math.ceil(n*.25));
  const c=gfxBoard.c;c.fillStyle='#eafaff';c.fillRect(0,0,360,130);c.fillStyle=hi?'#7a3ab0':'#1a8a50';c.fillRect(8,8,344,114);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.font='24px system-ui';c.fillText('GRAPHICS (tap)',180,36);c.font='bold 40px system-ui';c.fillText(hi?'HIGH':'FAST',180,88);gfxBoard.t.needsUpdate=true;}
 setQuality(high);
-function gfxStep(t){beamTime.value=t*.001;gfxBtn.visible=!playing;R.toneMappingExposure=!playing||level===6?1:level===3?2:level===5?3:1;}
+function gfxStep(t){beamTime.value=t*.001;gfxBtn.visible=!playing;R.toneMappingExposure=!playing?1:level===6?4+DREAM.dark:level===3?2:level===5?3:1;}
 // ---- level 6: finding things, night and day, the flashlight, and the Watcher ----
 const DREAM={day:300,night:120,clock:0,dark:0,warned:false,was:false,flash:true,won:0};
 const ZONES=[{start:[0,16],lairs:[[0,-70],[-26,-50],[26,-30]],name:'a street fuse',spots:[[-27,-1],[27,-19],[-27,-37],[24,-55],[-24,-72],[27,8]]},
@@ -1091,6 +1092,47 @@ function dreamStep(t,dt){const on=playing&&level===6,got=NET.got;
  if(stage===3&&Math.abs(me.x)<1.4&&me.z<-299&&!DREAM.won){DREAM.won=.001;say('YOU WOKE UP','You escaped the dream',7);if(NET.online)NET.win=true;else toast('You escaped the dream!');}
  if(DREAM.won){DREAM.won+=dt;hunt.safe=5;if(DREAM.won>7){DREAM.won=0;show(true);}}}
 DREAM.black=new THREE.Color(.006,.006,.018);
+// ---- the same extra graphics for the dream neighbourhood ----
+const dreamMark=fancy.length;
+{const clear=(x,z)=>Math.abs(x)>7.5||z<-82;
+ // instancing: grass, little flowers and pebbles
+ const blade=new THREE.ConeGeometry(.035,.36,3);
+ for(const [z0,z1] of [[20,-78],[-172,-248],[-252,-316]])scatter(dreamG,blade,lam(0x6ab84a),900,(()=>{let cx=0,cz=0;return(o,i)=>{if(i%6===0)do{cx=rand()*60-30;cz=z0+rand()*(z1-z0);}while(!clear(cx,cz)||(cz<-250&&Math.abs(cx)<9));o.position.set(cx+rand()*.6-.3,.13,cz+rand()*.6-.3);o.rotation.set((rand()-.5)*.7,0,(rand()-.5)*.7);o.scale.y=.5+rand()*.9;};})());
+ const bud=new THREE.IcosahedronGeometry(.07,0);
+ [0xffe27a,0xff9ac2,0xffffff].forEach(c=>scatter(dreamG,bud,lam(c),160,o=>{let x,z;do{x=rand()*60-30;z=20-rand()*336;}while(!clear(x,z)||(z<-78&&z>-172)||(z<-250&&Math.abs(x)<9));o.position.set(x,.14,z);}));
+ scatter(dreamG,new THREE.IcosahedronGeometry(.06,0),lam(0xb8a890),500,o=>{const z=-252-rand()*42;o.position.set(Math.sin((z+295)*.14)*5*Math.min(1,(-z-250)/10)*Math.min(1,Math.max(0,(z+295)/10))+(rand()<.5?-1:1)*(1.5+rand()*.8),.03,z);o.rotation.set(rand()*3,rand()*6,0);o.scale.setScalar(.5+rand()*1.4);});}
+// PBR: bumpy ground and walls, and wooden boards on the houses
+{const walls=[0xf29c8a,0xb8d76a,0xf2d474,0x7fc4c4,0xf2a7b5,0xc9a6e0,0xa9cfe8,0xeac2c2,0xc4ccaa,0xd8d0e8,0xe8dcb8,0xe4679a],plain=[],textured_=new Map();dreamG.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.material.isMeshPhongMaterial&&(o.material.map||walls.includes(o.material.color.getHex())))plain.push(o);});
+ const boards=document.createElement('canvas');boards.width=boards.height=128;{const g=boards.getContext('2d');for(let y=0;y<128;y+=16){const s=g.createLinearGradient(0,y,0,y+16);s.addColorStop(0,'#fff');s.addColorStop(.8,'#ccc');s.addColorStop(1,'#222');g.fillStyle=s;g.fillRect(0,y,128,16);}}
+ const src=new THREE.CanvasTexture(boards);
+ const bumps=t=>fromTexture(t,(d,i,lum,x,y)=>{const dx=(lum(x-1,y)-lum(x+1,y))*1.8,dy=(lum(x,y+1)-lum(x,y-1))*1.8,n=Math.hypot(dx,dy,1);d[i]=(dx/n*.5+.5)*255;d[i+1]=(dy/n*.5+.5)*255;d[i+2]=(1/n*.5+.5)*255;});
+ const boardBumps=bumps(src);
+ plain.forEach(o=>{const m=o.material;if(!textured_.has(m)){const hi=new THREE.MeshStandardMaterial({color:m.color,map:m.map,side:m.side,metalness:0,roughness:.85,normalMap:m.map?bumps(m.map):boardBumps});
+   if(m.map)hi.normalMap.repeat.copy(m.map.repeat);textured_.set(m,{hi,lo:m});}
+  pbr.push([o,textured_.get(m)]);});}
+// planar reflections: a puddle on the street and a pond in the eye garden
+function water(x,z,r,color){const at=V(x,0,z);const still=new THREE.Mesh(new THREE.CircleGeometry(r,32),new THREE.MeshPhongMaterial({color:0x1c3440,specular:0xaaccff,shininess:120}));still.rotation.x=-Math.PI/2;still.position.set(x,.05,z);dreamG.add(still);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(r,.12,8,40),new THREE.MeshPhongMaterial({color:0xd8d4e0}));rim.rotation.x=Math.PI/2;rim.position.set(x,.06,z);dreamG.add(rim);
+ if(!THREE.Reflector)return;const mirror=new THREE.Reflector(new THREE.CircleGeometry(r,32),{textureWidth:512,textureHeight:512,color,clipBias:.003});mirror.rotation.x=-Math.PI/2;mirror.position.set(x,.065,z);dreamG.add(mirror);
+ const draw=mirror.onBeforeRender;mirror.onBeforeRender=(a,b,c)=>{if(V().setFromMatrixPosition(c.matrixWorld).distanceTo(at)<r+13)draw(a,b,c);};fancy.push(mirror);}
+water(1.6,0,2.8,0x8890a8);water(-12,-200,5,0x78a8a0);
+// bloom: glows around the things that shine
+for(let z=-88;z>-168;z-=16)for(const x of [-20,0,20])bloomAt(dreamG,x,9.6,z-8,3.4,0xdceaff,.5);
+bloomAt(dreamG,0,1.8,-295.6,5,0xffe6a0,.6);
+dreamEyes.forEach(e=>{const s=e.children[0].scale.x;bloomAt(e,0,0,s*.4,s*3.6,e.position.z<-170&&e.position.z>-250?0xfff090:0xbfd0ff,.28);});
+bloomAt(watcherParts.head,0,0,.36,1.2,0xffd040,.4);
+// volumetric light: beams from the ceiling, the lamps, the pink door and your flashlight
+for(let z=-96;z>-168;z-=32)for(const x of [-20,20])shaft(dreamG,x,5,z,.6,2.4,9.6,0xdce8ff,.14);
+for(const [x,z] of [[-14,-184],[12,-204],[-8,-224],[16,-240]])shaft(dreamG,x,5,z,1.2,3.2,9.8,0xa0ffd8,.16);
+shaft(dreamG,0,2.6,-294.5,.5,3.2,5,0xffe2a0,.22);
+const lampBeams=Array.from({length:6},(_,i)=>shaft(dreamG,(i%2?1:-1)*5.2,2.9,14-i*18,.2,2.6,5.8,0xffd890,0));
+const torchBeam=shaft(scene,0,0,0,.03,1.9,8,0xfff0d0,.11);torchBeam.geometry.translate(0,-4,0);
+setQuality(high);
+// glows and beams that are far away are not drawn
+scene.updateMatrixWorld(true);const farCull=fancy.slice(dreamMark).filter(o=>o!==torchBeam&&o.parent!==watcherParts.head&&!o.isReflector&&!(o instanceof THREE.Reflector)).map(o=>[o,V().setFromMatrixPosition(o.matrixWorld).z]);
+function dreamLights(){const on=playing&&level===6,k=DREAM.dark;
+ if(on&&high){const z=rig.position.z+head.z;for(const [o,oz] of farCull)o.visible=Math.abs(oz-z)<60;}lampBeams.forEach(b=>b.material.uniforms.strength.value=.24*k);
+ torchBeam.visible=high&&on&&DREAM.flash&&k>.15;if(torchBeam.visible){torchBeam.position.copy(flash.position);torchBeam.quaternion.setFromUnitVectors(V(0,-1,0),flash.target.position.clone().sub(flash.position).normalize());}}
 function scenerySync(t){if(mallG.visible)for(const f of flickers){const k=Math.sin(t*.013+f.seed)*Math.sin(t*.0037*f.seed)>.55&&Math.sin(t*.09)>0?.2:1;f.m.color.copy(f.base).multiplyScalar(k);}
  bubbles.forEach((b,i)=>{b.position.y=.5+((t*.00025*(1+i%3*.4)+i*1.9)%10);});
  bots.forEach((b,i)=>{const s=botShades[i],p=b.g.position;s.visible=b.g.visible;s.position.set(p.x,ground(p)+.018,p.z);});
