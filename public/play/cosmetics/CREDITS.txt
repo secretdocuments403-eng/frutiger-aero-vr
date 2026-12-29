@@ -1,7 +1,6 @@
 All CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/). Changes: simplified, textures made smaller, resized.
 "Top Hat" by Borgen - https://sketchfab.com/3d-models/top-hat-689cd0d635cf4906920dd3ba435d991e
 "Santa Hat" by Schinsly - https://sketchfab.com/3d-models/santa-hat-e9d66be9221547bfa66acd1e1a210476
-"Hogwarts Sorting Hat Sculpt" by POLYCOSM - https://sketchfab.com/3d-models/hogwarts-sorting-hat-sculpt-b61425dfaa1b422988e6ef7a54bdbdbd
 "Doge roblox hat" by MatiasH290 - https://sketchfab.com/3d-models/doge-roblox-hat-f279521dfe2e4f0b9b5006eb9092c7c3
 
 Gorilla Tag items (cosmetics/gt.glb), CC BY 4.0, resized, refitted to the player model and combined:

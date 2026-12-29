@@ -16,7 +16,7 @@ canvas{display:block;touch-action:none}
 button{font:700 18px system-ui;padding:12px 20px;border:0;border-radius:8px;background:#3ff0c5;color:#102}
 </style></head><body>
 <div id="ui" class="closed"><button id="help" title="How to play and credits" onclick="this.parentNode.classList.toggle('closed')">?</button><h2>Frutiger Aero VR</h2>
-<p>Click a computer to play: tag with friends (the first) or horror (the second). Escape the mall to find what is beyond it. (in VR, A, B, X or Y returns to the computers; on a keyboard, Esc).</p><p>Credits: Egyptian temple by numaan.k99, CC BY 4.0. Chess Board by Anthony Yanez, CC BY 4.0. Captain Clark by BALD_0S PLAYZ, CC BY 4.0. Player Model (Rigged) by SlackszVr, CC BY 4.0. Frutiger aero City by Ying_yan_azul, CC BY 4.0. Hats: Top Hat by Borgen, Santa Hat by Schinsly, Hogwarts Sorting Hat Sculpt by POLYCOSM, Doge roblox hat by MatiasH290, all CC BY 4.0, simplified. Gorilla Tag cosmetics and shirts by KPMisParrot, JimboS2024 and Wild, CC BY 4.0, resized and refitted. Phone model by UnknownOrigin (Sketchfab), simplified. Poolcore Level 37 by neutron star, CC BY 4.0. Backrooms VR by carlcapu9, CC BY 4.0. Kick Hammer by tha Foxy (Sketchfab). Flashlight by twistedslugger, CC BY 4.0. Metal materials after Renato Aruffo, CC BY 4.0. 3D models by Kay Lousberg (KayKit, CC0). </p><p>VR: put your hands on the floor or a block, then push or pull to move. Flick to jump. Right stick turns. Touch a player to tag them.</p>
+<p>Click a computer to play: tag with friends (the first) or horror (the second). Escape the mall to find what is beyond it. (in VR, A, B, X or Y returns to the computers; on a keyboard, Esc).</p><p>Credits: Egyptian temple by numaan.k99, CC BY 4.0. Chess Board by Anthony Yanez, CC BY 4.0. Captain Clark by BALD_0S PLAYZ, CC BY 4.0. Player Model (Rigged) by SlackszVr, CC BY 4.0. Frutiger aero City by Ying_yan_azul, CC BY 4.0. Hats: Top Hat by Borgen, Santa Hat by Schinsly, Doge roblox hat by MatiasH290, all CC BY 4.0, simplified. Gorilla Tag cosmetics and shirts by KPMisParrot, JimboS2024 and Wild, CC BY 4.0, resized and refitted. Poolcore Level 37 by neutron star, CC BY 4.0. Backrooms VR by carlcapu9, CC BY 4.0. Flashlight by twistedslugger, CC BY 4.0. Metal materials after Renato Aruffo, CC BY 4.0. 3D models by Kay Lousberg (KayKit, CC0). </p><p>VR: put your hands on the floor or a block, then push or pull to move. Flick to jump. Right stick turns. Touch a player to tag them.</p>
 <p>Flat screen: WASD, hold Shift to sprint, Space to jump. Shift lock turns on when you click (Shift+L turns it off; Esc frees the mouse and goes back to the computers).</p>
 <button id="vr" disabled>Checking VR…</button><p style="font-size:12px">Window model: <a style="color:#9cf" href="https://sketchfab.com/3d-models/frutiger-aero-windows-window-4d4bb8b1a2ff4b3f8316515845894c38" target="_blank">“Frutiger Aero Windows Window”</a> by <a style="color:#9cf" href="https://sketchfab.com/Cooldude16" target="_blank">Cooldude16</a>, <a style="color:#9cf" href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a>, resized. Room: <a style="color:#9cf" href="https://sketchfab.com/3d-models/frutiger-aero-room-63cc0512d5b24bb6a803a593f119d778" target="_blank">“Frutiger Aero Room”</a> by <a style="color:#9cf" href="https://sketchfab.com/lit09" target="_blank">WindowsVista2009</a>, <a style="color:#9cf" href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a>, resized and simplified. Character: <a style="color:#9cf" href="https://sketchfab.com/3d-models/frutiger-aero-character-v2-b58344c11a064f36bbc6992067e7f9e0" target="_blank">“Frutiger Aero Character V2”</a> by <a style="color:#9cf" href="https://sketchfab.com/Cooldude16" target="_blank">Cooldude16</a>, CC BY 4.0, resized and recoloured. Level 2: <a style="color:#9cf" href="https://sketchfab.com/3d-models/fnaf-minecraft-pizzeria-restaurant-v1-79f7c1c05e09413fa7da323f801fd967" target="_blank">“FNAF Minecraft Pizzeria Restaurant v1”</a> by <a style="color:#9cf" href="https://sketchfab.com/VoxelBear" target="_blank">VoxelBear</a>, <a style="color:#9cf" href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank">CC BY-NC 4.0</a>, compressed. Non-commercial use only.</p></div>
 <p id="s"></p>
@@ -766,7 +766,7 @@ const COLORS=[['Original',-1],['Blue',0x2f9bff],['Green',0x3fd44a],['Red',0xe83b
 const COSMETICS=[
   {id:'tophat',shop:'HATS',name:'Top Hat',price:500,file:'cosmetics/tophat.glb',pos:[0,2.76,-.1],size:1},
   {id:'santa',shop:'HATS',name:'Santa Hat',price:600,file:'cosmetics/santa.glb',pos:[0,2.66,-.1],size:1},
-  {id:'wizard',shop:'HATS',name:'Wizard Hat',price:800,file:'cosmetics/wizard.glb',pos:[0,2.6,-.08],size:1.35,color:0x7a5630},
+  {id:'wizard',shop:'HATS',name:'Wizard Hat',price:800,make:wizardHat,pos:[0,2.6,-.08],size:1.35,color:0x7a5630},
   {id:'doge',shop:'HATS',name:'Doge Head',price:1000,file:'cosmetics/doge.glb',pos:[0,1.7,-.24],size:1.85}];
 // the Gorilla Tag items all live in one file. id|name|price, grouped by shop and by where they are worn
 const GT_ITEMS={
@@ -786,7 +786,17 @@ function gtParts(id){gtFile=gtFile||new Promise((ok,no)=>loader.load('cosmetics/
       const [i,where]=o.name.split('__');(all[i]=all[i]||[]).push({where:where.split('_')[0],mesh:o});});ok(all);},undefined,no));
   return gtFile.then(all=>(all[id]||[]).map(x=>({where:x.where,mesh:x.mesh.clone()})),e=>{gtFile=null;console.error('Cosmetics failed to load.',e);return[];});}
 const HATS={};
-function hatModel(c,done){(HATS[c.id]=HATS[c.id]||new Promise((ok,no)=>loader.load(c.file,g=>{g.scene.traverse(o=>{if(!o.isMesh)return;const s=o.material;if(s.map){s.map.encoding=THREE.LinearEncoding;s.map.needsUpdate=true;}
+// our own wizard hat: one unit wide and tall, sitting on y=0
+function wizardHat(){const g=new THREE.Group(),mat=(color,glow)=>new THREE.MeshPhongMaterial({color,emissive:glow||0,side:THREE.DoubleSide,shininess:20}),
+  put=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);g.add(o);return o;},cloth=mat(0x4b2fa8),gold=mat(0xffd23a,0x4a3800);
+  put(new THREE.CylinderGeometry(.5,.5,.035,32),cloth,0,.018,0);
+  put(new THREE.CylinderGeometry(.15,.3,.6,24,1,true),cloth,0,.33,0);
+  put(new THREE.ConeGeometry(.15,.42,24),cloth,0,.81,-.05).rotation.x=-.25;
+  put(new THREE.CylinderGeometry(.27,.305,.09,24,1,true),gold,0,.09,0);
+  for(const [a,y,s] of [[0,.34,.06],[2.2,.5,.045],[4.1,.27,.05],[1.1,.66,.035],[5.2,.56,.04]]){const r=.3-.15*(y-.03)/.6+.006,
+    o=put(new THREE.OctahedronGeometry(s),gold,Math.sin(a)*r,y,Math.cos(a)*r);o.rotation.y=a;o.scale.z=.25;}
+  return g;}
+function hatModel(c,done){if(c.make)return done(c.make());(HATS[c.id]=HATS[c.id]||new Promise((ok,no)=>loader.load(c.file,g=>{g.scene.traverse(o=>{if(!o.isMesh)return;const s=o.material;if(s.map){s.map.encoding=THREE.LinearEncoding;s.map.needsUpdate=true;}
     o.material=new THREE.MeshPhongMaterial({map:s.map,color:c.color||0xffffff,side:THREE.DoubleSide,shininess:20,alphaTest:s.map?.3:0});});ok(g.scene);},undefined,no)))
   .then(m=>done(m.clone(true)),e=>{delete HATS[c.id];console.error('Hat failed to load.',e);});}
 // ---- the gorilla ----
@@ -951,8 +961,12 @@ const ROLE_NAME={owner:'OWNER',coowner:'CO-OWNER',mod:'MODERATOR'},rankOf=r=>({o
 const phoneCanvas=document.createElement('canvas');phoneCanvas.width=360;phoneCanvas.height=760;const phoneTex=new THREE.CanvasTexture(phoneCanvas);
 const phoneScreen=new THREE.Mesh(new THREE.PlaneGeometry(.0715,.151),new THREE.MeshBasicMaterial({map:phoneTex,toneMapped:false,fog:false}));phoneScreen.position.z=.0062;phone.add(phoneScreen);
 let phoneLoaded=false,phoneBtns=[];
-function loadPhone(){if(phoneLoaded)return;phoneLoaded=true;loader.load('models/phone.glb',g=>{g.scene.traverse(o=>{if(o.isMesh)o.material=new THREE.MeshBasicMaterial({color:o.material.color.clone().convertLinearToSRGB(),side:THREE.DoubleSide,fog:false,toneMapped:false});});
-  g.scene.position.y=-.082;phone.add(g.scene);},undefined,e=>console.error('Phone failed to load.',e));}
+// our own phone: a rounded slab with two cameras; its origin is the middle
+function loadPhone(){if(phoneLoaded)return;phoneLoaded=true;const w=.039,h=.08,r=.012,s=new THREE.Shape();
+  s.moveTo(-w+r,-h);s.lineTo(w-r,-h);s.quadraticCurveTo(w,-h,w,-h+r);s.lineTo(w,h-r);s.quadraticCurveTo(w,h,w-r,h);s.lineTo(-w+r,h);s.quadraticCurveTo(-w,h,-w,h-r);s.lineTo(-w,-h+r);s.quadraticCurveTo(-w,-h,-w+r,-h);
+  const flat=color=>new THREE.MeshBasicMaterial({color,fog:false,toneMapped:false}),body=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:.011,bevelEnabled:false}),[flat(0x8fe0ff),flat(0x3aa8e0)]);
+  body.position.z=-.0055;phone.add(body);
+  for(const y of [.062,.042]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.004,20),flat(0x0b2030));c.rotation.x=Math.PI/2;c.position.set(.022,y,-.0068);phone.add(c);}}
 function phonePage(){const p=MOD.page,list=[],go=(...to)=>()=>{MOD.page=to;drawPhone();},onoff=(n,k)=>[n+': '+(MOD[k]?'ON':'OFF'),()=>{MOD[k]=!MOD[k];drawPhone();},MOD[k]?'#2f9e4c':'#1f8fd6'];
   let title=ROLE_NAME[MOD.role];const boss=rankOf(MOD.role)>=2;
   if(p[0]==='home'){list.push(onoff('Fly','fly'),onoff('God mode','god'),onoff('Ban hammer','hammer'),['Ban a player',go('ban',0),'#c0303c']);
@@ -982,11 +996,19 @@ function openPhone(on){if(on&&(!MOD.role||MOD.banned))return;MOD.open=on;phone.v
     phone.position.set(me.x-Math.sin(y)*.42,me.y-.12,me.z-Math.cos(y)*.42);scene.updateMatrixWorld(true);rig.worldToLocal(phone.position);phone.scale.setScalar(1.8);phone.lookAt(me);}
   else{if(locked())document.exitPointerLock();cam.add(phone);phone.position.set(0,0,-.34);phone.rotation.set(0,0,0);phone.scale.setScalar(1.6);}}
 function phonePress(){if(!MOD.open)return false;scene.updateMatrixWorld(true);const u=ray.intersectObject(phoneScreen)[0];if(!u)return false;const x=u.uv.x*360,y=(1-u.uv.y)*760,b=phoneBtns.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);if(b)b.fn();return true;}
-// the ban hammer ("Kick Hammer" by tha Foxy), fetched the first time one is taken out
+// our own ban hammer: the hand holds it at y=0 and the head is near y=.38
 let hammerModel=null;
-function loadHammer(){return hammerModel||(hammerModel=new Promise((ok,no)=>loader.load('models/hammer.glb',f=>{f.scene.traverse(o=>{if(!o.isMesh)return;const m=o.material,map=m.map;if(map)map.encoding=THREE.LinearEncoding;
-      o.material=new THREE.MeshBasicMaterial({map,color:map?0xffffff:m.color.clone().convertLinearToSRGB(),side:THREE.DoubleSide});});
-    const k=.26;f.scene.scale.setScalar(k);f.scene.position.y=.38-1.45*k;ok(f.scene);},undefined,no)));}
+function loadHammer(){return hammerModel||(hammerModel=Promise.resolve().then(()=>{const g=new THREE.Group(),flat=o=>new THREE.MeshBasicMaterial(o),
+    put=(geo,m,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(0,y,z||0);g.add(o);return o;};
+  put(new THREE.CylinderGeometry(.017,.017,.46,12),flat({color:0x9a6a3a}),.15);
+  put(new THREE.CylinderGeometry(.022,.022,.12,12),flat({color:0x222831}),-.03);
+  const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='#d92b3a';x.fillRect(0,0,256,64);
+  x.fillStyle='#fff';x.font='bold 44px system-ui';x.textAlign='center';x.textBaseline='middle';
+  // the label runs along the barrel on both sides
+  for(const u of [64,192]){x.save();x.translate(u,32);x.rotate(u<128?Math.PI/2:-Math.PI/2);x.scale(.55,1);x.fillText('BAN',0,0);x.restore();}
+  put(new THREE.CylinderGeometry(.075,.075,.22,24),[flat({map:new THREE.CanvasTexture(c)}),flat({color:0x8c1722}),flat({color:0x8c1722})],.38).rotation.x=Math.PI/2;
+  for(const z of [-.12,.12])put(new THREE.CylinderGeometry(.082,.082,.03,24),flat({color:0xffd23a}),.38,z).rotation.x=Math.PI/2;
+  return g;}));}
 function makeHammer(){const g=new THREE.Group();
   g.fill=()=>{if(g.filled)return;g.filled=true;loadHammer().then(m=>g.add(m.clone())).catch(e=>console.error('Hammer failed to load.',e));};
   return g;}
