@@ -58,7 +58,7 @@ function touching(a,b){const d=(p,x,y,z)=>Math.hypot(p[0]-x,p[1]-y,p[2]-z),[x,y,
   if(Math.hypot(a.h[0]-x,a.h[2]-z)<1&&Math.abs(a.h[1]-y)<1.6)return true;
   return [a.l,a.r].some(h=>h&&d(h,x,y-.3,z)<.7);}
 function step(){const now=Date.now();
-  for(const n of [1,2,3,4,5,6,8]){const room=rooms[n],list=inRoom(n);
+  for(const n of [1,2,3,4,5,6,8,9]){const room=rooms[n],list=inRoom(n);
     if(!list.length){if(!room.empty)room.empty=now;else if(now-room.empty>10000){room.got=[];room.mon=null;room.it=0;room.done=0;room.start=0;room.seed=1+Math.floor(Math.random()*1e6);}continue;}
     room.empty=0;if(!room.start)room.start=now;
     if(room.done&&now-room.done>9000){room.done=0;room.got=[];room.mon=null;room.seed=1+Math.floor(Math.random()*1e6);}

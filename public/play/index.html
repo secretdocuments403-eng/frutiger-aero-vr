@@ -12,7 +12,7 @@ canvas{display:block;touch-action:none}
 button{font:700 18px system-ui;padding:12px 20px;border:0;border-radius:8px;background:#3ff0c5;color:#102}
 </style></head><body>
 <div id="ui"><h2>Frutiger Aero VR</h2>
-<p>Click a computer to play: tag with friends (the first) or horror (the second). Escape the mall to find what is beyond it. (in VR, A, B, X or Y returns to the computers; on a keyboard, Esc).</p><p>Credits: Egyptian temple by numaan.k99, CC BY 4.0. Chess Board by Anthony Yanez, CC BY 4.0. Backrooms VR by VTX, CC BY 4.0. 3D models by Kay Lousberg (KayKit, CC0). </p><p>VR: put your hands on the floor or a block, then push or pull to move. Flick to jump. Right stick turns. Touch a player to tag them.</p>
+<p>Click a computer to play: tag with friends (the first) or horror (the second). Escape the mall to find what is beyond it. (in VR, A, B, X or Y returns to the computers; on a keyboard, Esc).</p><p>Credits: Egyptian temple by numaan.k99, CC BY 4.0. Chess Board by Anthony Yanez, CC BY 4.0. Backrooms VR by VTX, CC BY 4.0. Captain Clark by BALD_0S PLAYZ, CC BY 4.0. 3D models by Kay Lousberg (KayKit, CC0). </p><p>VR: put your hands on the floor or a block, then push or pull to move. Flick to jump. Right stick turns. Touch a player to tag them.</p>
 <p>Flat screen: WASD, hold Shift to sprint, tap Shift for shift lock, Space to jump, drag to look.</p>
 <button id="vr" disabled>Checking VR…</button><p id="s"></p><p style="font-size:12px">Window model: <a style="color:#9cf" href="https://sketchfab.com/3d-models/frutiger-aero-windows-window-4d4bb8b1a2ff4b3f8316515845894c38" target="_blank">“Frutiger Aero Windows Window”</a> by <a style="color:#9cf" href="https://sketchfab.com/Cooldude16" target="_blank">Cooldude16</a>, <a style="color:#9cf" href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a>, resized. Room: <a style="color:#9cf" href="https://sketchfab.com/3d-models/frutiger-aero-room-63cc0512d5b24bb6a803a593f119d778" target="_blank">“Frutiger Aero Room”</a> by <a style="color:#9cf" href="https://sketchfab.com/lit09" target="_blank">WindowsVista2009</a>, <a style="color:#9cf" href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a>, resized and simplified. Character: <a style="color:#9cf" href="https://sketchfab.com/3d-models/frutiger-aero-character-v2-b58344c11a064f36bbc6992067e7f9e0" target="_blank">“Frutiger Aero Character V2”</a> by <a style="color:#9cf" href="https://sketchfab.com/Cooldude16" target="_blank">Cooldude16</a>, CC BY 4.0, resized and recoloured. Level 2: <a style="color:#9cf" href="https://sketchfab.com/3d-models/fnaf-minecraft-pizzeria-restaurant-v1-79f7c1c05e09413fa7da323f801fd967" target="_blank">“FNAF Minecraft Pizzeria Restaurant v1”</a> by <a style="color:#9cf" href="https://sketchfab.com/VoxelBear" target="_blank">VoxelBear</a>, <a style="color:#9cf" href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank">CC BY-NC 4.0</a>, compressed. Non-commercial use only.</p></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -748,6 +748,48 @@ function ground(p){let y=playing&&level===4?H(p.x,p.z):0;for(const b of boxes)if
 // the monster: hunts you through the mall, much faster when you are not looking at him
 const monster=new THREE.Group();monster.visible=false;scene.add(monster);
 const slender=new THREE.Group();monster.add(slender);monster.scale.setScalar(1.3);
+// Captain Clark, who haunts the Backrooms. His walking comes with the model; the hunting moves on top are made here
+const clark=new THREE.Group();monster.add(clark);clark.scale.setScalar(.62);clark.visible=false;
+let clarkRig=null;
+new THREE.GLTFLoader().load('monster/clark.glb',g=>{const m=g.scene,bones={},made=new Map();
+ m.traverse(o=>{if(o.isBone)bones[o.name]=o;if(!o.isMesh)return;o.frustumCulled=false;const s=o.material;
+  if(!made.has(s))made.set(s,new THREE.MeshLambertMaterial({map:s.map,color:s.map?0xffffff:s.color,emissive:0x555555,emissiveMap:s.map,alphaTest:s.alphaTest||(s.transparent?.3:0),side:s.side,skinning:true}));o.material=made.get(s);});
+ clark.add(m);const mixer=new THREE.AnimationMixer(m),clips={};
+ for(const c of g.animations){c.tracks=c.tracks.filter(k=>!k.name.endsWith('.scale'));clips[c.name]=mixer.clipAction(c);clips[c.name].play();clips[c.name].setEffectiveWeight(c.name==='Idle'?1:0);}
+ const find=n=>{const k=Object.keys(bones).find(k=>k.startsWith(n));return k?bones[k]:null;};
+ const parts={spine:find('Spine_02'),chest:find('Chest_'),neck:find('Neck_'),head:find('Head_0'),armR:find('Upper_Arm_R'),armL:find('Upper_Arm_L'),elbowR:find('Lower_Arm_R'),elbowL:find('Lower_Arm_L'),handR:find('Hand_R'),handL:find('Hand_L'),jaw:find('Tongue_01')};
+ clarkRig={mixer,clips,parts,saved:new Map(),t:0,w:{stalk:0,stare:0,grab:0},tilt:0,snap:1,last:V()};},undefined,e=>console.error('Captain Clark failed to load',e));
+// turn one bone around an axis of his body: x bends forward or back, y twists, z leans sideways
+const clarkQ=new THREE.Quaternion(),clarkP=new THREE.Quaternion(),clarkB=new THREE.Quaternion(),clarkAxis=V();
+function bend(bone,axis,angle){if(!bone||!angle)return;clark.getWorldQuaternion(clarkB);clarkAxis.set(axis==='x'?1:0,axis==='y'?1:0,axis==='z'?1:0).applyQuaternion(clarkB);
+ bone.parent.getWorldQuaternion(clarkP);clarkQ.setFromAxisAngle(clarkAxis,angle);bone.quaternion.premultiply(clarkP.clone().invert().multiply(clarkQ).multiply(clarkP));}
+// mode: 'idle' waiting, 'stalk' coming for you, 'stare' while you look at him, 'grab' when he has you
+function clarkStep(dt,mode){const c=clarkRig;if(!c)return;c.t+=dt;const T=c.t,w=c.w;
+ for(const k in w)w[k]+=((mode===k?1:0)-w[k])*Math.min(1,dt*(k==='grab'?14:5));
+ const moved=Math.hypot(monster.position.x-c.last.x,monster.position.z-c.last.z)/Math.max(dt,.001);c.last.copy(monster.position);
+ const run=mode==='stalk'&&moved>2,walk=!run&&mode!=='grab'&&moved>.15&&moved<12;
+ for(const [name,on] of [['Run',run],['Walk',walk],['Idle',!run&&!walk]]){const a=c.clips[name];if(a)a.setEffectiveWeight(a.getEffectiveWeight()+((on?1:0)-a.getEffectiveWeight())*Math.min(1,dt*8));}
+ if(c.clips.Run)c.clips.Run.timeScale=1.25;if(c.clips.Walk)c.clips.Walk.timeScale=mode==='stare'?.45:1.1;
+ for(const [bone,q] of c.saved)bone.quaternion.copy(q);
+ c.mixer.update(dt);
+ for(const bone of Object.values(c.parts))if(bone){if(!c.saved.has(bone))c.saved.set(bone,bone.quaternion.clone());else c.saved.get(bone).copy(bone.quaternion);}
+ monster.updateMatrixWorld(true);
+ // every so often his head snaps to a new, wrong angle
+ c.snap-=dt;if(c.snap<=0){c.snap=.5+Math.random()*1.6;c.tilt=(Math.random()<.5?-1:1)*(.3+Math.random()*.5);}
+ const p=c.parts,jerk=Math.sin(T*47)*Math.sin(T*13),sway=Math.sin(T*2.2),claw=Math.sin(T*9);
+ // stalking: hunched over, both arms reaching out and clawing, one then the other
+ const s=w.stalk,st=w.stare,g=w.grab;
+ bend(p.spine,'x',.28*s+.06*st+.22*g);bend(p.chest,'x',.2*s+.18*g);bend(p.chest,'y',.12*sway*s);
+ bend(p.neck,'x',-.28*s-.22*g);
+ bend(p.head,'z',c.tilt*(.55*s+1.1*st)+jerk*(.08*st+.35*g));bend(p.head,'y',jerk*.45*g+.1*sway*s);
+ bend(p.armR,'x',-(1.1+.3*claw)*s-1.45*st*(c.tilt>0?1:0)-(2.1-.5*Math.abs(Math.sin(T*11)))*g);
+ bend(p.armL,'x',-(1.1-.3*claw)*s-1.45*st*(c.tilt>0?0:1)-(2.1-.5*Math.abs(Math.sin(T*11)))*g);
+ bend(p.armR,'z',-.2*s-.5*g*Math.max(0,Math.sin(T*6)));bend(p.armL,'z',.2*s+.5*g*Math.max(0,Math.sin(T*6)));
+ bend(p.elbowR,'x',-(.35+.25*claw)*s-.5*g);bend(p.elbowL,'x',-(.35-.25*claw)*s-.5*g);
+ bend(p.handR,'x',.4*claw*s+.5*jerk*g);bend(p.handL,'x',-.4*claw*s-.5*jerk*g);
+ bend(p.jaw,'x',.5*g);
+ // while you watch he shudders on the spot
+ clark.position.x=jerk*.035*st+jerk*.05*g;clark.rotation.z=jerk*.02*st;}
 {const tex=new THREE.TextureLoader(),mats=['clothing','skin'].map(n=>new THREE.MeshLambertMaterial({map:tex.load('monster/'+n+'.jpg'),emissive:n==='skin'?0x3a3a3a:0x0c0c10}));
  fetch('monster/slender.bin').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer();}).then(buf=>{const count=new Uint32Array(buf,0,2);let at=8;
   count.forEach((n,i)=>{const data=new THREE.InterleavedBuffer(new Float32Array(buf,at,n*8),8),geo=new THREE.BufferGeometry();at+=n*32;
@@ -800,28 +842,31 @@ function moveMummy(t,biting){const {legs,arms,head,jaw}=mummyParts,s=t*.0055;
 const NAVS={3:{x:-30,z:-94,w:60,d:100,boxes:mallBoxes,start:[0,3],lairs:[[0,-88],[0,-48],[0,-18]]},
  5:{x:-80,z:-80,w:160,d:160,boxes:egBoxes,start:[0,40],lairs:[[-30,-30],[30,-30],[0,-27],[30,30],[-30,30]]}};
 let NAV=NAVS[3],navLevel=0,low,tall;
-function navGrid(minTop,pad){const g=new Uint8Array(NAV.w*NAV.d);for(const b of NAV.boxes){if(b.min.y>2||b.max.y<minTop)continue;
- for(let x=Math.max(0,Math.floor(b.min.x-pad-NAV.x));x<NAV.w&&x+NAV.x<b.max.x+pad;x++)for(let z=Math.max(0,Math.floor(b.min.z-pad-NAV.z));z<NAV.d&&z+NAV.z<b.max.z+pad;z++){const cx=x+NAV.x+.5,cz=z+NAV.z+.5;if(cx>b.min.x-pad&&cx<b.max.x+pad&&cz>b.min.z-pad&&cz<b.max.z+pad)g[z*NAV.w+x]=1;}}return g;}
-const cell=(x,z)=>Math.max(0,Math.min(NAV.d-1,Math.floor(z-NAV.z)))*NAV.w+Math.max(0,Math.min(NAV.w-1,Math.floor(x-NAV.x)));
+// s is the size of one square of the floor grid (1 metre unless the level says otherwise)
+function navGrid(minTop,pad){const s=NAV.s||1;const g=new Uint8Array(NAV.w*NAV.d);for(const b of NAV.boxes){if(b.min.y>2||b.max.y<minTop)continue;
+ for(let x=Math.max(0,Math.floor((b.min.x-pad-NAV.x)/s));x<NAV.w&&x*s+NAV.x<b.max.x+pad;x++)for(let z=Math.max(0,Math.floor((b.min.z-pad-NAV.z)/s));z<NAV.d&&z*s+NAV.z<b.max.z+pad;z++){const cx=(x+.5)*s+NAV.x,cz=(z+.5)*s+NAV.z;if(cx>b.min.x-pad&&cx<b.max.x+pad&&cz>b.min.z-pad&&cz<b.max.z+pad)g[z*NAV.w+x]=1;}}return g;}
+const cell=(x,z)=>Math.max(0,Math.min(NAV.d-1,Math.floor((z-NAV.z)/(NAV.s||1))))*NAV.w+Math.max(0,Math.min(NAV.w-1,Math.floor((x-NAV.x)/(NAV.s||1))));
+const cellX=c=>(c%NAV.w+.5)*(NAV.s||1)+NAV.x,cellZ=c=>(Math.floor(c/NAV.w)+.5)*(NAV.s||1)+NAV.z;
 // walking distance from a player to every square of the floor
 function flood(from){const dist=new Int16Array(NAV.w*NAV.d).fill(-1),q=[from];dist[from]=0;
  for(let i=0;i<q.length;i++){const c=q[i],x=c%NAV.w;for(const n of [x>0?c-1:-1,x<NAV.w-1?c+1:-1,c-NAV.w,c+NAV.w])if(n>=0&&n<dist.length&&dist[n]<0&&!low[n]&&!walled(c,n)){dist[n]=dist[c]+1;q.push(n);}}return dist;}
 // does a straight line on the floor pass through this block?
 function crosses(b,x0,z0,x1,z1,pad){let lo=0,hi=1;for(const [s,d,min,max] of [[x0,x1-x0,b.min.x-pad,b.max.x+pad],[z0,z1-z0,b.min.z-pad,b.max.z+pad]]){if(Math.abs(d)<1e-9){if(s<=min||s>=max)return false;continue;}let a=(min-s)/d,c=(max-s)/d;if(a>c){const k=a;a=c;c=k;}lo=Math.max(lo,a);hi=Math.min(hi,c);if(lo>=hi)return false;}return true;}
 // thin walls can sit between two squares of the floor grid without covering either, so note which sides are shut
-function sideWalls(){const g=new Uint8Array(NAV.w*NAV.d);for(const b of NAV.boxes){if(b.min.y>2||b.max.y<.9)continue;
- for(let x=Math.max(0,Math.floor(b.min.x-NAV.x)-2);x<NAV.w&&x+NAV.x<b.max.x+1;x++)for(let z=Math.max(0,Math.floor(b.min.z-NAV.z)-2);z<NAV.d&&z+NAV.z<b.max.z+1;z++){const cx=x+NAV.x+.5,cz=z+NAV.z+.5;
-  if(crosses(b,cx,cz,cx+1,cz,.05))g[z*NAV.w+x]|=1;if(crosses(b,cx,cz,cx,cz+1,.05))g[z*NAV.w+x]|=2;}}return g;}
+function sideWalls(){const s=NAV.s||1,g=new Uint8Array(NAV.w*NAV.d);for(const b of NAV.boxes){if(b.min.y>2||b.max.y<.9)continue;
+ for(let x=Math.max(0,Math.floor((b.min.x-NAV.x)/s)-2);x<NAV.w&&x*s+NAV.x<b.max.x+1;x++)for(let z=Math.max(0,Math.floor((b.min.z-NAV.z)/s)-2);z<NAV.d&&z*s+NAV.z<b.max.z+1;z++){const cx=(x+.5)*s+NAV.x,cz=(z+.5)*s+NAV.z;
+  if(crosses(b,cx,cz,cx+s,cz,.05))g[z*NAV.w+x]|=1;if(crosses(b,cx,cz,cx,cz+s,.05))g[z*NAV.w+x]|=2;}}return g;}
 function walled(c,n){const e=NAV.sides;if(!e)return false;const a=Math.min(c,n);return!!(e[a]&(Math.abs(c-n)===1?1:2));}
 function sees(a,b){return!tall.some(w=>crosses(w,a.x,a.z,b.x,b.z,0));}
 function board(w,h,cw,ch){const c=document.createElement('canvas');c.width=cw;c.height=ch;const t=new THREE.CanvasTexture(c),m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true,depthTest:false}));m.renderOrder=30;m.visible=false;scene.add(m);return{c:c.getContext('2d'),t,m};}
 const note=board(1.4,.7,512,256),notice=note.m;
 const hunt={wait:0,caught:0,alive:0,path:null,next:0,shown:0,safe:0,hold:0,pos:V(),yaw:0,level:0};
 function say(big,small,time){const c=note.c;c.clearRect(0,0,512,256);c.fillStyle='rgba(8,0,6,.82)';c.fillRect(0,0,512,256);c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle='#ff3355';c.font='bold 56px system-ui';c.fillText(big,256,110,480);c.fillStyle='#fff';c.font='30px system-ui';c.fillText(small,256,180,480);note.t.needsUpdate=true;hunt.shown=time;}
-const isHorror=n=>n===3||n===5||n===6||n===8;
+NAVS[9]={x:-74,z:-5,w:162,d:42,s:.5,pad:.1,boxes:backBoxes,start:[4.5,5.2],lairs:[[-30,5],[-53,8],[-62,2],[-20,8]]};
+const isHorror=n=>n===3||n===5||n===6||n===8||n===9;
 function resetHunt(){if(!isHorror(level))return;
  // you may have left in the middle of a jump scare: bring the level back
- mallG.visible=level===3;egyptG.visible=level===5;dreamG.visible=level===6;sunG.visible=level===8;scene.background.copy(scene.fog.color);const [x,z]=NAVS[level].lairs[0];hunt.pos.set(x,0,z);hunt.wait=12;hunt.safe=8;hunt.hold=0;hunt.caught=0;hunt.alive=0;hunt.path=null;hunt.jump=undefined;hunt.beat=0;
+ mallG.visible=level===3;egyptG.visible=level===5;dreamG.visible=level===6;sunG.visible=level===8;backG.visible=level===9;scene.background.copy(scene.fog.color);const [x,z]=NAVS[level].lairs[0];hunt.pos.set(x,0,z);hunt.wait=12;hunt.safe=8;hunt.hold=0;hunt.caught=0;hunt.alive=0;hunt.path=null;hunt.jump=undefined;hunt.beat=0;
  hunt.shown=0;story(...CHAPTERS[level]);speak(level);}
 // horror mood: darkness, a small lantern, and sounds made in code
 const skyLights=scene.children.filter(o=>o.isHemisphereLight||o.isDirectionalLight),brightness=skyLights.map(l=>l.intensity);
@@ -842,7 +887,7 @@ function scream(){const a=sounds();if(!a)return;[[880,210],[932,190],[1320,300]]
 // a deep dry roar for the mummy
 function groan(){const a=sounds();if(!a)return;[[150,48],[163,41],[97,33],[310,70]].forEach(([f0,f1])=>a.hit('sawtooth',f0,f1,2.1,.26));a.hit('noise',0,0,1.6,.3);a.hit('sine',80,24,2,.8);}
 function hush(){if(sfx){sfx.drone.gain.value=0;sfx.fuzz.gain.value=0;}}
-function mood(lv){skyLights.forEach((l,i)=>l.intensity=brightness[i]*(lv===3?.38:lv===5?.22:1));lantern.intensity=lv===3?.85:lv===5?.7:0;if(!lv)hush();}
+function mood(lv){skyLights.forEach((l,i)=>l.intensity=brightness[i]*(lv===3?.38:lv===5?.22:lv===9?.7:1));lantern.intensity=lv===3?.85:lv===5?.7:lv===9?.6:0;if(!lv)hush();}
 // only one player's game (the host) moves the monster; everyone else follows it, so all see the same one
 function prowl(dt,me,view){const p=hunt.pos;
  if(hunt.wait>0){hunt.wait-=dt;return;}
@@ -852,22 +897,22 @@ function prowl(dt,me,view){const p=hunt.pos;
  // after catching someone he waits, then goes away to another spot
  if(hunt.hold>0){hunt.hold-=dt;if(hunt.hold<=0){const far=NAV.lairs.map(([x,z])=>[Math.min(...players.map(q=>Math.hypot(q.x-x,q.z-z))),x,z]).sort((a,b)=>b[0]-a[0])[0];p.set(far[1],0,far[2]);hunt.wait=3;hunt.path=null;}return;}
  const prey=players.reduce((a,b)=>gapTo(b)<gapTo(a)?b:a),gap=gapTo(prey);
- const watched=players.some(q=>sees(p,q)&&q.view.dot(V(p.x-q.x,2.7-q.y,p.z-q.z).normalize())>.6);
+ const watched=players.some(q=>sees(p,q)&&q.view.dot(V(p.x-q.x,(level===9?1.6:2.7)-q.y,p.z-q.z).normalize())>.6);
  // Sunny stands perfectly still while anyone at all is looking, unless the lights have blinked
  if(level===8&&!blinking()&&players.some(q=>sees(p,q)&&q.view.dot(V(p.x-q.x,0,p.z-q.z).normalize())>.5))return;
  if(gap<1.1&&sees(p,prey)){hunt.hold=2.6;return;}
  // sometimes, when nobody can see him, he is suddenly much closer
  hunt.jump=(hunt.jump===undefined?20:hunt.jump)-dt;
- if(hunt.jump<=0&&!watched&&gap>18&&hunt.path){const d=hunt.path,spots=[];for(let i=0;i<d.length;i++)if(d[i]>=10&&d[i]<=15){const q=V(i%NAV.w+NAV.x+.5,0,Math.floor(i/NAV.w)+NAV.z+.5);if(!players.some(o=>sees(q,o)&&o.view.dot(V(q.x-o.x,0,q.z-o.z).normalize())>.3))spots.push(q);}
+ if(hunt.jump<=0&&!watched&&gap>18&&hunt.path){const d=hunt.path,spots=[];for(let i=0;i<d.length;i++)if(d[i]>=10/(NAV.s||1)&&d[i]<=15/(NAV.s||1)){const q=V(cellX(i),0,cellZ(i));if(!players.some(o=>sees(q,o)&&o.view.dot(V(q.x-o.x,0,q.z-o.z).normalize())>.3))spots.push(q);}
   if(spots.length){p.copy(spots[Math.floor(Math.random()*spots.length)]);hunt.jump=15+Math.random()*15;return;}hunt.jump=3;}
  hunt.next-=dt;if(hunt.next<=0||!hunt.path){hunt.next=.5;hunt.path=flood(cell(prey.x,prey.z));}
  const speed=(level===8?3.7:level===6?(watched?.5+.6*DREAM.dark:2.2+2.1*DREAM.dark):watched?.9:3.8)*(1+Math.min(.3,hunt.alive/400));
  let tx=prey.x,tz=prey.z;
  if(!sees(p,prey)||gap>6){const c=cell(p.x,p.z),x=c%NAV.w,d=hunt.path;let best=c,score=d[c]<0?1e9:d[c];
   for(const n of [x>0?c-1:-1,x<NAV.w-1?c+1:-1,c-NAV.w,c+NAV.w])if(n>=0&&n<d.length&&d[n]>=0&&d[n]<score&&!walled(c,n)){score=d[n];best=n;}
-  tx=best%NAV.w+NAV.x+.5;tz=Math.floor(best/NAV.w)+NAV.z+.5;
+  tx=cellX(best);tz=cellZ(best);
   // never cut a corner through a wall: go to the middle of this square first
-  if(tall.some(w=>crosses(w,p.x,p.z,tx,tz,.05))){tx=c%NAV.w+NAV.x+.5;tz=Math.floor(c/NAV.w)+NAV.z+.5;}}
+  if(tall.some(w=>crosses(w,p.x,p.z,tx,tz,.05))){tx=cellX(c);tz=cellZ(c);}}
  const mx=tx-p.x,mz=tz-p.z,len=Math.hypot(mx,mz);if(len>.01){const step=Math.min(len,speed*dt);p.x+=mx/len*step;p.z+=mz/len*step;}
  hunt.yaw=Math.atan2(prey.x-p.x,prey.z-p.z);}
 // each horror level has its own song: it starts when you go in and cuts out when you are caught
@@ -892,25 +937,27 @@ songPick.onchange=()=>{const f=songPick.files[0];if(!f)return;useSong(f,f.name);
 songDrop.onclick=()=>{useSong(null);songDb().then(d=>d.transaction('s','readwrite').objectStore('s').delete('level3')).catch(()=>{});};
 songDb().then(d=>{const q=d.transaction('s').objectStore('s').get('level3');q.onsuccess=()=>{if(q.result&&!TUNES[6].own)useSong(q.result.file,q.result.name);};}).catch(()=>{});
 function huntStep(dt){const lv=playing&&isHorror(level)?level:0;monster.visible=!!lv;mood(lv);levelTune(lv);if(!lv){notice.visible=false;return;}
- slender.visible=lv===3;sunny.visible=lv===8;mummy.visible=lv===5;watcher.visible=lv===6;if(lv===6)moveWatcher(performance.now(),hunt.caught>0);if(lv===5)moveMummy(performance.now(),hunt.caught>0);
- const group=lv===3?mallG:lv===5?egyptG:lv===8?sunG:dreamG;
- if(!low||navLevel!==lv){NAV=NAVS[lv];navLevel=lv;low=navGrid(.9,.3);tall=NAV.boxes.filter(b=>b.min.y<=2&&b.max.y>=2.2);NAV.sides=sideWalls();hunt.path=null;}
+ slender.visible=lv===3;clark.visible=lv===9;sunny.visible=lv===8;mummy.visible=lv===5;watcher.visible=lv===6;if(lv===6)moveWatcher(performance.now(),hunt.caught>0);if(lv===5)moveMummy(performance.now(),hunt.caught>0);
+ const group=lv===3?mallG:lv===5?egyptG:lv===8?sunG:lv===9?backG:dreamG;
+ if(!low||navLevel!==lv){NAV=NAVS[lv];navLevel=lv;low=navGrid(.9,NAV.pad===undefined?.3:NAV.pad);tall=NAV.boxes.filter(b=>b.min.y<=2&&b.max.y>=2.2);NAV.sides=sideWalls();hunt.path=null;}
  const me=head.clone().add(rig.position);lantern.position.copy(me);const view=V(0,0,-1).applyQuaternion(renderingVR?headQ:cam.quaternion),p=hunt.pos;
  hunt.shown-=dt;notice.visible=hunt.shown>0;const flat=view.clone();flat.y=0;flat.normalize();notice.position.set(me.x+flat.x*1.2,me.y-.15,me.z+flat.z*1.2);notice.lookAt(me);
  if(NET.host)prowl(dt,me,view);
  else if(NET.mon){const [x,z,yw]=NET.mon,k=Math.hypot(x-p.x,z-p.z)>4?1:Math.min(1,dt*12);p.x+=(x-p.x)*k;p.z+=(z-p.z)*k;hunt.yaw=yw;hunt.wait=0;}
- if(hunt.caught>0){hunt.caught-=dt;const t=2.4-hunt.caught,size=1.3,far=Math.max(.5,1.8-t*7)+(lv===5?.5:lv===6?.42:lv===8?.75:0),shake=t<1.3?.025:0;
+ if(hunt.caught>0){hunt.caught-=dt;const t=2.4-hunt.caught,size=1.3,far=Math.max(.5,1.8-t*7)+(lv===5?.5:lv===6?.42:lv===8?.75:lv===9?.45:0),shake=t<1.3?.025:0;
   group.visible=false;scene.background.set(lv===8?0xffffff:0x000000);if(lv===8)moveSunny(performance.now(),false,true);lantern.intensity=1;hush();
-  monster.position.set(me.x+flat.x*far+(Math.random()-.5)*shake,me.y-2.28*size+(Math.random()-.5)*shake,me.z+flat.z*far+(Math.random()-.5)*shake);
+  monster.position.set(me.x+flat.x*far+(Math.random()-.5)*shake,me.y-(lv===9?1.92:2.28*size)+(Math.random()-.5)*shake,me.z+flat.z*far+(Math.random()-.5)*shake);
   monster.rotation.set(0,Math.atan2(-flat.x,-flat.z),0);
+  if(lv===9)clarkStep(dt,'grab');
   // the words wait until you have seen his face
   notice.visible=t>1.4;
-  if(hunt.caught<=0){group.visible=true;scene.background.copy(scene.fog.color);const [x,z]=NAV.start;rig.position.set(x,0,z);vel.set(0,0,0);dropHands();hunt.safe=7;}return;}
+  if(hunt.caught<=0){group.visible=true;scene.background.copy(scene.fog.color);const [x,z]=NAV.start;rig.position.set(x,0,z);vel.set(0,0,0);dropHands();hunt.safe=7;if(lv===9)backPlace=1;}return;}
  monster.position.set(p.x,0,p.z);monster.rotation.set(0,hunt.yaw,0);monster.visible=NET.host||!!NET.mon;
  hunt.safe-=dt;
- const gap=Math.hypot(me.x-p.x,me.z-p.z),clear=sees(p,me),watched=clear&&view.dot(V(p.x-me.x,lv===8?0:2.7-me.y,p.z-me.z).normalize())>(lv===8?.5:.6);
+ const gap=Math.hypot(me.x-p.x,me.z-p.z),clear=sees(p,me),watched=clear&&view.dot(V(p.x-me.x,lv===8?0:(lv===9?1.6:2.7)-me.y,p.z-me.z).normalize())>(lv===8?.5:.6);
+ if(lv===9)clarkStep(dt,hunt.wait>0?'idle':watched?'stare':'stalk');
  if(lv===8){monster.visible=monster.visible&&has(0)&&hunt.wait<=0&&!has(6);moveSunny(performance.now(),watched&&!blinking(),false);}
- if(monster.visible&&hunt.safe<=0&&hunt.wait<=0&&gap<1.25&&clear&&!(lv===8&&(!has(0)||has(6)||watched&&!blinking()))){hunt.caught=2.4;say(lv===3?'HE GOT YOU':lv===5?'THE CURSE TOOK YOU':lv===8?'STAY FOREVER :)':'IT SAW YOU',lv===6?'Back to the last gate':lv===8?'Back to the last checkpoint':'Back to the start',3.4);(lv===5?groan:scream)();hands.forEach(h=>buzz(h,1));return;}
+ if(monster.visible&&hunt.safe<=0&&hunt.wait<=0&&gap<1.25&&clear&&!(lv===8&&(!has(0)||has(6)||watched&&!blinking()))){hunt.caught=2.4;say(lv===9?'WALK THE PLANK':lv===3?'HE GOT YOU':lv===5?'THE CURSE TOOK YOU':lv===8?'STAY FOREVER :)':'IT SAW YOU',lv===6?'Back to the last gate':lv===8?'Back to the last checkpoint':'Back to the start',3.4);(lv===5?groan:scream)();hands.forEach(h=>buzz(h,1));return;}
  const a=sounds();
  if(a){a.drone.gain.value=.04;a.fuzz.gain.value=watched&&lv!==8?Math.max(0,.2*(1-gap/22)):0;
   // your heart beats faster as he gets close
@@ -1373,7 +1420,7 @@ function speak(name){hushVoice();if(!audio)return;const id=speakId;
 function story(title,text,goal,time){const c=storyBoard.c;c.clearRect(0,0,768,512);c.fillStyle='rgba(14,6,12,.94)';c.fillRect(0,0,768,512);c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle='#ff9a3c';c.font='bold 46px system-ui';c.fillText(title,384,72,730);
  const wrap=(s,y,step)=>{let line='';for(const w of s.split(' ')){if(line&&c.measureText(line+' '+w).width>700){c.fillText(line,384,y);y+=step;line=w;}else line=line?line+' '+w:w;}c.fillText(line,384,y);return y;};
  c.fillStyle='#fff';c.font='29px system-ui';wrap(text,130,41);c.fillStyle='#ffe37a';c.font='bold 31px system-ui';wrap(goal,438,40);storyBoard.t.needsUpdate=true;storyTime=time||11;}
-const CHAPTERS={3:['Chapter 1: After Closing','You fell asleep at the old computer. You woke up inside the mall, long after closing. The tall man who guards it never lets anyone go home.','Find 3 keys, then get out the far door.'],
+const CHAPTERS={9:['The Backrooms: Captain Clark','You stepped through a door that should not be there. These yellow halls go on and on. Captain Clark lost his ship in here long ago, and now he hunts anyone who is not part of his crew.','Find an exit door before he finds you.'],3:['Chapter 1: After Closing','You fell asleep at the old computer. You woke up inside the mall, long after closing. The tall man who guards it never lets anyone go home.','Find 3 keys, then get out the far door.'],
  5:['Chapter 2: The Desert Door','The mall door did not lead outside. It led to a desert at night. Three stolen treasures lie in the pyramids, and the dead king wants them back.','Find 1 artifact in each pyramid.'],
  6:['Chapter 3: The Long Sleep','The curse put you to sleep. You are dreaming of a street you almost remember. Your lost things are here, and something is watching you look for them.','Find 9 lost things, three in each place.'],
  8:['Chapter 4: The Sunny Line','You wake in warm grass under a perfect sky. One train can take you home. The station keeper has the key. Sunny, the smiling mascot, wants you to stay forever. It only moves when nobody is looking.','Find the keeper in the field and get the key.']};
@@ -1654,7 +1701,7 @@ function backStep(){const x=rig.position.x+head.x,z=rig.position.z+head.z;
  if(!playing){if(x>4.15&&Math.abs(z-.26)<.75)start(9);return;}
  // in a headset you may be standing away from the middle of your room: put your head, not your room, at the start
  if(level===9&&backPlace>0&&!--backPlace){rig.position.x=4.5-head.x;rig.position.z=5.2-head.z;vel.set(0,0,0);dropHands();return;}
- if(level===9&&BACK_EXITS.some(([x0,z0,x1,z1])=>Math.hypot(x-Math.max(x0,Math.min(x1,x)),z-Math.max(z0,Math.min(z1,z)))<.75)){show(true);toast('You found the way out of the Backrooms');}}
+ if(level===9&&hunt.caught<=0&&BACK_EXITS.some(([x0,z0,x1,z1])=>Math.hypot(x-Math.max(x0,Math.min(x1,x)),z-Math.max(z0,Math.min(z1,z)))<.75)){show(true);toast('You escaped Captain Clark!');}}
 function scenerySync(t){if(mallG.visible)for(const f of flickers){const k=Math.sin(t*.013+f.seed)*Math.sin(t*.0037*f.seed)>.55&&Math.sin(t*.09)>0?.2:1;f.m.color.copy(f.base).multiplyScalar(k);}
  bubbles.forEach((b,i)=>{b.position.y=.5+((t*.00025*(1+i%3*.4)+i*1.9)%10);});
  bots.forEach((b,i)=>{const s=botShades[i],p=b.g.position;s.visible=b.g.visible;s.position.set(p.x,ground(p)+.018,p.z);});

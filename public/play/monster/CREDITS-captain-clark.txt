@@ -1,0 +1,4 @@
+"Captain Clark" by BALD_0S PLAYZ (https://sketchfab.com/Bald_0sPlayz)
+Licence: CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/)
+Source: https://sketchfab.com/3d-models/captain-clark-e3d778bf4a7a4cf6a2360d53be60571e
+Changes: textures made smaller and unused ones removed; new movements added in the game.
