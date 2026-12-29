@@ -75,6 +75,8 @@ function onText(c,text){let m;try{m=JSON.parse(text);}catch{return;}
   c.role=roleOf(c.dev,m.pass||c.pass); // c.pass covers messages sent before the new pass arrived
   // chosen while they were away: hand over the pass (or take it back) now
   if(c.role!=='owner'&&assigned.has(c.dev)){const pass=c.role?passFor(c.role,c.dev):'';if((m.pass||'')!==pass&&Date.now()-(c.told||0)>2000){c.told=Date.now();c.pass=pass;tell(c,{grant:pass});}}
+  // one line for each new device, so the list can be looked up in the host's logs later
+  if(c.dev&&!seen.has(c.dev))console.log('player joined: '+nameOf(c)+' | '+c.kind+' | '+c.dev.slice(0,6));
   if(c.dev)seen.set(c.dev,{name:nameOf(c),kind:c.kind,last:Date.now(),owner:c.role==='owner'});
   if(c.role==='owner'){if(num0(m.unban))unbanAt=Math.max(unbanAt,Math.min(Date.now(),m.unban));}
   c.ticketUntil=ticketUntil(c.dev,m.ticket);c.seen=Date.now();
