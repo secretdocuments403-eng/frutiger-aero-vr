@@ -2,3 +2,9 @@
 https://sketchfab.com/3d-models/player-model-rigged-2b8a3516ead048f98def65616feef96f
 Licence: CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/)
 Changes: recoloured in the game, arms shortened and posed in code.
+
+"Frutiger aero City (concept for CG)" by Ying_yan_azul (https://sketchfab.com/YingYanAzul)
+
+https://sketchfab.com/3d-models/frutiger-aero-city-concept-for-cg-7e806f52859548b093ec889c99d5aa23
+
+Licence: CC BY 4.0. Changes: resized, recoloured slightly in the game, shops added.
