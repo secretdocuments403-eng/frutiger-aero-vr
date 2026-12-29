@@ -919,30 +919,41 @@ function keepInside(){
  for(const [a,lo,hi] of [['x',x0,x1],['z',z0,z1]]){const p=rig.position[a]+head[a],c=Math.max(lo,Math.min(hi,p));
   if(c!==p){rig.position[a]+=c-p;vel[a]=0;dropHands();}}}
 const others=new Map();let ws;
+// 100 coins for each day you come and play. A day you miss is not made up
+function dailyCoins(){const day=new Date().toDateString();if(load_('aeroDay','')===day)return;save_('aeroDay',day);STYLE.coins+=100;save_('aeroCoins',STYLE.coins);drawStyle();toast('Daily bonus: +100 coins!');}
+setTimeout(dailyCoins,2500);setInterval(dailyCoins,60000);
 // ---- moderators: the owner picks them; they get a phone with flying, god mode and a ban hammer ----
 // the server decides who is allowed. This only shows the buttons
-const MOD={dev:load_('aeroDevice',''),pass:load_('aeroPass',''),ticket:load_('aeroBan',''),unmodded:load_('aeroUnmodded',[]),unban:load_('aeroUnban',0),
+const MOD={dev:load_('aeroDevice',''),pass:load_('aeroPass',''),ticket:load_('aeroBan',''),roles:load_('aeroRoles',{}),devices:load_('aeroDevices',{}),sentOn:null,asked:0,unban:load_('aeroUnban',0),
   role:'',fly:false,god:false,hammer:false,open:false,page:['home'],people:[],banned:0,swing:0};
 if(!MOD.dev){MOD.dev=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');save_('aeroDevice',MOD.dev);}
 // what each player is playing on, so the owner can tell them apart
 const KIND=(u=>/OculusBrowser|Quest/i.test(u)?'Quest':/CrOS/.test(u)?'Chromebook':/iPhone/.test(u)?'iPhone':/iPad/.test(u)||/Macintosh/.test(u)&&navigator.maxTouchPoints>1?'iPad':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows PC':/Macintosh/.test(u)?'Mac':'Computer')(navigator.userAgent);
 const modSend=o=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify({cmd:o}));};
 const phone=new THREE.Group();phone.visible=false;scene.add(phone);
+const ROLE_NAME={owner:'OWNER',coowner:'CO-OWNER',mod:'MODERATOR'},rankOf=r=>({owner:3,coowner:2,mod:1})[r]||0;
 const phoneCanvas=document.createElement('canvas');phoneCanvas.width=360;phoneCanvas.height=760;const phoneTex=new THREE.CanvasTexture(phoneCanvas);
 const phoneScreen=new THREE.Mesh(new THREE.PlaneGeometry(.0715,.151),new THREE.MeshBasicMaterial({map:phoneTex,toneMapped:false,fog:false}));phoneScreen.position.z=.0062;phone.add(phoneScreen);
 let phoneLoaded=false,phoneBtns=[];
 function loadPhone(){if(phoneLoaded)return;phoneLoaded=true;loader.load('models/phone.glb',g=>{g.scene.traverse(o=>{if(o.isMesh)o.material=new THREE.MeshBasicMaterial({color:o.material.color.clone().convertLinearToSRGB(),side:THREE.DoubleSide,fog:false,toneMapped:false});});
   g.scene.position.y=-.082;phone.add(g.scene);},undefined,e=>console.error('Phone failed to load.',e));}
 function phonePage(){const p=MOD.page,list=[],go=(...to)=>()=>{MOD.page=to;drawPhone();},onoff=(n,k)=>[n+': '+(MOD[k]?'ON':'OFF'),()=>{MOD[k]=!MOD[k];drawPhone();},MOD[k]?'#2f9e4c':'#1f8fd6'];
-  let title=MOD.role==='owner'?'OWNER':'MODERATOR';
+  let title=ROLE_NAME[MOD.role];const boss=rankOf(MOD.role)>=2;
   if(p[0]==='home'){list.push(onoff('Fly','fly'),onoff('God mode','god'),onoff('Ban hammer','hammer'),['Ban a player',go('ban',0),'#c0303c']);
-    if(MOD.role==='owner')list.push(['Pick moderators',go('mods',0),'#7a4fd0'],['Unban everyone',()=>{MOD.unban=Date.now();save_('aeroUnban',MOD.unban);modSend({unbanAll:MOD.unban});toast('Everyone is unbanned');},'#44667a']);
+    if(boss)list.push(['Pick moderators',go('devs',0),'#7a4fd0'],['Unban everyone',()=>{MOD.unban=Date.now();save_('aeroUnban',MOD.unban);modSend({unbanAll:MOD.unban});toast('Everyone is unbanned');},'#44667a']);
     list.push(['Put phone away',()=>openPhone(false),'#44667a']);}
   else if(p[0]==='sure'){title='BAN '+p[2]+'?';list.push(['Yes, ban 30 min',()=>{modSend({ban:p[1]});MOD.page=['home'];drawPhone();},'#c0303c'],['No',go('ban',0),'#44667a']);}
-  else{const mods=p[0]==='mods';title=mods?'TAP TO CHANGE':'TAP TO BAN';
-    const all=MOD.people.filter(o=>o.role!=='owner'&&(mods||o.role!=='mod'||MOD.role==='owner')),pages=Math.max(1,Math.ceil(all.length/6)),n=((p[1]%pages)+pages)%pages;
-    for(const o of all.slice(n*6,n*6+6))list.push(mods?[(o.role==='mod'?'★ ':'')+o.name+' · '+o.kind,()=>modSend({mod:o.id,on:o.role!=='mod'}),o.role==='mod'?'#2f9e4c':'#1f8fd6']:[o.name+' · '+o.kind,go('sure',o.id,o.name)]);
-    if(!all.length)list.push(['No players online',()=>{},'#44667a']);if(pages>1)list.push(['More >',go(p[0],n+1),'#44667a']);list.push(['< Back',go('home'),'#44667a']);}
+  else if(p[0]==='devs'){title='DEVICES';
+    const all=Object.entries(MOD.devices).filter(([,v])=>v.role!=='owner').sort((a,b)=>(b[1].online?1:0)-(a[1].online?1:0)||b[1].last-a[1].last),pages=Math.max(1,Math.ceil(all.length/6)),n=((p[1]%pages)+pages)%pages;
+    for(const [dev,v] of all.slice(n*6,n*6+6))list.push([(v.online?'● ':'○ ')+v.name+' · '+v.kind+(v.role==='mod'?' ★':v.role?' ★★':''),go('dev',dev),v.role==='coowner'?'#7a4fd0':v.role?'#2f9e4c':'#1f8fd6']);
+    if(!all.length)list.push(['No other devices yet',()=>{},'#44667a']);if(pages>1)list.push(['More >',go('devs',n+1),'#44667a']);list.push(['< Back',go('home'),'#44667a']);}
+  else if(p[0]==='dev'){const v=MOD.devices[p[1]]||{},set=role=>()=>{modSend({set:{dev:p[1],role}});v.role=role;saveRole(p[1],role);MOD.page=['devs',0];drawPhone();};title=(v.name||'?')+' · '+(v.kind||'');
+    if(MOD.role==='owner'||v.role!=='coowner'){list.push(['Make moderator',set('mod'),'#2f9e4c']);if(MOD.role==='owner')list.push(['Make co-owner',set('coowner'),'#7a4fd0']);list.push(['Remove role',set(''),'#c0303c']);}
+    list.push(['< Back',go('devs',0),'#44667a']);}
+  else{title='TAP TO BAN';
+    const all=MOD.people.filter(o=>rankOf(o.role)<rankOf(MOD.role)),pages=Math.max(1,Math.ceil(all.length/6)),n=((p[1]%pages)+pages)%pages;
+    for(const o of all.slice(n*6,n*6+6))list.push([o.name+' · '+o.kind,go('sure',o.id,o.name)]);
+    if(!all.length)list.push(['No one you can ban',()=>{},'#44667a']);if(pages>1)list.push(['More >',go('ban',n+1),'#44667a']);list.push(['< Back',go('home'),'#44667a']);}
   return{title,list};}
 function drawPhone(){const c=phoneCanvas.getContext('2d'),{title,list}=phonePage(),g=c.createLinearGradient(0,0,0,760);g.addColorStop(0,'#0d3550');g.addColorStop(1,'#1a6a8a');c.fillStyle=g;c.fillRect(0,0,360,760);
   c.textAlign='center';c.textBaseline='middle';c.fillStyle='#7dffb0';c.font='bold 34px system-ui';c.fillText(title,180,62,340);
@@ -980,14 +991,23 @@ addEventListener('keydown',e=>{if(e.code==='KeyP'&&e.target.tagName!=='INPUT')op
 const banCover=document.createElement('div');banCover.style.cssText='position:fixed;inset:0;background:#14060a;color:#fff;font:700 26px system-ui;display:none;place-content:center;text-align:center;padding:24px;z-index:20';document.body.appendChild(banCover);
 const banBoard=flatSign(scene,1.6,.5,640,200,0,0,0,0);banBoard.m.material.depthTest=false;banBoard.m.renderOrder=60;banBoard.m.visible=false;
 let banShown='';
-function setRole(role){if(role===MOD.role)return;const was=MOD.role;MOD.role=role;phoneButton.style.display=role?'block':'none';
-  if(!role){openPhone(false);MOD.fly=MOD.god=MOD.hammer=false;if(was)toast('You are not a moderator any more');}else toast(role==='owner'?'You are the owner. Press P for your phone':'You are a moderator. Press P for your phone');}
+function setRole(role){if(role===MOD.role)return;const was=MOD.role;MOD.role=role;MOD.sentOn=null;phoneButton.style.display=role?'block':'none';
+  if(MOD.open)drawPhone();
+  if(!role){openPhone(false);MOD.fly=MOD.god=MOD.hammer=false;if(was)toast('You are not a '+ROLE_NAME[was].toLowerCase()+' any more');}else toast('You are '+(role==='owner'?'the owner':role==='coowner'?'a co-owner':'a moderator')+'. Press P for your phone');}
+function saveRole(dev,role){MOD.roles[dev]=role;save_('aeroRoles',MOD.roles);}
+// the device list is kept by the owner's browser too, so it outlives the server going to sleep. One line for each device
+function saveDevices(list){for(const d of Object.values(MOD.devices))d.online=false;
+  for(const d of list){for(const [k,v] of Object.entries(MOD.devices))if(k!==d.dev&&!v.online&&!v.role&&v.name===d.name&&v.kind===d.kind)delete MOD.devices[k];
+    MOD.devices[d.dev]={name:d.name,kind:d.kind,last:d.last,online:d.online,role:d.role||MOD.roles[d.dev]||''};}
+  save_('aeroDevices',MOD.devices);if(MOD.open&&MOD.page[0]==='devs')drawPhone();}
 function modNews(m){if(m.grant){MOD.pass=m.grant;save_('aeroPass',m.grant);if(padNote==='CHECKING'){padNote='ENTER CODE';drawPad();}}
-  if(m.removed&&!MOD.unmodded.includes(m.removed)){MOD.unmodded.push(m.removed);save_('aeroUnmodded',MOD.unmodded);}
-  if(m.restored){MOD.unmodded=MOD.unmodded.filter(d=>d!==m.restored);save_('aeroUnmodded',MOD.unmodded);}
+  if(m.saved){saveRole(m.saved.dev,m.saved.role);const v=MOD.devices[m.saved.dev];if(v)v.role=m.saved.role;}
+  if(m.devices)saveDevices(m.devices);
   if(m.ticket!==undefined){MOD.ticket=m.ticket;save_('aeroBan',m.ticket);}
   if(m.note)toast(m.note);if(m.wrongCode){padNote='WRONG CODE';drawPad();}}
 function modStep(dt){
+  if(rankOf(MOD.role)>=2&&ws&&ws.readyState===1){if(MOD.sentOn!==ws){MOD.sentOn=ws;if(MOD.role==='owner')modSend({roles:MOD.roles});MOD.asked=0;}
+    if(Date.now()-MOD.asked>5000){MOD.asked=Date.now();modSend({devices:true});}}
   if(MOD.banned){if(playing)show(true);panel.visible=false;openPhone(false);vel.set(0,0,0);}
   const text=MOD.banned?'You are banned: '+Math.ceil(MOD.banned/60)+' min left':'';
   if(text!==banShown){banShown=text;banCover.textContent=text;banCover.style.display=text?'grid':'none';if(text){fade(banBoard,'#2a0a10','#14060a');words(banBoard,[[text,320,100,44]]);}}
@@ -2161,19 +2181,19 @@ function avatar(id){const g=new THREE.Group();
  const c=document.createElement('canvas');c.width=256;c.height=64;const t=new THREE.CanvasTexture(c),tag=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,fog:false,toneMapped:false}));tag.scale.set(1,.25,1);tag.position.y=1.55;g.add(tag);
  const hands=[0,1].map(()=>{const h=new THREE.Object3D();h.visible=false;return h;});
  scene.add(g);return{g,tag,hands,ape:ape(),c,t,label:'',to:null,fresh:true};}
-function nameTag(a,name,it){const text=(it?'IT: ':'')+name;if(a.label===text)return;a.label=text;const c=a.c.getContext('2d');c.clearRect(0,0,256,64);c.fillStyle=it?'rgba(190,10,50,.92)':'rgba(5,25,45,.7)';c.fillRect(0,8,256,48);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.font='bold 30px system-ui';c.fillText(text,128,33,240);a.t.needsUpdate=true;}
+function nameTag(a,name,it,role){const tag=role==='owner'?'👑 OWNER':role==='coowner'?'CO-OWNER':role==='mod'?'MOD':'',text=(it?'IT: ':'')+name+(tag?'|'+tag:'');if(a.label===text)return;a.label=text;const c=a.c.getContext('2d');c.clearRect(0,0,256,64);c.fillStyle=it?'rgba(190,10,50,.92)':'rgba(5,25,45,.7)';c.fillRect(0,8,256,48);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.font='bold 30px system-ui';if(tag){c.font='bold 22px system-ui';c.fillStyle=role==='owner'?'#ffd94a':role==='coowner'?'#c9a6ff':'#7dffb0';c.fillText(tag,128,20,240);c.font='bold 26px system-ui';c.fillStyle='#fff';c.fillText(text.split('|')[0],128,44,240);}else c.fillText(text,128,33,240);a.t.needsUpdate=true;}
 const arr=v=>[+v.x.toFixed(2),+v.y.toFixed(2),+v.z.toFixed(2)];
 setInterval(()=>{if(!ws||ws.readyState!==1)return;
  const e=new THREE.Euler().setFromQuaternion(R.xr.isPresenting?headQ:cam.quaternion,'YXZ');
  const hand=i=>R.xr.isPresenting&&hands[i].on?arr(hands[i].mesh.position):null;
- const msg={kind:KIND,dev:MOD.dev,pass:MOD.pass,ticket:MOD.ticket,unmodded:MOD.unmodded,unban:MOD.unban,god:MOD.god,hammer:MOD.hammer,col:STYLE.col,wear:STYLE.wear,pieces:NET.pieces||[],voice:!!VOICE.track,room:here(),name:NET.name,h:arr(rig.position.clone().add(head)),e:+(head.y-(R.xr.isPresenting?drop:0)).toFixed(2),yaw:+e.y.toFixed(2),l:hand(0),r:hand(1)};
+ const msg={kind:KIND,dev:MOD.dev,pass:MOD.pass,ticket:MOD.ticket,unban:MOD.unban,god:MOD.god,hammer:MOD.hammer,col:STYLE.col,wear:STYLE.wear,pieces:NET.pieces||[],voice:!!VOICE.track,room:here(),name:NET.name,h:arr(rig.position.clone().add(head)),e:+(head.y-(R.xr.isPresenting?drop:0)).toFixed(2),yaw:+e.y.toFixed(2),l:hand(0),r:hand(1)};
  if(NET.host&&playing&&isHorror(level))msg.mon=[+hunt.pos.x.toFixed(2),+hunt.pos.z.toFixed(2),+hunt.yaw.toFixed(2)];
  if(NET.take!==null)msg.take=NET.take;
  if(NET.win){msg.win=true;NET.win=false;}
  ws.send(JSON.stringify(msg));},66);
 // setInterval keeps running inside a VR session
 setInterval(()=>{for(const a of others.values()){const p=a.to,k=a.fresh?1:.4;a.fresh=false;
-  nameTag(a,p.name,p.id===NET.it);
+  nameTag(a,p.name,p.id===NET.it,p.tag);
   // in the dream at night, names show through the dark and through walls
   const dark=playing&&level===6&&DREAM.dark>.3;a.tag.material.depthTest=!dark;a.tag.renderOrder=dark?25:0;a.tag.scale.set(dark?1.5:1,dark?.375:.25,1);
   a.g.position.lerp(new THREE.Vector3(p.h[0],p.h[1]-p.e,p.h[2]),k);

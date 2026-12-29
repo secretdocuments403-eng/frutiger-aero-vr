@@ -24,8 +24,10 @@ const clean=v=>String(v||'').replace(/[^A-Za-z0-9 _-]/g,'').trim().slice(0,12);
 const OWNER=process.env.OWNER_CODE||'',BAN_MS=30*60*1000;
 const sign=s=>crypto.createHmac('sha256',OWNER).update(s).digest('hex').slice(0,32);
 const passFor=(role,dev)=>role+'.'+sign(role+':'+dev);
-const unmodded=new Set(),devBans=new Map(),ipBans=new Map(),tries=new Map();let unbanAt=0;
-function roleOf(dev,pass){if(!OWNER||!dev)return '';if(pass===passFor('owner',dev))return 'owner';return pass===passFor('mod',dev)&&!unmodded.has(dev)?'mod':'';}
+// who the owner or a co-owner chose, by device. Every device that has played since the server woke up is remembered in `seen`
+const RANK={owner:3,coowner:2,mod:1},rank=r=>RANK[r]||0,assigned=new Map(),seen=new Map(),devBans=new Map(),ipBans=new Map(),tries=new Map();let unbanAt=0;
+function roleOf(dev,pass){if(!OWNER||!dev)return '';if(pass===passFor('owner',dev))return 'owner';
+  if(assigned.has(dev))return assigned.get(dev);return ['coowner','mod'].find(r=>pass===passFor(r,dev))||'';}
 // a ban ticket is kept by the banned player's browser, so the ban still holds if the server restarts
 function ticketUntil(dev,ticket){const [until,sig]=String(ticket||'').split('.');return OWNER&&sig===sign('ban:'+dev+':'+until)&&until-BAN_MS>unbanAt?+until:0;}
 function bannedUntil(c){const now=Date.now(),until=Math.max(devBans.get(c.dev)||0,c.ticketUntil||0,c.role?0:ipBans.get(c.ip)||0);return until>now?until:0;}
@@ -34,14 +36,25 @@ function command(c,m){const now=Date.now();
   if(typeof m.auth==='string'){const t=(tries.get(c.ip)||[]).filter(x=>now-x<60000);if(t.length>=5)return tell(c,{note:'Too many tries. Wait a minute',wrongCode:true});
     if(OWNER&&c.dev&&m.auth===OWNER){c.pass=passFor('owner',c.dev);c.role='owner';return tell(c,{grant:c.pass});}
     t.push(now);tries.set(c.ip,t);return tell(c,{wrongCode:true});}
-  if(c.role!=='owner'&&c.role!=='mod'||bannedUntil(c))return;
-  if(m.unbanAll&&c.role==='owner'){devBans.clear();ipBans.clear();unbanAt=now;for(const o of clients){o.ticketUntil=0;tell(o,{ticket:''});}return;}
-  const to=[...clients].find(o=>o.id===(m.ban||m.mod));if(!to||to===c||!to.dev||to.role==='owner'||to.dev===c.dev)return;
-  if(m.mod&&c.role==='owner'){if(m.on){unmodded.delete(to.dev);to.role='mod';to.pass=passFor('mod',to.dev);tell(to,{grant:to.pass});tell(c,{restored:to.dev,note:nameOf(to)+' is now a moderator'});}
-    else{unmodded.add(to.dev);to.role='';to.pass='';tell(to,{grant:''});tell(c,{removed:to.dev,note:nameOf(to)+' is not a moderator now'});}return;}
-  if(m.ban){if(to.role==='mod'&&c.role!=='owner')return;if(now-(c.lastBan||0)<1500)return;c.lastBan=now;
-    const until=now+BAN_MS;devBans.set(to.dev,until);if(to.ip!==c.ip)ipBans.set(to.ip,until);to.ticketUntil=until;to.state=null;to.role='';to.pass='';
-    tell(to,{ticket:until+'.'+sign('ban:'+to.dev+':'+until),grant:''});announce(0,nameOf(to)+' was banned for 30 minutes');}}
+  if(!rank(c.role)||bannedUntil(c))return;
+  const boss=rank(c.role)>=2;
+  if(m.unbanAll&&boss){devBans.clear();ipBans.clear();unbanAt=now;for(const o of clients){o.ticketUntil=0;tell(o,{ticket:''});}return;}
+  // the owner's saved choices come back after the server has been asleep
+  if(m.roles&&c.role==='owner'&&typeof m.roles==='object'){for(const [d,r] of Object.entries(m.roles).slice(0,200))if(!assigned.has(d)&&['','mod','coowner'].includes(r))assigned.set(d,r);return;}
+  if(m.devices&&boss){const online=new Set([...clients].filter(o=>now-o.seen<5000).map(o=>o.dev));
+    return tell(c,{devices:[...seen].filter(([d])=>d!==c.dev).slice(-200).map(([d,v])=>({dev:d,name:v.name,kind:v.kind,last:v.last,online:online.has(d),role:v.owner?'owner':assigned.get(d)||''}))});}
+  if(m.set&&boss){const {dev,role}=m.set,v=seen.get(dev),had=assigned.get(dev)||'';
+    if(typeof dev!=='string'||!/^[0-9a-f]{24}$/.test(dev)||dev===c.dev||v&&v.owner||!['','mod','coowner'].includes(role))return;
+    // only the owner can make or unmake a co-owner
+    if(c.role!=='owner'&&(role==='coowner'||had==='coowner'))return;
+    assign(dev,role);return tell(c,{note:(v?v.name:'That device')+(role==='mod'?' is now a moderator':role?' is now a co-owner':' has no role now')});}
+  const to=m.ban&&[...clients].find(o=>o.id===m.ban);if(!to||to===c||!to.dev||to.dev===c.dev||rank(to.role)>=rank(c.role))return;
+  if(now-(c.lastBan||0)<1500)return;c.lastBan=now;
+  const until=now+BAN_MS;devBans.set(to.dev,until);if(to.ip!==c.ip)ipBans.set(to.ip,until);to.ticketUntil=until;to.state=null;if(rank(to.role))assign(to.dev,'');to.role='';to.pass='';
+  tell(to,{ticket:until+'.'+sign('ban:'+to.dev+':'+until),grant:''});announce(0,nameOf(to)+' was banned for 30 minutes');}
+function assign(dev,role){assigned.set(dev,role);
+  for(const o of clients){if(o.dev===dev&&o.role!=='owner'){o.role=role;o.pass=role?passFor(role,dev):'';tell(o,{grant:o.pass});}
+    if(o.role==='owner')tell(o,{saved:{dev,role}});}}
 const rooms={};for(const n of [0,1,2,3,4,5,6,7,8,9,10,11])rooms[n]={start:0,it:0,cool:0,got:[],seed:1+Math.floor(Math.random()*1e6),mon:null,empty:0,done:0};
 const things={8:['the key','the signal','pump 1','pump 2','pump 3','the lever','the way home'],3:['a golden key','a golden key','a golden key'],5:['the Golden Ankh','the Eye of Horus','the Sacred Scarab'],
   6:[...Array(3).fill('a street fuse'),...Array(3).fill('a tiny house key'),...Array(3).fill('a flower eye')]};
@@ -60,10 +73,13 @@ function onText(c,text){let m;try{m=JSON.parse(text);}catch{return;}
   c.name=clean(m.name);c.kind=clean(m.kind)||'Unknown';
   if(typeof m.dev==='string'&&/^[0-9a-f]{24}$/.test(m.dev))c.dev=c.dev||m.dev;
   c.role=roleOf(c.dev,m.pass||c.pass); // c.pass covers messages sent before the new pass arrived
-  if(c.role==='owner'){if(Array.isArray(m.unmodded))for(const d of m.unmodded.slice(0,200))unmodded.add(String(d));if(num0(m.unban))unbanAt=Math.max(unbanAt,Math.min(Date.now(),m.unban));}
+  // chosen while they were away: hand over the pass (or take it back) now
+  if(c.role!=='owner'&&assigned.has(c.dev)){const pass=c.role?passFor(c.role,c.dev):'';if((m.pass||'')!==pass&&Date.now()-(c.told||0)>2000){c.told=Date.now();c.pass=pass;tell(c,{grant:pass});}}
+  if(c.dev)seen.set(c.dev,{name:nameOf(c),kind:c.kind,last:Date.now(),owner:c.role==='owner'});
+  if(c.role==='owner'){if(num0(m.unban))unbanAt=Math.max(unbanAt,Math.min(Date.now(),m.unban));}
   c.ticketUntil=ticketUntil(c.dev,m.ticket);c.seen=Date.now();
   if(bannedUntil(c)){c.state=null;return;}
-  c.state={god:!!(c.role&&m.god),hammer:!!(c.role&&m.hammer),id:c.id,name:nameOf(c),room:m.room,h:m.h,yaw:m.yaw,e:num(m.e)?m.e:1.6,l:vec(m.l),r:vec(m.r),voice:!!m.voice,
+  c.state={tag:c.role,god:!!(c.role&&m.god),hammer:!!(c.role&&m.hammer),id:c.id,name:nameOf(c),room:m.room,h:m.h,yaw:m.yaw,e:num(m.e)?m.e:1.6,l:vec(m.l),r:vec(m.r),voice:!!m.voice,
     col:Number.isInteger(m.col)&&m.col>=0&&m.col<=0xffffff?m.col:-1,wear:Array.isArray(m.wear)?m.wear.slice(0,10).map(clean).filter(Boolean):[]};c.seen=Date.now();
   const room=rooms[m.room];
   // the hidden chess pieces: tell everyone once when a player finds one
