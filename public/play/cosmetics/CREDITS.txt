@@ -3,3 +3,8 @@ All CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/). Changes: simplified
 "Santa Hat" by Schinsly - https://sketchfab.com/3d-models/santa-hat-e9d66be9221547bfa66acd1e1a210476
 "Hogwarts Sorting Hat Sculpt" by POLYCOSM - https://sketchfab.com/3d-models/hogwarts-sorting-hat-sculpt-b61425dfaa1b422988e6ef7a54bdbdbd
 "Doge roblox hat" by MatiasH290 - https://sketchfab.com/3d-models/doge-roblox-hat-f279521dfe2e4f0b9b5006eb9092c7c3
+
+Gorilla Tag items (cosmetics/gt.glb), CC BY 4.0, resized, refitted to the player model and combined:
+"Gorilla Tag Main City Cosmetics" by KPMisParrot - https://sketchfab.com/3d-models/gorilla-tag-main-city-cosmetics-6e8299422d774787810aaf71422a12de
+"Gorilla Tag Daily Tee Shirts" by KPMisParrot, "Gorilla Con T-Shirt" and "Gorilla Contagion T-Shirt" by JimboS2024 (Sketchfab)
+"Gorilla Tag Hoodie Black (REMAKE)" by Wild - https://sketchfab.com/3d-models/gorilla-tag-hoodie-black-remake-184bfce871ac4ff09125d590c208c71d

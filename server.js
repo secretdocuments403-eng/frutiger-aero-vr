@@ -35,7 +35,7 @@ function onText(c,text){let m;try{m=JSON.parse(text);}catch{return;}
   if(!m||!(m.room in rooms)||!vec(m.h)||!num(m.yaw))return;
   c.name=clean(m.name);
   c.state={id:c.id,name:nameOf(c),room:m.room,h:m.h,yaw:m.yaw,e:num(m.e)?m.e:1.6,l:vec(m.l),r:vec(m.r),voice:!!m.voice,
-    col:Number.isInteger(m.col)&&m.col>=0&&m.col<=0xffffff?m.col:-1,wear:Array.isArray(m.wear)?m.wear.slice(0,4).map(clean).filter(Boolean):[]};c.seen=Date.now();
+    col:Number.isInteger(m.col)&&m.col>=0&&m.col<=0xffffff?m.col:-1,wear:Array.isArray(m.wear)?m.wear.slice(0,10).map(clean).filter(Boolean):[]};c.seen=Date.now();
   const room=rooms[m.room];
   // the hidden chess pieces: tell everyone once when a player finds one
   for(const piece of ['queen','king'])if(Array.isArray(m.pieces)&&m.pieces.includes(piece)&&!c.pieces.has(piece)){c.pieces.add(piece);announce(0,nameOf(c)+' found the secret '+piece+'!');}
