@@ -2108,7 +2108,7 @@ const touch=matchMedia('(pointer:coarse)').matches;
 const el=(css,text='')=>{const d=document.createElement('div');d.style.cssText='position:fixed;display:none;touch-action:none;user-select:none;-webkit-user-select:none;text-align:center;font:700 18px system-ui;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.6);'+css;d.textContent=text;document.body.appendChild(d);return d;};
 const stick=el('left:28px;bottom:28px;width:130px;height:130px;border-radius:50%'),knob=document.createElement('div');
 knob.style.cssText='position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:#3ff0c5;pointer-events:none';stick.appendChild(knob);
-const jump=el('right:32px;bottom:40px;width:90px;height:90px;line-height:90px;border-radius:50%','JUMP'),exit=el('right:16px;top:16px;padding:10px 18px;border-radius:8px','EXIT');
+const jump=el('right:32px;bottom:40px;width:90px;height:90px;line-height:90px;border-radius:50%','JUMP'),exit=el('right:16px;top:64px;padding:10px 18px;border-radius:8px','EXIT');
 let sid=null;
 function steer(e){const r=stick.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/45,y=(e.clientY-r.top-r.height/2)/45;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l;}joy.x=x;joy.y=y;knob.style.transform=`translate(${x*40}px,${y*40}px)`;}
 function release(){sid=null;joy.x=joy.y=0;knob.style.transform='';}
@@ -2121,6 +2121,10 @@ if(touch){const ui=document.getElementById('ui');
  if(navigator.xr)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(!ok)document.getElementById('vr').style.display='none';});else document.getElementById('vr').style.display='none';cr.style.display='none';
  const tip=document.createElement('p');tip.textContent='Tap the computer to play.';const c=document.createElement('button');c.textContent='Credits';c.style.cssText='font-size:13px;padding:6px 10px';
  c.onclick=()=>{cr.style.display=cr.style.display?'':'none';cr.style.background='#14102b';};ui.querySelector('h2').after(tip,c);}
+
+// phones: see more when held upright, and say that sideways is better
+if(touch){if(cam.aspect<1){cam.fov=95;cam.updateProjectionMatrix();}const h=document.createElement('div');h.id='turn';h.textContent='Turn your phone sideways ↻';document.body.appendChild(h);
+ const st=document.createElement('style');st.textContent='#turn{display:none;position:fixed;left:50%;bottom:190px;transform:translateX(-50%);white-space:nowrap;padding:8px 14px;border-radius:20px;background:rgba(0,0,0,.6);color:#fff;font:700 15px system-ui;pointer-events:none}@media (orientation:portrait){#turn{display:block}#s{top:112px;width:80vw;text-align:center}}';document.head.appendChild(st);}
 
 // VR: check support, start a session, and put the flat view back afterwards
 const btn=document.getElementById('vr');
@@ -2154,7 +2158,7 @@ if(navigator.xr){navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(!o
   if(navigator.xr.offerSession)navigator.xr.offerSession('immersive-vr',opts).then(useSession).catch(()=>{});}).catch(()=>{});
  navigator.xr.addEventListener('sessiongranted',enterVR);}
 checkVR();
-onresize=()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();if(!R.xr.isPresenting)R.setSize(innerWidth,innerHeight);};
+onresize=()=>{cam.aspect=innerWidth/innerHeight;cam.fov=touch&&cam.aspect<1?95:75;cam.updateProjectionMatrix();if(!R.xr.isPresenting)R.setSize(innerWidth,innerHeight);};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script><script>
 // multiplayer: players in the same level see each other, share the monster and get the same news
