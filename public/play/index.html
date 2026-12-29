@@ -17,7 +17,7 @@ button{font:700 18px system-ui;padding:12px 20px;border:0;border-radius:8px;back
 </style></head><body>
 <div id="ui" class="closed"><button id="help" title="How to play and credits" onclick="this.parentNode.classList.toggle('closed')">?</button><h2>Frutiger Aero VR</h2>
 <p>Click a computer to play: tag with friends (the first) or horror (the second). Escape the mall to find what is beyond it. (in VR, A, B, X or Y returns to the computers; on a keyboard, Esc).</p><p>Credits: Egyptian temple by numaan.k99, CC BY 4.0. Chess Board by Anthony Yanez, CC BY 4.0. Captain Clark by BALD_0S PLAYZ, CC BY 4.0. Player Model (Rigged) by SlackszVr, CC BY 4.0. Frutiger aero City by Ying_yan_azul, CC BY 4.0. Hats: Top Hat by Borgen, Santa Hat by Schinsly, Hogwarts Sorting Hat Sculpt by POLYCOSM, Doge roblox hat by MatiasH290, all CC BY 4.0, simplified. Gorilla Tag cosmetics and shirts by KPMisParrot, JimboS2024 and Wild, CC BY 4.0, resized and refitted. Phone model by UnknownOrigin (Sketchfab), simplified. Poolcore Level 37 by neutron star, CC BY 4.0. 3D models by Kay Lousberg (KayKit, CC0). </p><p>VR: put your hands on the floor or a block, then push or pull to move. Flick to jump. Right stick turns. Touch a player to tag them.</p>
-<p>Flat screen: WASD, hold Shift to sprint, tap Shift for shift lock, Space to jump, drag to look.</p>
+<p>Flat screen: WASD, hold Shift to sprint, Space to jump. Shift lock turns on when you click (Shift+L turns it off; Esc frees the mouse and goes back to the computers).</p>
 <button id="vr" disabled>Checking VR…</button><p style="font-size:12px">Window model: <a style="color:#9cf" href="https://sketchfab.com/3d-models/frutiger-aero-windows-window-4d4bb8b1a2ff4b3f8316515845894c38" target="_blank">“Frutiger Aero Windows Window”</a> by <a style="color:#9cf" href="https://sketchfab.com/Cooldude16" target="_blank">Cooldude16</a>, <a style="color:#9cf" href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a>, resized. Room: <a style="color:#9cf" href="https://sketchfab.com/3d-models/frutiger-aero-room-63cc0512d5b24bb6a803a593f119d778" target="_blank">“Frutiger Aero Room”</a> by <a style="color:#9cf" href="https://sketchfab.com/lit09" target="_blank">WindowsVista2009</a>, <a style="color:#9cf" href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a>, resized and simplified. Character: <a style="color:#9cf" href="https://sketchfab.com/3d-models/frutiger-aero-character-v2-b58344c11a064f36bbc6992067e7f9e0" target="_blank">“Frutiger Aero Character V2”</a> by <a style="color:#9cf" href="https://sketchfab.com/Cooldude16" target="_blank">Cooldude16</a>, CC BY 4.0, resized and recoloured. Level 2: <a style="color:#9cf" href="https://sketchfab.com/3d-models/fnaf-minecraft-pizzeria-restaurant-v1-79f7c1c05e09413fa7da323f801fd967" target="_blank">“FNAF Minecraft Pizzeria Restaurant v1”</a> by <a style="color:#9cf" href="https://sketchfab.com/VoxelBear" target="_blank">VoxelBear</a>, <a style="color:#9cf" href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank">CC BY-NC 4.0</a>, compressed. Non-commercial use only.</p></div>
 <p id="s"></p>
 <script>
@@ -648,17 +648,20 @@ let lx=0,ly=0;const joy={x:0,y:0};
 R.domElement.addEventListener('pointerdown',e=>{if(drag===false){drag=e.pointerId;lx=e.clientX;ly=e.clientY;}});
 const lookEnd=e=>{if(e.pointerId===drag)drag=false;};addEventListener('pointerup',lookEnd);addEventListener('pointercancel',lookEnd);
 addEventListener('pointermove',e=>{if(e.pointerId!==drag)return;yaw-=(e.clientX-lx)*.005;pitch=Math.max(-1.3,Math.min(1.3,pitch-(e.clientY-ly)*.005));lx=e.clientX;ly=e.clientY;});
-// shift lock for computers and laptops: tap Shift to steer the view with the mouse or trackpad, tap again to let go.
-// Holding Shift still sprints.
+// shift lock for computers and laptops: it is on from your first click or key press, and only Shift+L turns it off.
+// A browser will not lock before you click, and always lets Esc free the mouse; the next click locks it again
+let phoneUp=()=>false;
 const crosshair=document.createElement('div');crosshair.style.cssText='position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-5px 0 0 -5px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 4px #000;pointer-events:none;z-index:6;display:none';document.body.appendChild(crosshair);
 const locked=()=>document.pointerLockElement===R.domElement;
-let shiftAt=0;
-addEventListener('keydown',e=>{if(e.code==='ShiftLeft'||e.code==='ShiftRight'){if(!e.repeat)shiftAt=e.target.tagName==='INPUT'?0:performance.now();}else shiftAt=0;},true);
-addEventListener('keyup',e=>{if(e.code!=='ShiftLeft'&&e.code!=='ShiftRight')return;const tap=shiftAt&&performance.now()-shiftAt<300;shiftAt=0;
- if(!tap||R.xr.isPresenting)return;
- if(locked())document.exitPointerLock();else if(R.domElement.requestPointerLock){const p=R.domElement.requestPointerLock();if(p&&p.catch)p.catch(()=>{});}});
+const hasMouse=matchMedia('(any-pointer: fine)').matches;let lockWanted=true,lockedAt=0,pressedAt=0;
+function lockMouse(){if(!hasMouse||!lockWanted||locked()||R.xr.isPresenting||phoneUp()||!R.domElement.requestPointerLock)return;
+ try{const p=R.domElement.requestPointerLock();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
+R.domElement.addEventListener('pointerdown',e=>{pressedAt=performance.now();if(e.pointerType==='mouse')lockMouse();});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.repeat)return;
+ if(e.code==='KeyL'&&e.shiftKey){lockWanted=!lockWanted;if(lockWanted)lockMouse();else if(locked())document.exitPointerLock();toast(lockWanted?'Shift lock ON':'Shift lock OFF (Shift+L turns it on)');return;}
+ if(/^(Key[WASD]|Arrow|Space)/.test(e.code))lockMouse();});
 addEventListener('mousemove',e=>{if(!locked())return;yaw-=e.movementX*.0025;pitch=Math.max(-1.3,Math.min(1.3,pitch-e.movementY*.0025));});
-document.addEventListener('pointerlockchange',()=>{crosshair.style.display=locked()?'block':'none';drag=false;});
+document.addEventListener('pointerlockchange',()=>{crosshair.style.display=locked()?'block':'none';drag=false;if(locked())lockedAt=performance.now();});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 addEventListener('click',e=>{if(e.target.tagName==='BUTTON')e.target.blur();});
 function moveFlat(dt){
@@ -748,7 +751,8 @@ const lasers=[0,1].map(i=>{const c=R.xr.getController(i);rig.add(c);
  c.addEventListener('selectstart',()=>{startMusic();if(MOD.banned)return;if(MOD.open){rig.updateMatrixWorld(true);ray.ray.origin.setFromMatrixPosition(c.matrixWorld);ray.ray.direction.set(0,0,-1).transformDirection(c.matrixWorld);phonePress();return;}if(playing&&level!==10)return;rig.updateMatrixWorld(true);ray.ray.origin.setFromMatrixPosition(c.matrixWorld);
   ray.ray.direction.set(0,0,-1).transformDirection(c.matrixWorld);pick();});return{c,beam,dot};});
 let down=[0,0];R.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
-R.domElement.addEventListener('pointerup',e=>{if(!R.xr.isPresenting&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<=6&&(MOD.open||MOD.hammer||MOD.banned)){rig.updateMatrixWorld(true);ray.setFromCamera(locked()?{x:0,y:0}:{x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);if(modClick())return;}
+R.domElement.addEventListener('pointerup',e=>{if(locked()&&lockedAt>=pressedAt&&pressedAt)return;
+ if(!R.xr.isPresenting&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<=6&&(MOD.open||MOD.hammer||MOD.banned)){rig.updateMatrixWorld(true);ray.setFromCamera(locked()?{x:0,y:0}:{x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);if(modClick())return;}
  if(playing&&level!==10||R.xr.isPresenting||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;
  rig.updateMatrixWorld(true);ray.setFromCamera(locked()?{x:0,y:0}:{x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);pick();});
 addEventListener('keydown',e=>{if(e.code==='Escape')show(true);});
@@ -960,6 +964,7 @@ function drawPhone(){const c=phoneCanvas.getContext('2d'),{title,list}=phonePage
   const h=Math.min(78,620/list.length);
   phoneBtns=list.map(([t,fn,col],i)=>{const b={x:20,y:110+i*h,w:320,h:h-10,fn};c.fillStyle=col||'#1f8fd6';c.fillRect(b.x,b.y,b.w,b.h);c.fillStyle='#fff';c.font='bold 30px system-ui';c.fillText(t,180,b.y+b.h/2,300);return b;});
   phoneTex.needsUpdate=true;}
+phoneUp=()=>MOD.open||!!MOD.banned;
 function openPhone(on){if(on&&(!MOD.role||MOD.banned))return;MOD.open=on;phone.visible=on;if(!on)return;loadPhone();MOD.page=['home'];drawPhone();panel.visible=false;
   if(R.xr.isPresenting){const y=new THREE.Euler().setFromQuaternion(headQ,'YXZ').y,me=head.clone().add(rig.position);rig.add(phone);
     phone.position.set(me.x-Math.sin(y)*.42,me.y-.12,me.z-Math.cos(y)*.42);scene.updateMatrixWorld(true);rig.worldToLocal(phone.position);phone.scale.setScalar(1.8);phone.lookAt(me);}
