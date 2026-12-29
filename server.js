@@ -9,7 +9,7 @@ const server=http.createServer((req,res)=>{
   const file=path.join(root,p);
   if(!file.startsWith(root+path.sep)){res.writeHead(403);return res.end();}
   fs.readFile(file,(e,data)=>{if(e){res.writeHead(404);return res.end('Not found');}
-    res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream'});res.end(data);});
+    res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream','Content-Length':data.length});res.end(data);});
 });
 function send(sock,text){const b=Buffer.from(text);let h;
   if(b.length<126)h=Buffer.from([0x81,b.length]);else if(b.length<65536){h=Buffer.from([0x81,126,0,0]);h.writeUInt16BE(b.length,2);}
