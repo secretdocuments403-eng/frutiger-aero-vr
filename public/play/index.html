@@ -1336,10 +1336,10 @@ drawName();
 {const box=document.createElement('input');box.maxLength=12;box.value=NET.name;box.placeholder='Your nickname';box.style.cssText='font:700 16px system-ui;padding:10px;border-radius:8px;border:0;width:170px;margin:4px 8px 4px 0';
  box.oninput=()=>setName(box.value);box.onkeydown=e=>e.stopPropagation();document.getElementById('vr').before(box);}
 // a clear pointer: a beam that stops at what you aim at, with a dot on the spot
-function aim(vr){const open=(!playing||level===10||panel.visible)&&vr;
+function aim(vr){const open=(!playing||level===10||panel.visible||phoneUp())&&vr;
  lasers.forEach((l,i)=>{l.beam.visible=l.dot.visible=open;if(!open)return;const c=l.c;c.updateMatrixWorld(true);
   ray.ray.origin.setFromMatrixPosition(c.matrixWorld);ray.ray.direction.set(0,0,-1).transformDirection(c.matrixWorld);
-  const targets=panel.visible?[panel]:[];if(!playing)targets.push(keypad,label,label2,nameBtn,gfxBtn,micBtn,chessBtn,backDoor,setScreen.m,cityDoor.m);if(playing&&level===10)targets.push(...cityClicks.map(c=>c[0]));targets.forEach(o=>o.updateMatrixWorld(true));
+  const targets=panel.visible?[panel]:[];if(!playing)targets.push(keypad,label,label2,nameBtn,gfxBtn,micBtn,chessBtn,backDoor,setScreen.m,cityDoor.m);if(playing&&level===10)targets.push(...cityClicks.map(c=>c[0]));if(phoneUp()&&phone.visible)targets.unshift(phoneScreen);targets.forEach(o=>o.updateMatrixWorld(true));
   const hit=ray.intersectObjects(targets)[0];l.beam.scale.z=hit?hit.distance:2;l.dot.visible=!!hit;if(hit)l.dot.position.copy(hit.point);});}
 // ---- extra graphics. HIGH shows them all; FAST switches the heavy ones off ----
 // colour grading: one look per place, done inside every material so it also works in the headset
