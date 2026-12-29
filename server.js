@@ -19,7 +19,7 @@ const num=v=>Number.isFinite(v)&&Math.abs(v)<400;
 const vec=v=>Array.isArray(v)&&v.length===3&&v.every(num)?v:null;
 const clean=v=>String(v||'').replace(/[^A-Za-z0-9 _-]/g,'').trim().slice(0,12);
 // shared game state for each level: who is "it", what has been found, and the one monster
-const rooms={};for(const n of [0,1,2,3,4,5,6,7,8])rooms[n]={start:0,it:0,cool:0,got:[],seed:1+Math.floor(Math.random()*1e6),mon:null,empty:0,done:0};
+const rooms={};for(const n of [0,1,2,3,4,5,6,7,8,9])rooms[n]={start:0,it:0,cool:0,got:[],seed:1+Math.floor(Math.random()*1e6),mon:null,empty:0,done:0};
 const things={8:['the key','the signal','pump 1','pump 2','pump 3','the lever','the way home'],3:['a golden key','a golden key','a golden key'],5:['the Golden Ankh','the Eye of Horus','the Sacred Scarab'],
   6:[...Array(3).fill('a street fuse'),...Array(3).fill('a tiny house key'),...Array(3).fill('a flower eye')]};
 const events=[];let eventId=0;
