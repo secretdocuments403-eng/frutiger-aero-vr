@@ -1,7 +1,7 @@
 // Web server + public lobby for Frutiger Aero VR. No packages needed.
 const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
 const root=path.join(__dirname,'public'),MAX=40,clients=new Set();let nextId=1;
-const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.png':'image/png','.jpg':'image/jpeg','.glb':'model/gltf-binary','.webmanifest':'application/manifest+json','.zip':'application/zip','.apk':'application/vnd.android.package-archive'};
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.png':'image/png','.jpg':'image/jpeg','.glb':'model/gltf-binary','.webmanifest':'application/manifest+json','.zip':'application/zip','.mp4':'video/mp4','.apk':'application/vnd.android.package-archive'};
 const server=http.createServer((req,res)=>{
   let p;try{p=decodeURIComponent(req.url.split('?')[0]);}catch{res.writeHead(400);return res.end();}
   if(p==='/play'){res.writeHead(301,{Location:'/play/'});return res.end();}
