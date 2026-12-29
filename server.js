@@ -67,6 +67,10 @@ const nameOf=c=>c.name||'Player'+c.id;
 const needs=[[],[0],[1],[1],[1],[2,3,4],[5]];
 function onText(c,text){let m;try{m=JSON.parse(text);}catch{return;}
   if(m&&m.cmd&&typeof m.cmd==='object')return command(c,m.cmd);
+  // voice for players a direct call cannot reach: passed on to others in the same level
+  if(m&&m.say){const {to,d}=m.say;
+    if(c.state&&Array.isArray(to)&&typeof d==='string'&&d.length<=8000)for(const o of clients)if(o!==c&&to.includes(o.id)&&o.state&&o.state.room===c.state.room&&o.sock.writableLength<1e5)send(o.sock,JSON.stringify({say:{from:c.id,d}}));
+    return;}
   // voice chat: pass the set-up message on to one other player in the same level
   if(m&&m.sig){const to=[...clients].find(o=>o.id===m.sig.to),d=m.sig.data;
     if(to&&to!==c&&c.state&&to.state&&to.state.room===c.state.room&&d&&typeof d==='object')send(to.sock,JSON.stringify({sig:{from:c.id,data:{sdp:d.sdp,ice:d.ice}}}));return;}

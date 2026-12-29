@@ -1602,6 +1602,7 @@ function toggleMic(){if(VOICE.asking)return;
  if(VOICE.track){VOICE.on=!VOICE.on;VOICE.track.enabled=VOICE.on;drawMic();return;}
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){VOICE.failed=true;drawMic();return;}
  VOICE.asking=true;drawMic();
+ if(R.xr.isPresenting)toast('No microphone question? Leave VR, turn the mic on, then go back in.');
  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(s=>{VOICE.track=s.getAudioTracks()[0];VOICE.on=true;VOICE.failed=false;if(VOICE.changed)VOICE.changed();})
   .catch(e=>{VOICE.failed=true;console.warn('Microphone not available',e);}).then(()=>{VOICE.asking=false;drawMic();});}
 micWeb.onclick=e=>{e.stopPropagation();micWeb.blur();toggleMic();};
@@ -2173,7 +2174,36 @@ function peer(id){const pc=new RTCPeerConnection({iceServers:[{urls:['stun:stun.
  return p;}
 function hangUp(id){const p=peers.get(id);if(!p)return;p.pc.close();p.audio.srcObject=null;peers.delete(id);}
 function sendMine(p){if(p.sender&&VOICE.track)p.sender.replaceTrack(VOICE.track).catch(()=>{});}
-VOICE.changed=()=>peers.forEach(sendMine);
+VOICE.changed=()=>{peers.forEach(sendMine);relayStart();};
+// A direct call cannot get through on every network (school and phone networks often block it). For anyone
+// it has not reached, the microphone goes through the game server instead.
+let mine=null;const air=new Map();let ear=null;
+const direct=id=>{const p=peers.get(id);return !!p&&p.pc.connectionState==='connected';};
+const hearing=()=>{const A=window.AudioContext||window.webkitAudioContext;if(!ear)ear=new A();if(ear.state==='suspended')ear.resume().catch(()=>{});return ear;};
+function relayStart(){if(mine||!VOICE.track)return;
+ const ctx=hearing(),src=ctx.createMediaStreamSource(new MediaStream([VOICE.track])),node=ctx.createScriptProcessor(4096,1,1),off=ctx.createGain();off.gain.value=0;let quiet=9;
+ node.onaudioprocess=e=>{if(!VOICE.on||!ws||ws.readyState!==1||ws.bufferedAmount>2e4)return;
+  const to=NET.others.filter(o=>!direct(o.id)).map(o=>o.id);if(!to.length)return;
+  const a=e.inputBuffer.getChannelData(0);let power=0;for(const v of a)power+=v*v;
+  // silence is not sent
+  quiet=Math.sqrt(power/a.length)>.006?0:quiet+1;if(quiet>5)return;
+  const step=ctx.sampleRate/12000;let s='';
+  for(let i=0;i+step<=a.length;i+=step){let v=0,n=0;for(let k=Math.floor(i);k<i+step&&k<a.length;k++,n++)v+=a[k];v=Math.max(-1,Math.min(1,v/n));
+   // one byte a sample, with more of it spent on quiet sounds (mu-law)
+   s+=String.fromCharCode(Math.round((Math.sign(v)*Math.log1p(255*Math.abs(v))/Math.log(256)+1)*127.5));}
+  ws.send(JSON.stringify({say:{to,d:btoa(s)}}));};
+ src.connect(node);node.connect(off);off.connect(ctx.destination);mine={src,node};}
+function relayHear(from,d){const ctx=hearing(),s=atob(d);if(!s.length)return;
+ const buf=ctx.createBuffer(1,s.length,12000),a=buf.getChannelData(0);
+ for(let i=0;i<s.length;i++){const u=s.charCodeAt(i)/127.5-1;a[i]=Math.sign(u)*(Math.pow(256,Math.abs(u))-1)/255;}
+ let v=air.get(from);if(!v){v={gain:ctx.createGain(),at:0};v.gain.connect(ctx.destination);air.set(from,v);}
+ const o=NET.others.find(o=>o.id===from);if(o)v.gain.gain.value=loudness(o);
+ // a short head start smooths over a bumpy connection; fall too far behind and it catches up
+ if(v.at<ctx.currentTime||v.at>ctx.currentTime+1)v.at=ctx.currentTime+.15;
+ const src=ctx.createBufferSource();src.buffer=buf;src.connect(v.gain);src.start(v.at);v.at+=buf.duration;}
+const loudness=o=>Math.max(.2,Math.min(1,7/Math.max(1,Math.hypot(o.h[0]-rig.position.x-head.x,o.h[2]-rig.position.z-head.z))));
+// browsers only play sound after you have touched the page once
+for(const n of ['pointerdown','keydown','touchstart'])addEventListener(n,()=>{if(ear)hearing();for(const p of peers.values())if(p.audio.srcObject&&p.audio.paused)p.audio.play().catch(()=>{});},{passive:true});
 // of two players, the one who joined first makes the call
 async function call(id){const p=peer(id),tx=p.pc.addTransceiver('audio',{direction:'sendrecv'});p.sender=tx.sender;sendMine(p);
  await p.pc.setLocalDescription(await p.pc.createOffer());signal(id,{sdp:p.pc.localDescription});}
@@ -2193,10 +2223,10 @@ function voiceSync(players){if(!window.RTCPeerConnection)return;const here_=new 
   if(p&&p.pc.connectionState!=='connected'&&Date.now()-p.since>15000){hangUp(o.id);continue;}
   if(!p&&NET.id<o.id&&(o.voice||VOICE.track))call(o.id).catch(e=>console.warn('Voice chat',e));
   // closer players sound louder
-  if(p){const d=Math.hypot(o.h[0]-rig.position.x-head.x,o.h[2]-rig.position.z-head.z);p.audio.volume=Math.max(.2,Math.min(1,7/Math.max(1,d)));}}}
+  if(p)p.audio.volume=loudness(o);}}
 function clear(){for(const a of others.values()){scene.remove(a.g,a.ape.g);if(a.ham)scene.remove(a.ham);}others.clear();}
 function connect(){ws=new WebSocket(SERVER&&inApp?SERVER:(location.protocol==='https:'?'wss://':'ws://')+location.host);
- ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.sig){hear(m.sig.from,m.sig.data);return;}if(m.mod){modNews(m.mod);return;}online=m.online;NET.online=true;NET.id=m.you;MOD.banned=m.banned||0;if(m.banned){clear();NET.others=[];return;}(m.ev||[]).forEach(toast);setRole(m.role||'');
+ ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.sig){hear(m.sig.from,m.sig.data);return;}if(m.say){relayHear(m.say.from,m.say.d);return;}if(m.mod){modNews(m.mod);return;}online=m.online;NET.online=true;NET.id=m.you;MOD.banned=m.banned||0;if(m.banned){clear();NET.others=[];return;}(m.ev||[]).forEach(toast);setRole(m.role||'');
   const who_=JSON.stringify(m.people||[]);if(who_!==JSON.stringify(MOD.people)){MOD.people=m.people||[];if(MOD.open)drawPhone();}
   if(m.room!==here())return; // still the news from the level you just left
   NET.it=m.it;NET.host=m.host===m.you;NET.mon=m.mon;NET.got=m.got;NET.seed=m.seed;NET.clock=m.clock;NET.others=m.players;
