@@ -1,3 +1,3 @@
 Backrooms map "Backrooms_CGtrader_Map", supplied by the game developer (a CGTrader download).
 The file does not name its maker. Keep to the licence shown on the CGTrader page you got it from.
-Changes: converted from Blender, textures made smaller, doorways added, props outside the rooms removed.
+Changes: converted from Blender; textures made smaller; walls, floor and ceiling rebuilt from the floor plan; doorways added; props outside the rooms removed.
