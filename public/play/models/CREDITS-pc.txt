@@ -1,0 +1,6 @@
+"Gorilla Tag Fan Game PC" by BlueLeaf_VR, CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/)
+https://sketchfab.com/3d-models/gorilla-tag-fan-game-pc-8bf33c975d504d6fa8b53936ddb5aea3
+Changes: heavy 3D lettering removed (letters are painted by the game), screens recoloured.
+"Gorilla Tag type Chimp Player Model" by CartoonsFR, CC BY 4.0
+https://sketchfab.com/3d-models/gorilla-tag-type-chimp-player-model-3cd55335037b4519a77f389c8a530232
+Changes: bones renamed, turned and resized to fit the game.

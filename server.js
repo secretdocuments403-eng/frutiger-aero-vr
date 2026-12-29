@@ -91,7 +91,7 @@ function onText(c,text){let m;try{m=JSON.parse(text);}catch{return;}
   const room=rooms[m.room];
   // the hidden chess pieces: tell everyone once when a player finds one
   for(const piece of ['queen','king'])if(Array.isArray(m.pieces)&&m.pieces.includes(piece)&&!c.pieces.has(piece)){c.pieces.add(piece);announce(0,nameOf(c)+' found the secret '+piece+'!');}
-  if(Array.isArray(m.mon)&&m.mon.length===3&&m.mon.every(num)&&hostOf(m.room)===c.id)room.mon=m.mon;
+  if(Array.isArray(m.mon)&&(m.mon.length===3||m.mon.length===4)&&m.mon.every(num)&&hostOf(m.room)===c.id)room.mon=m.mon;
   const i=m.take;
   if(m.win===true&&m.room===6&&room.got.length===12&&!c.won){c.won=true;announce(0,nameOf(c)+' woke up and escaped the dream!');}
   if(m.room!==6)c.won=false;
