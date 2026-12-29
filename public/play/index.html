@@ -9,12 +9,23 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#14102b;color:#fff;font-family:system-ui,sans-serif}
 canvas{display:block;touch-action:none}
 #ui{position:fixed;left:12px;top:0;padding-top:calc(12px + env(safe-area-inset-top,0px));max-width:340px}
+#ui.closed{max-width:none}#ui.closed>:not(#vr):not(#help){display:none!important}#ui.closed>#vr:disabled{display:none!important}
+#help{position:fixed;left:8px;top:8px;width:30px;height:30px;padding:0;border-radius:50%;background:rgba(5,25,45,.7);color:#fff;font:700 16px system-ui}
+#ui.closed>#vr{margin:44px 0 0}#ui:not(.closed){background:rgba(5,25,45,.88);padding:44px 12px 12px;border-radius:0 0 8px 0;max-height:90vh;overflow:auto;left:0;z-index:4}
+#s{position:fixed;left:50%;top:8px;transform:translateX(-50%);margin:0;font:700 16px system-ui;text-shadow:0 1px 4px #000;pointer-events:none}
 button{font:700 18px system-ui;padding:12px 20px;border:0;border-radius:8px;background:#3ff0c5;color:#102}
 </style></head><body>
-<div id="ui"><h2>Frutiger Aero VR</h2>
+<div id="ui" class="closed"><button id="help" title="How to play and credits" onclick="this.parentNode.classList.toggle('closed')">?</button><h2>Frutiger Aero VR</h2>
 <p>Click a computer to play: tag with friends (the first) or horror (the second). Escape the mall to find what is beyond it. (in VR, A, B, X or Y returns to the computers; on a keyboard, Esc).</p><p>Credits: Egyptian temple by numaan.k99, CC BY 4.0. Chess Board by Anthony Yanez, CC BY 4.0. Captain Clark by BALD_0S PLAYZ, CC BY 4.0. Player Model (Rigged) by SlackszVr, CC BY 4.0. Frutiger aero City by Ying_yan_azul, CC BY 4.0. Hats: Top Hat by Borgen, Santa Hat by Schinsly, Hogwarts Sorting Hat Sculpt by POLYCOSM, Doge roblox hat by MatiasH290, all CC BY 4.0, simplified. 3D models by Kay Lousberg (KayKit, CC0). </p><p>VR: put your hands on the floor or a block, then push or pull to move. Flick to jump. Right stick turns. Touch a player to tag them.</p>
 <p>Flat screen: WASD, hold Shift to sprint, tap Shift for shift lock, Space to jump, drag to look.</p>
-<button id="vr" disabled>Checking VR…</button><p id="s"></p><p style="font-size:12px">Window model: <a style="color:#9cf" href="https://sketchfab.com/3d-models/frutiger-aero-windows-window-4d4bb8b1a2ff4b3f8316515845894c38" target="_blank">“Frutiger Aero Windows Window”</a> by <a style="color:#9cf" href="https://sketchfab.com/Cooldude16" target="_blank">Cooldude16</a>, <a style="color:#9cf" href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a>, resized. Room: <a style="color:#9cf" href="https://sketchfab.com/3d-models/frutiger-aero-room-63cc0512d5b24bb6a803a593f119d778" target="_blank">“Frutiger Aero Room”</a> by <a style="color:#9cf" href="https://sketchfab.com/lit09" target="_blank">WindowsVista2009</a>, <a style="color:#9cf" href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a>, resized and simplified. Character: <a style="color:#9cf" href="https://sketchfab.com/3d-models/frutiger-aero-character-v2-b58344c11a064f36bbc6992067e7f9e0" target="_blank">“Frutiger Aero Character V2”</a> by <a style="color:#9cf" href="https://sketchfab.com/Cooldude16" target="_blank">Cooldude16</a>, CC BY 4.0, resized and recoloured. Level 2: <a style="color:#9cf" href="https://sketchfab.com/3d-models/fnaf-minecraft-pizzeria-restaurant-v1-79f7c1c05e09413fa7da323f801fd967" target="_blank">“FNAF Minecraft Pizzeria Restaurant v1”</a> by <a style="color:#9cf" href="https://sketchfab.com/VoxelBear" target="_blank">VoxelBear</a>, <a style="color:#9cf" href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank">CC BY-NC 4.0</a>, compressed. Non-commercial use only.</p></div>
+<button id="vr" disabled>Checking VR…</button><p style="font-size:12px">Window model: <a style="color:#9cf" href="https://sketchfab.com/3d-models/frutiger-aero-windows-window-4d4bb8b1a2ff4b3f8316515845894c38" target="_blank">“Frutiger Aero Windows Window”</a> by <a style="color:#9cf" href="https://sketchfab.com/Cooldude16" target="_blank">Cooldude16</a>, <a style="color:#9cf" href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a>, resized. Room: <a style="color:#9cf" href="https://sketchfab.com/3d-models/frutiger-aero-room-63cc0512d5b24bb6a803a593f119d778" target="_blank">“Frutiger Aero Room”</a> by <a style="color:#9cf" href="https://sketchfab.com/lit09" target="_blank">WindowsVista2009</a>, <a style="color:#9cf" href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a>, resized and simplified. Character: <a style="color:#9cf" href="https://sketchfab.com/3d-models/frutiger-aero-character-v2-b58344c11a064f36bbc6992067e7f9e0" target="_blank">“Frutiger Aero Character V2”</a> by <a style="color:#9cf" href="https://sketchfab.com/Cooldude16" target="_blank">Cooldude16</a>, CC BY 4.0, resized and recoloured. Level 2: <a style="color:#9cf" href="https://sketchfab.com/3d-models/fnaf-minecraft-pizzeria-restaurant-v1-79f7c1c05e09413fa7da323f801fd967" target="_blank">“FNAF Minecraft Pizzeria Restaurant v1”</a> by <a style="color:#9cf" href="https://sketchfab.com/VoxelBear" target="_blank">VoxelBear</a>, <a style="color:#9cf" href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank">CC BY-NC 4.0</a>, compressed. Non-commercial use only.</p></div>
+<p id="s"></p>
+<script>
+// if something breaks, say so on the screen instead of leaving it black
+function trouble(text){let d=document.getElementById('trouble');if(!d){d=document.createElement('div');d.id='trouble';d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:90%;z-index:20;background:#7a1030;color:#fff;font:700 14px system-ui;padding:12px 16px;border-radius:8px;white-space:pre-wrap';document.body.appendChild(d);}
+  if(d.textContent.split('\n').length<5&&!d.textContent.includes(text))d.textContent+=(d.textContent?'\n':'Something went wrong. Send a screenshot of this:\n')+text;}
+addEventListener('error',e=>{if(e.target&&e.target.tagName==='SCRIPT')trouble('Could not load '+e.target.src);else if(e.message)trouble(e.message+' (line '+e.lineno+')');},true);
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Reflector.js"></script>
@@ -640,9 +651,11 @@ addEventListener('keyup',e=>{if(e.code!=='ShiftLeft'&&e.code!=='ShiftRight')retu
  if(locked())document.exitPointerLock();else if(R.domElement.requestPointerLock){const p=R.domElement.requestPointerLock();if(p&&p.catch)p.catch(()=>{});}});
 addEventListener('mousemove',e=>{if(!locked())return;yaw-=e.movementX*.0025;pitch=Math.max(-1.3,Math.min(1.3,pitch-e.movementY*.0025));});
 document.addEventListener('pointerlockchange',()=>{crosshair.style.display=locked()?'block':'none';drag=false;});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
+addEventListener('click',e=>{if(e.target.tagName==='BUTTON')e.target.blur();});
 function moveFlat(dt){
 head.set(0,1.6,0);cam.position.copy(head);cam.rotation.set(pitch,yaw,0,'YXZ');wrist.visible=false;
-const f=(keys.KeyS?1:0)-(keys.KeyW?1:0),s=(keys.KeyD?1:0)-(keys.KeyA?1:0);
+const f=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0),s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
 const d=V(s+joy.x,0,f+joy.y).clampLength(0,1).applyAxisAngle(V(0,1,0),yaw).multiplyScalar(keys.ShiftLeft||keys.ShiftRight?9:5.8);
 const k=1-Math.exp(-14*dt);vel.x+=(d.x-vel.x)*k;vel.z+=(d.z-vel.z)*k;vel.y-=12*dt;rig.position.addScaledVector(vel,dt);
 for(const y of [.35,1.3]){const fix=collide(rig.position.clone().add(V(0,y,0)),.34);rig.position.add(fix);
@@ -800,7 +813,7 @@ const myApe=ape();myApe.g.visible=false;
 const mirror=new THREE.Reflector(new THREE.PlaneGeometry(1.5,1.9),{textureWidth:512,textureHeight:648,color:0x808a90});
 mirror.position.set(-1.8,1.05,WALL_Z-.012);mirror.rotation.y=Math.PI;roomG.add(mirror);
 {const f=new THREE.Mesh(new THREE.PlaneGeometry(1.62,2.02),new THREE.MeshBasicMaterial({color:0x3ff0c5}));f.position.set(-1.8,1.05,WALL_Z-.006);f.rotation.y=Math.PI;roomG.add(f);}
-{const reflect=mirror.onBeforeRender;mirror.onBeforeRender=function(r,sc,c){const at=rig.position.clone().add(head),vr=R.xr.isPresenting||renderingVR;
+{const reflect=mirror.onBeforeRender;mirror.onBeforeRender=function(r,sc,c){if(mirrorOff)return;const at=rig.position.clone().add(head),vr=R.xr.isPresenting||renderingVR;
    const look=new THREE.Euler().setFromQuaternion(vr?headQ:cam.quaternion,'YXZ'),on=i=>vr&&hands[i].on?hands[i].mesh.position:null;
    const left=hands.findIndex(h=>h.on&&h.src&&h.src.handedness==='left'),li=left<0?0:left;
    poseApe(myApe,at,head.y,look.y,look.x,on(li),on(1-li));myApe.g.visible=true;myApe.g.updateMatrixWorld(true);
@@ -840,7 +853,7 @@ const cityG=new THREE.Group();scene.add(cityG);const cityBoxes=[new THREE.Box3(V
    const sign=flatSign(cityG,5,1,640,128,x,4.9,z+1.45,0);fade(sign,color,color);words(sign,[[name,320,68,84]]);
    const screen=flatSign(cityG,1.7,1,544,320,x,2.15,z+.62,0);fade(screen,'#eafaff','#8fd0ee');words(screen,[[name+' SHOP',272,90,62,'#08324a'],['TAP TO SHOP',272,220,54,color]]);cityClicks.push([screen.m,()=>shopPanel(name)]);
    for(const dx of [-2.2,2.2]){slab(x+dx,.45,z-1.6,.9,.9,.9,0xdff0f6);const q=flatSign(cityG,.6,.6,128,128,x+dx,1.35,z-1.6,0);fade(q,color,'#ffffff');words(q,[['?',64,70,90,'#08324a']]);}});
- const homeDoor=flatSign(cityG,1.4,2.4,256,440,2,1.2,-6,Math.PI);fade(homeDoor,'#3ff0c5','#0a72c0');words(homeDoor,[['LOBBY',128,70,64],['go back',128,130,36]]);cityClicks.push([homeDoor.m,()=>show(true)]);
+ const homeDoor=flatSign(cityG,1.4,2.4,256,440,9,1.2,-10,-Math.PI/2);fade(homeDoor,'#3ff0c5','#0a72c0');words(homeDoor,[['LOBBY',128,70,64],['go back',128,130,36]]);cityClicks.push([homeDoor.m,()=>show(true)]);
 }
 cityG.visible=false;
 // the hats on show on the HATS counter
@@ -861,7 +874,7 @@ function stylePick(){if(playing){if(level===10){const hit=cityClicks.find(([o])=
   if(clicked(setScreen.m)){settingsPanel();return true;}if(clicked(cityDoor.m)){start(10);return true;}return false;}
 // on a computer you can also just walk into the doors
 function styleStep(){const x=rig.position.x+head.x,z=rig.position.z+head.z;if(renderingVR)return;
-  if(!playing&&z>2.28&&Math.abs(x+.2)<.45)start(10);else if(playing&&level===10&&z>-6.4&&z<-5.6&&Math.abs(x-2)<.7)show(true);}
+  if(!playing&&z>2.28&&Math.abs(x+.2)<.45)start(10);else if(playing&&level===10&&x>8.6&&x<9.4&&Math.abs(z+10)<.7)show(true);}
 drawStyle();
 // hard limits so the head can never pass a wall, however fast or far it moves
 function keepInside(){
@@ -873,8 +886,18 @@ function keepInside(){
 show(true);
 let held=false;
 function menuButton(){const down=hands.some(h=>{const b=h.on&&h.src&&h.src.gamepad&&h.src.gamepad.buttons;return b&&((b[4]&&b[4].pressed)||(b[5]&&b[5].pressed));});if(down&&!held&&playing)show(true);held=down;}
-let last=0;R.setAnimationLoop((t,frame)=>{const dt=Math.min(.033,(t-last)/1000)||.016;last=t;
-renderingVR=!!frame;if(frame){const l=frame.session.renderState.baseLayer;if(l&&l.fixedFoveation<1)l.fixedFoveation=1;}frame?moveVR(dt,frame):moveFlat(dt);huntStep(dt);scenerySync(t);pokePad();if(parkG.visible)animatePark(t,rig.position);keepInside();if(frame)menuButton();tagHud();gfxStep(t);itemsStep(t,dt);dreamStep(t,dt);dreamLights();sunStep(t,dt);storyStep(dt);polishStep(dt);chessStep(t,dt);backStep();styleStep();hudStep(dt);nameBtn.visible=micBtn.visible=!playing;if(egyptG.visible)animateEgypt(t,head.clone().add(rig.position));touchUI();aim(!!frame);R.render(scene,cam);});
+let last=0;R.setAnimationLoop((t,frame)=>{const dt=Math.min(.033,(t-last)/1000)||.016,real=Math.min(.12,(t-last)/1000)||.016;last=t;
+try{renderingVR=!!frame;if(frame){const l=frame.session.renderState.baseLayer;if(l&&l.fixedFoveation<1)l.fixedFoveation=1;}if(frame)moveVR(dt,frame);else{for(let left=real;left>.001;left-=.033)moveFlat(Math.min(.033,left));autoFast(real);}huntStep(dt);scenerySync(t);pokePad();if(parkG.visible)animatePark(t,rig.position);keepInside();if(frame)menuButton();tagHud();gfxStep(t);itemsStep(t,dt);dreamStep(t,dt);dreamLights();sunStep(t,dt);storyStep(dt);polishStep(dt);chessStep(t,dt);backStep();styleStep();hudStep(dt);nameBtn.visible=micBtn.visible=!playing;if(egyptG.visible)animateEgypt(t,head.clone().add(rig.position));touchUI();aim(!!frame);}catch(e){console.error(e);trouble(e.message);}R.render(scene,cam);blackCheck(t);});
+// on a computer too slow for HIGH, switch to FAST by itself (only if you never picked one)
+let slow=0,seen=0,chosen=null;try{chosen=localStorage.getItem('aeroGfx');}catch(e){}
+function autoFast(s){if(chosen!==null||!high||document.hidden)return;seen+=s;if(seen<6)return;slow=s>.045?slow+s:Math.max(0,slow-s);if(slow>3){setQuality(false);chosen='fast';toast('Switched to FAST graphics');}}
+// some computers' graphics chips show nothing on HIGH. Look at what was actually drawn, and step down if it is all black
+let blackAt=4000,blackSteps=0,mirrorOff=/[?&]safe/.test(location.search);
+function blackCheck(t){if(t<blackAt||playing||renderingVR||blackSteps>2||document.hidden)return;blackAt=t+2500;const gl=R.getContext(),w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,px=new Uint8Array(4);
+  for(const [x,y] of [[.5,.5],[.2,.2],[.8,.2],[.2,.8],[.8,.8]]){gl.readPixels(w*x|0,h*y|0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);if(px[0]+px[1]+px[2]>6){if(t>20000)blackSteps=9;return;}}
+  blackSteps++;if(blackSteps===1){setQuality(false);mirrorOff=true;}else trouble('The screen is black. Graphics: '+gl.getParameter(gl.RENDERER));}
+R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();try{localStorage.setItem('aeroGfx','fast');}catch(err){}trouble('The graphics stopped. Reload the page: it will start on FAST graphics.');});
+if(/[?&]safe/.test(location.search))setTimeout(()=>setQuality(false),0);
 
 const botShades=bots.map(()=>shade(1)),handShades=hands.map(()=>shade(.3));
 // highest surface under a point, for placing shadows
@@ -1456,7 +1479,7 @@ const blurSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');blurS
 blurSvg.innerHTML='<filter id="mblur" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="0 0" edgeMode="duplicate"/></filter>';document.body.appendChild(blurSvg);
 const blurNode=blurSvg.querySelector('feGaussianBlur');let lastYaw=0,lastPitch=0,smearX=0,smearY=0;
 function blurStep(dt){const turn=Math.atan2(Math.sin(yaw-lastYaw),Math.cos(yaw-lastYaw))/dt,tip=(pitch-lastPitch)/dt;lastYaw=yaw;lastPitch=pitch;
- const can=playing&&high&&!renderingVR,aim_=v=>can?Math.min(9,Math.max(0,Math.abs(v)-.7)*2.6):0;
+ const can=false,aim_=v=>can?Math.min(9,Math.max(0,Math.abs(v)-.7)*2.6):0;
  smearX+=(aim_(turn)-smearX)*.45;smearY+=(aim_(tip)-smearY)*.45;
  if(smearX>.4||smearY>.4){blurNode.setAttribute('stdDeviation',smearX.toFixed(1)+' '+smearY.toFixed(1));R.domElement.style.filter='url(#mblur)';}else if(R.domElement.style.filter)R.domElement.style.filter='';}
 // in the headset (and on screen) a monster that moves fast leaves a faint smear of itself behind
