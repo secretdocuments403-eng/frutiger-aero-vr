@@ -16,7 +16,7 @@ canvas{display:block;touch-action:none}
 button{font:700 18px system-ui;padding:12px 20px;border:0;border-radius:8px;background:#3ff0c5;color:#102}
 </style></head><body>
 <div id="ui" class="closed"><button id="help" title="How to play and credits" onclick="this.parentNode.classList.toggle('closed')">?</button><h2>Frutiger Aero VR</h2>
-<p>Click a computer to play: tag with friends (the first) or horror (the second). Escape the mall to find what is beyond it. (in VR, A, B, X or Y returns to the computers; on a keyboard, Esc).</p><p>Credits: Egyptian temple by numaan.k99, CC BY 4.0. Chess Board by Anthony Yanez, CC BY 4.0. Captain Clark by BALD_0S PLAYZ, CC BY 4.0. Player Model (Rigged) by SlackszVr, CC BY 4.0. Frutiger aero City by Ying_yan_azul, CC BY 4.0. Hats: Top Hat by Borgen, Santa Hat by Schinsly, Hogwarts Sorting Hat Sculpt by POLYCOSM, Doge roblox hat by MatiasH290, all CC BY 4.0, simplified. Gorilla Tag cosmetics and shirts by KPMisParrot, JimboS2024 and Wild, CC BY 4.0, resized and refitted. Phone model by UnknownOrigin (Sketchfab), simplified. Poolcore Level 37 by neutron star, CC BY 4.0. 3D models by Kay Lousberg (KayKit, CC0). </p><p>VR: put your hands on the floor or a block, then push or pull to move. Flick to jump. Right stick turns. Touch a player to tag them.</p>
+<p>Click a computer to play: tag with friends (the first) or horror (the second). Escape the mall to find what is beyond it. (in VR, A, B, X or Y returns to the computers; on a keyboard, Esc).</p><p>Credits: Egyptian temple by numaan.k99, CC BY 4.0. Chess Board by Anthony Yanez, CC BY 4.0. Captain Clark by BALD_0S PLAYZ, CC BY 4.0. Player Model (Rigged) by SlackszVr, CC BY 4.0. Frutiger aero City by Ying_yan_azul, CC BY 4.0. Hats: Top Hat by Borgen, Santa Hat by Schinsly, Hogwarts Sorting Hat Sculpt by POLYCOSM, Doge roblox hat by MatiasH290, all CC BY 4.0, simplified. Gorilla Tag cosmetics and shirts by KPMisParrot, JimboS2024 and Wild, CC BY 4.0, resized and refitted. Phone model by UnknownOrigin (Sketchfab), simplified. Poolcore Level 37 by neutron star, CC BY 4.0. Backrooms VR by carlcapu9, CC BY 4.0. Kick Hammer by tha Foxy (Sketchfab). 3D models by Kay Lousberg (KayKit, CC0). </p><p>VR: put your hands on the floor or a block, then push or pull to move. Flick to jump. Right stick turns. Touch a player to tag them.</p>
 <p>Flat screen: WASD, hold Shift to sprint, Space to jump. Shift lock turns on when you click (Shift+L turns it off; Esc frees the mouse and goes back to the computers).</p>
 <button id="vr" disabled>Checking VR…</button><p style="font-size:12px">Window model: <a style="color:#9cf" href="https://sketchfab.com/3d-models/frutiger-aero-windows-window-4d4bb8b1a2ff4b3f8316515845894c38" target="_blank">“Frutiger Aero Windows Window”</a> by <a style="color:#9cf" href="https://sketchfab.com/Cooldude16" target="_blank">Cooldude16</a>, <a style="color:#9cf" href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a>, resized. Room: <a style="color:#9cf" href="https://sketchfab.com/3d-models/frutiger-aero-room-63cc0512d5b24bb6a803a593f119d778" target="_blank">“Frutiger Aero Room”</a> by <a style="color:#9cf" href="https://sketchfab.com/lit09" target="_blank">WindowsVista2009</a>, <a style="color:#9cf" href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a>, resized and simplified. Character: <a style="color:#9cf" href="https://sketchfab.com/3d-models/frutiger-aero-character-v2-b58344c11a064f36bbc6992067e7f9e0" target="_blank">“Frutiger Aero Character V2”</a> by <a style="color:#9cf" href="https://sketchfab.com/Cooldude16" target="_blank">Cooldude16</a>, CC BY 4.0, resized and recoloured. Level 2: <a style="color:#9cf" href="https://sketchfab.com/3d-models/fnaf-minecraft-pizzeria-restaurant-v1-79f7c1c05e09413fa7da323f801fd967" target="_blank">“FNAF Minecraft Pizzeria Restaurant v1”</a> by <a style="color:#9cf" href="https://sketchfab.com/VoxelBear" target="_blank">VoxelBear</a>, <a style="color:#9cf" href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank">CC BY-NC 4.0</a>, compressed. Non-commercial use only.</p></div>
 <p id="s"></p>
@@ -523,17 +523,17 @@ const dreamG=new THREE.Group(),dreamBoxes=[],dreamGates=[],dreamEyes=[],dreamDim
  parts.forEach(p=>squash(p));}
 // level 7, the secret chess board
 const chessG=new THREE.Group(),chessBoxes=[new THREE.Box3(new THREE.Vector3(-26,-3,-26),new THREE.Vector3(26,0,26))];chessG.visible=false;scene.add(chessG);
-const BACK_START=[0,45];let backPlace=0,storyTime=0,speaking=null,speakId=0;const voices={};
+const BACK_START=[5,4.9];let backPlace=0,storyTime=0,speaking=null,speakId=0;const voices={};
 const sunG=new THREE.Group(),sunBoxes=[];sunG.visible=false;scene.add(sunG);
-// level 9: the Backrooms. The floor plan comes from the map's model; each wall block is [x0,z0,x1,z1]
-const BACK_WALLS=[[-32.0,-54.0,32.0,-51.0],[-32.0,-51.0,-18.2,12.2],[29.6,-51.0,32.0,56.0],[28.0,-50.2,29.6,-46.8],[-15.8,-47.0,4.0,-46.8],[6.0,-47.0,28.0,-46.8],[-15.8,-46.8,-15.6,-33.0],[28.0,-46.8,28.2,-31.0],[29.4,-46.8,29.6,56.0],[-15.8,-31.0,-15.6,-17.2],[28.0,-29.0,28.2,-17.2],[-15.6,-17.4,-5.2,-17.2],[-5.0,-17.4,-4.4,-17.2],[-2.8,-17.4,-0.4,-17.2],[1.4,-17.4,4.0,-17.2],[5.6,-17.4,8.2,-17.2],[10.0,-17.4,12.2,-17.2],[14.2,-17.4,16.4,-17.2],[18.2,-17.4,20.6,-17.2],[22.4,-17.4,28.0,-17.2],[-6.2,-17.2,-6.0,16.6],[-5.0,-17.2,-4.8,15.6],[-2.2,-17.2,-0.6,16.6],[2.0,-17.2,3.6,16.6],[6.2,-17.2,7.8,16.6],[10.4,-17.2,10.6,16.6],[11.8,-17.2,12.0,16.6],[14.6,-17.2,16.0,16.6],[18.8,-17.2,20.2,16.6],[23.0,-17.2,24.4,16.6],[-16.8,9.4,-15.6,16.0],[-32.0,12.2,-27.6,56.0],[-27.6,15.8,-24.4,16.0],[-22.4,15.8,-16.8,16.0],[26.6,15.8,29.4,56.0],[-16.8,16.0,-16.6,16.6],[-16.6,16.4,-6.2,16.6],[-4.8,16.4,-4.4,16.6],[-2.8,16.4,-2.2,16.6],[-0.6,16.4,-0.4,16.6],[1.4,16.4,2.0,16.6],[3.6,16.4,4.0,16.6],[5.6,16.4,6.2,16.6],[7.8,16.4,8.2,16.6],[10.0,16.4,10.4,16.6],[10.8,16.4,11.8,16.6],[12.0,16.4,12.2,16.6],[14.2,16.4,14.6,16.6],[16.0,16.4,16.4,16.6],[18.2,16.4,18.8,16.6],[20.2,16.4,20.6,16.6],[22.4,16.4,23.0,16.6],[24.4,16.4,26.6,16.6],[-16.8,24.2,26.6,28.4],[-16.8,28.4,4.8,29.4],[7.0,28.4,26.6,29.8],[-27.6,29.2,-19.0,29.4],[-17.0,29.2,-16.8,29.4],[-27.6,29.4,-25.4,41.0],[-16.8,29.4,-15.6,29.6],[-11.2,29.4,4.8,29.8],[-10.0,29.8,-9.8,33.6],[11.0,29.8,26.6,30.8],[7.0,30.2,7.2,30.8],[6.6,30.4,7.0,30.8],[11.4,30.8,26.6,56.0],[6.6,33.2,7.2,33.8],[-10.0,35.6,-9.8,45.0],[6.6,36.2,7.2,36.8],[6.6,39.2,7.2,39.8],[11.0,39.8,11.4,40.2],[-25.4,40.0,-10.0,41.0],[6.6,42.2,7.2,42.8],[6.6,45.2,7.2,45.8],[-10.0,47.0,-9.8,56.0],[6.6,48.2,7.2,48.8],[6.6,51.2,7.2,56.0],[-27.6,51.8,-10.6,56.0],[-9.8,51.8,6.6,56.0],[7.2,51.8,11.4,56.0],[-10.6,52.0,-10.0,56.0]];
+// level 9: the Backrooms ("Backrooms VR" by carlcapu9). Each wall block is [x0,z0,x1,z1], traced from the model
+const BACK_WALLS=[[-68.8,-4.6,6.8,-4.4],[-68.8,-4.4,-50.6,-4.2],[-48.8,-4.4,6.8,-4.2],[-68.8,-4.2,-68.6,15.4],[-45.8,-4.2,-45.4,-0.4],[-41.2,-4.2,-40.8,-0.8],[-38.2,-4.2,-36.6,10.6],[-20.8,-4.2,-20.6,4.8],[-17.0,-4.2,6.8,-1.8],[-55.4,-3.4,-54.6,15.4],[-17.0,-1.8,-1.0,-0.8],[2.2,-1.8,6.8,3.6],[-17.0,-0.8,-1.2,-0.6],[-17.0,-0.6,-1.4,-0.4],[-17.0,-0.4,-1.6,-0.2],[-17.0,-0.2,-2.6,3.6],[-2.6,1.4,-2.0,2.4],[-60.0,2.8,-59.4,3.4],[-2.6,3.0,-1.2,3.6],[1.0,3.0,2.2,3.6],[-17.0,3.6,-16.4,4.0],[6.6,3.6,6.8,15.4],[-54.6,3.8,-51.8,4.2],[-46.8,3.8,-40.8,5.8],[-20.6,4.0,-20.4,4.2],[-60.0,5.2,-59.4,6.0],[-46.8,5.8,-44.4,6.2],[-42.4,5.8,-40.8,8.2],[-30.8,5.8,-30.4,11.0],[-46.8,6.2,-46.2,7.0],[-45.0,6.2,-44.4,9.8],[-20.8,6.2,-20.6,15.4],[-17.0,6.6,-16.4,15.4],[-34.6,6.8,-34.2,11.0],[-16.4,7.0,6.6,15.4],[-60.0,7.6,-59.4,8.4],[-42.4,8.2,-42.0,9.2],[-32.2,8.8,-30.8,11.0],[-36.6,9.0,-34.6,11.0],[-34.2,9.0,-32.2,11.0],[-30.4,9.0,-27.4,11.0],[-68.6,9.4,-67.8,10.0],[-60.0,10.0,-59.4,10.8],[-37.2,10.6,-36.6,12.0],[-68.6,10.8,-68.4,11.8],[-68.4,11.0,-68.0,11.8],[-68.0,11.2,-67.8,11.8],[-66.2,11.8,-65.8,12.6],[-65.8,12.0,-65.2,12.6],[-37.0,12.0,-36.6,12.2],[-65.2,12.2,-65.0,12.4],[-60.0,12.4,-59.4,13.2],[-68.6,12.6,-67.4,13.2],[-66.2,12.6,-66.0,14.6],[-66.6,12.8,-66.2,14.6],[-68.6,13.2,-67.6,15.4],[-66.0,13.2,-65.4,13.4],[-66.0,13.4,-65.6,13.8],[-67.6,13.8,-67.4,15.4],[-66.8,13.8,-66.6,15.4],[-66.0,13.8,-65.8,14.6],[-37.0,13.8,-36.6,15.4],[-67.4,14.0,-66.8,15.4],[-42.4,14.0,-42.0,15.4],[-37.2,14.0,-37.0,15.4],[-66.6,14.6,-66.4,15.4],[-60.0,14.8,-59.4,15.4],[-36.6,15.0,-20.8,15.4],[-20.6,15.0,-17.0,15.4],[-66.4,15.2,-60.0,15.4],[-59.4,15.2,-55.4,15.4],[-54.6,15.2,-42.4,15.4],[-42.0,15.2,-37.2,15.4]];
 // level 11, the Poolrooms, after the Backrooms: one long tiled hall ("Poolcore Level 37" by neutron star) with walls to weave through
 const poolG=new THREE.Group(),poolBoxes=[new THREE.Box3(V(-2,-2,-64),V(11,0,2))],POOL_START=[4,-2];poolG.visible=false;scene.add(poolG);
 // the outer walls, then nine walls across the hall, each with one narrow gap
 for(const [x0,x1,z0,z1] of [[-.5,0,-61.6,.3],[8,8.5,-61.6,.3],[-.5,8.5,0,.5],[-.5,8.5,-61.9,-61.4]])poolBoxes.push(new THREE.Box3(V(x0,0,z0),V(x1,4.3,z1)));
 const POOL_WALLS=[6.6,1.2,4,6.8,1.4,6.6,1.2,6.8,3].flatMap((gap,i)=>{const z=-7-i*5.6;return [[0,gap-.75],[gap+.75,8]].filter(([a,b])=>b-a>.2).map(([a,b])=>[a,b,z]);});
 for(const [a,b,z] of POOL_WALLS)poolBoxes.push(new THREE.Box3(V(a,0,z-.2),V(b,3,z+.2)));
-const backG=new THREE.Group(),backBoxes=[new THREE.Box3(V(-32,-2,-54),V(32,0,56))];backG.visible=false;scene.add(backG);
+const backG=new THREE.Group(),backBoxes=[new THREE.Box3(V(-69,-2,-5),V(7,0,16))];backG.visible=false;scene.add(backG);
 for(const [x0,z0,x1,z1] of BACK_WALLS)backBoxes.push(new THREE.Box3(V(x0,0,z0),V(x1,3,z1)));
 // spawn room: the model is scaled to 1/4 and turned so the computer faces the spawn point
 const arenaBoxes=boxes.slice(),roomG=new THREE.Group();scene.add(roomG);
@@ -701,7 +701,7 @@ function show(on){if(!on&&MOD.banned)on=true;if(MOD.open)openPhone(false);playin
  sign.position.set(two?COL.s[0]:0,two?5:7,two?COL.s[1]-6:-29.3);bots.forEach((b,i)=>{const at=two?COL.e[i]:[[8,-8],[-9,-6],[6,12]][i];b.g.position.set(at[0],0,at[1]);});wrist.visible=false;bots.forEach(b=>b.g.visible=false);shown='';
  scene.background.set(on?0x14102b:two?0x17131f:three?0x4a2c38:four?0xcfeeff:five?0x0d0a14:six?0x9ea8d1:seven?0x0b0d1a:eight?0xffd9b8:nine?0x14110a:!on&&level===10?0xbfe9ff:0xd6efe9);scene.fog.color.copy(scene.background);scene.fog.near=on?20:three?8:five?6:four?80:45;scene.fog.far=on?55:three?42:five?75:four?330:130;if(!on&&level===10){scene.fog.near=50;scene.fog.far=160;}
  cells=null;boxes.length=0;boxes.push(...(on?roomBoxes:two?pizBoxes:three?mallBoxes:four?parkBoxes:five?egBoxes:six?dreamBoxes.concat(dreamGates.map(g=>g.box)):seven?chessBoxes:eight?sunBoxes:nine?backBoxes:eleven?poolBoxes:!on&&level===10?cityBoxes:arenaBoxes));if(seven){scene.fog.near=80;scene.fog.far=330;}if(eight){scene.fog.near=60;scene.fog.far=380;sunReset();}if(nine){scene.fog.near=40;scene.fog.far=100;}if(eleven){scene.background.set(0x9fdcdc);scene.fog.color.copy(scene.background);scene.fog.near=18;scene.fog.far=70;}if(six){dreamGates.forEach(g=>g.door.visible=true);}storyTime=0;hushVoice();if(three||five||six||eight||eleven)setTimeout(resetHunt,0);
- rig.position.set(two?COL.s[0]:on?-1.8:level===10?2:0,0,two?COL.s[1]:on?1.2:three?3:four?8:five?40:six?16:seven?12:eight?52:nine?BACK_START[1]:level===10&&!on?-10:4);if(seven)pitch=.35;rig.rotation.set(0,0,0);vel.set(0,0,0);yaw=0;pitch=on?-.45:0;if(eleven){rig.position.set(POOL_START[0],0,POOL_START[1]);poolReset();}if(nine){rig.position.set(BACK_START[0],rig.position.y,BACK_START[1]);yaw=0;backPlace=2;}dropHands();}
+ rig.position.set(two?COL.s[0]:on?-1.8:level===10?2:0,0,two?COL.s[1]:on?1.2:three?3:four?8:five?40:six?16:seven?12:eight?52:nine?BACK_START[1]:level===10&&!on?-10:4);if(seven)pitch=.35;rig.rotation.set(0,0,0);vel.set(0,0,0);yaw=0;pitch=on?-.45:0;if(eleven){rig.position.set(POOL_START[0],0,POOL_START[1]);poolReset();}if(nine){rig.position.set(BACK_START[0],rig.position.y,BACK_START[1]);yaw=Math.PI/2;backPlace=2;}dropHands();}
 // the bots use the character model, 1.3 m tall, tinted in its own colour
 loader.parse(bytes(CHAR),'',g=>{const src=g.scene,bb=new THREE.Box3().setFromObject(src),k=1.3/bb.getSize(V()).y,c=bb.getCenter(V());
  src.scale.multiplyScalar(k);src.position.set((src.position.x-c.x)*k,(src.position.y-bb.min.y)*k,(src.position.z-c.z)*k);
@@ -919,7 +919,7 @@ drawStyle();
 function keepInside(){
  // highest the head may go in each place
  const top=!playing?3.5:level===10?9:level===9?2.5:level===11?4:level===8?(rig.position.z+head.z>0?14:rig.position.z+head.z>-200?7.6:5.2):level===7?19:level===6?(rig.position.z+head.z<-80&&rig.position.z+head.z>-250?9:12):level===5?(PYRAMIDS.some(([x,z])=>Math.abs(rig.position.x+head.x-x)<21&&Math.abs(rig.position.z+head.z-z)<21)?3.7:9):level===4?24:level===1?10.5:level===2?8:Math.abs(rig.position.x+head.x)<8?7.5:4.6,over=rig.position.y+head.y-top;
- if(over>0){rig.position.y-=over;if(vel.y>0)vel.y=0;hands.forEach(h=>{h.anchor=null;});hist=[];}const [x0,x1,z0,z1]=playing?(level===10?[-17.5,23,-23,20]:level===9?[-31,31,-53,53]:level===11?[.3,7.7,-61.1,-.3]:level===8?[-44.6,44.6,-244.6,59.6]:level===7?[-chessHalf+.4,chessHalf-.4,-chessHalf+.4,chessHalf-.4]:level===6?[-31.4,31.4,-317.5,22.2]:level===5?[-85,85,-85,85]:level===4?[-96,96,-96,96]:level===3?[-29.6,29.6,-93.6,5.6]:level===2?[-38,37,-30,30]:[-29.3,29.3,-29.3,29.3]):[-8.15,4.5,-1.25,2.55];
+ if(over>0){rig.position.y-=over;if(vel.y>0)vel.y=0;hands.forEach(h=>{h.anchor=null;});hist=[];}const [x0,x1,z0,z1]=playing?(level===10?[-17.5,23,-23,20]:level===9?[-68.6,6.6,-4.45,15.2]:level===11?[.3,7.7,-61.1,-.3]:level===8?[-44.6,44.6,-244.6,59.6]:level===7?[-chessHalf+.4,chessHalf-.4,-chessHalf+.4,chessHalf-.4]:level===6?[-31.4,31.4,-317.5,22.2]:level===5?[-85,85,-85,85]:level===4?[-96,96,-96,96]:level===3?[-29.6,29.6,-93.6,5.6]:level===2?[-38,37,-30,30]:[-29.3,29.3,-29.3,29.3]):[-8.15,4.5,-1.25,2.55];
  for(const [a,lo,hi] of [['x',x0,x1],['z',z0,z1]]){const p=rig.position[a]+head[a],c=Math.max(lo,Math.min(hi,p));
   if(c!==p){rig.position[a]+=c-p;vel[a]=0;dropHands();}}}
 const others=new Map();let ws;
@@ -970,12 +970,14 @@ function openPhone(on){if(on&&(!MOD.role||MOD.banned))return;MOD.open=on;phone.v
     phone.position.set(me.x-Math.sin(y)*.42,me.y-.12,me.z-Math.cos(y)*.42);scene.updateMatrixWorld(true);rig.worldToLocal(phone.position);phone.scale.setScalar(1.8);phone.lookAt(me);}
   else{if(locked())document.exitPointerLock();cam.add(phone);phone.position.set(0,0,-.34);phone.rotation.set(0,0,0);phone.scale.setScalar(1.6);}}
 function phonePress(){if(!MOD.open)return false;scene.updateMatrixWorld(true);const u=ray.intersectObject(phoneScreen)[0];if(!u)return false;const x=u.uv.x*360,y=(1-u.uv.y)*760,b=phoneBtns.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);if(b)b.fn();return true;}
-// the hammer. A stand-in until the real one arrives
-function makeHammer(){const g=new THREE.Group(),lam=c=>new THREE.MeshLambertMaterial({color:c,emissive:c,emissiveIntensity:.35});
-  const stick=new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,.42,10),lam(0x8a5a30));stick.position.y=.14;const top=new THREE.Mesh(new THREE.BoxGeometry(.26,.14,.14),lam(0xd8262f));top.position.y=.38;
-  const c=document.createElement('canvas');c.width=128;c.height=64;const x=c.getContext('2d');x.fillStyle='#fff';x.font='bold 46px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText('BAN',64,34);
-  const t=new THREE.CanvasTexture(c);for(const s of [1,-1]){const l=new THREE.Mesh(new THREE.PlaneGeometry(.2,.1),new THREE.MeshBasicMaterial({map:t,transparent:true}));l.position.set(0,.38,s*.072);if(s<0)l.rotation.y=Math.PI;g.add(l);}
-  g.add(stick,top);return g;}
+// the ban hammer ("Kick Hammer" by tha Foxy), fetched the first time one is taken out
+let hammerModel=null;
+function loadHammer(){return hammerModel||(hammerModel=new Promise((ok,no)=>loader.load('models/hammer.glb',f=>{f.scene.traverse(o=>{if(!o.isMesh)return;const m=o.material,map=m.map;if(map)map.encoding=THREE.LinearEncoding;
+      o.material=new THREE.MeshBasicMaterial({map,color:map?0xffffff:m.color.clone().convertLinearToSRGB(),side:THREE.DoubleSide});});
+    const k=.26;f.scene.scale.setScalar(k);f.scene.position.y=.38-1.45*k;ok(f.scene);},undefined,no)));}
+function makeHammer(){const g=new THREE.Group();
+  g.fill=()=>{if(g.filled)return;g.filled=true;loadHammer().then(m=>g.add(m.clone())).catch(e=>console.error('Hammer failed to load.',e));};
+  return g;}
 const myHammer=makeHammer();myHammer.visible=false;scene.add(myHammer);
 let lastBan=0;
 function hammerHit(id,name){if(Date.now()-lastBan<2000)return;lastBan=Date.now();MOD.swing=.3;modSend({ban:id});const a=sounds();if(a){a.hit('square',160,40,.3,.5);a.hit('sine',90,30,.4,.6,.05);}hands.forEach(h=>buzz(h,1));}
@@ -1018,7 +1020,7 @@ function modStep(dt){
   if(text!==banShown){banShown=text;banCover.textContent=text;banCover.style.display=text?'grid':'none';if(text){fade(banBoard,'#2a0a10','#14060a');words(banBoard,[[text,320,100,44]]);}}
   banBoard.m.visible=!!text&&renderingVR;if(banBoard.m.visible){const me=head.clone().add(rig.position);banBoard.m.position.copy(V(0,0,-1.3).applyQuaternion(headQ).add(me));banBoard.m.lookAt(me);}
   if(renderingVR){const h=hands.find(h=>h.on&&h.src&&h.src.handedness==='left'),b=h&&h.src.gamepad&&h.src.gamepad.buttons,down=!!(b&&b[3]&&b[3].pressed);if(down&&!MOD.stick)openPhone(!MOD.open);MOD.stick=down;}
-  const out=!!MOD.role&&MOD.hammer&&!MOD.open&&!MOD.banned;myHammer.visible=out;MOD.swing=Math.max(0,MOD.swing-dt);if(!out)return;
+  const out=!!MOD.role&&MOD.hammer&&!MOD.open&&!MOD.banned;myHammer.visible=out;if(out)myHammer.fill();MOD.swing=Math.max(0,MOD.swing-dt);if(!out)return;
   if(renderingVR){const h=hands.find(h=>h.on&&h.src&&h.src.handedness==='right');myHammer.visible=!!h;if(!h)return;if(myHammer.parent!==scene)scene.add(myHammer);
     myHammer.position.copy(h.mesh.position);myHammer.quaternion.copy(h.mesh.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(V(1,0,0),-1.2));
     const tip=V(0,.38,0).applyQuaternion(myHammer.quaternion).add(myHammer.position),local=tip.clone().sub(rig.position),speed=local.distanceTo(hammerWas)/Math.max(dt,.008);hammerWas.copy(local);
@@ -1172,7 +1174,7 @@ function board(w,h,cw,ch){const c=document.createElement('canvas');c.width=cw;c.
 const note=board(1.4,.7,512,256),notice=note.m;
 const hunt={wait:0,caught:0,alive:0,path:null,next:0,shown:0,safe:0,hold:0,pos:V(),yaw:0,level:0};
 function say(big,small,time){const c=note.c;c.clearRect(0,0,512,256);c.fillStyle='rgba(8,0,6,.82)';c.fillRect(0,0,512,256);c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle='#ff3355';c.font='bold 56px system-ui';c.fillText(big,256,110,480);c.fillStyle='#fff';c.font='30px system-ui';c.fillText(small,256,180,480);note.t.needsUpdate=true;hunt.shown=time;}
-NAVS[9]={x:-32,z:-54,w:128,d:220,s:.5,pad:.1,boxes:backBoxes,start:BACK_START,lairs:[[6,-32],[-17,-20],[-3.5,0],[0,22]]};
+NAVS[9]={x:-69,z:-5,w:152,d:42,s:.5,pad:.1,boxes:backBoxes,start:BACK_START,lairs:[[-63,5],[-45,0],[-30,3],[-53,13]]};
 const isHorror=n=>n===3||n===5||n===6||n===8||n===9||n===11,clarky=n=>n===9||n===11;
 NAVS[11]={x:-1,z:-63,w:20,d:130,s:.5,pad:.1,boxes:poolBoxes,start:POOL_START,lairs:[[4,-55],[1.5,-33],[6.5,-22],[4,-45]]};
 function resetHunt(){if(!isHorror(level))return;
@@ -1736,7 +1738,7 @@ function story(title,text,goal,time){const c=storyBoard.c;c.clearRect(0,0,768,51
  const wrap=(s,y,step)=>{let line='';for(const w of s.split(' ')){if(line&&c.measureText(line+' '+w).width>700){c.fillText(line,384,y);y+=step;line=w;}else line=line?line+' '+w:w;}c.fillText(line,384,y);return y;};
  c.fillStyle='#fff';c.font='29px system-ui';wrap(text,130,41);c.fillStyle='#ffe37a';c.font='bold 31px system-ui';wrap(goal,438,40);storyBoard.t.needsUpdate=true;storyTime=time||11;}
 const CHAPTERS={11:['Level 37: The Poolrooms','The yellow halls drained into cold blue tiles, and the Captain followed you down. Three doors wait at the far end. Only the sign hidden behind one of the walls knows which is safe.','Pick the right door 5 times in a row. One mistake starts you over',14],
- 9:['The Backrooms: Captain Clark','You stepped through a door that should not be there, into yellow halls that go on and on. Captain Clark lost his ship here long ago, and now he hunts anyone who is not part of his crew.','Find a red exit door before he finds you.'],3:['Chapter 1: After Closing','You fell asleep at the old computer. You woke up inside the mall, long after closing. The tall man who guards it never lets anyone go home.','Find 3 keys, then get out the far door.'],
+ 9:['The Backrooms: Captain Clark','You stepped through a door that should not be there, into yellow halls that go on and on. Captain Clark lost his ship here long ago, and now he hunts anyone who is not part of his crew.','Find an exit door before he finds you.'],3:['Chapter 1: After Closing','You fell asleep at the old computer. You woke up inside the mall, long after closing. The tall man who guards it never lets anyone go home.','Find 3 keys, then get out the far door.'],
  5:['Chapter 2: The Desert Door','The mall door did not lead outside. It led to a desert at night. Three stolen treasures lie in the pyramids, and the dead king wants them back.','Find 1 artifact in each pyramid.'],
  6:['Chapter 3: The Long Sleep','The curse put you to sleep. You are dreaming of a street you almost remember. Your lost things are here, and something is watching you look for them.','Find 9 lost things, three in each place.'],
  8:['Chapter 4: The Sunny Line','You wake in warm grass under a perfect sky. One train can take you home. The station keeper has the key. Sunny, the smiling mascot, wants you to stay forever. It only moves when nobody is looking.','Find the keeper in the field and get the key.']};
@@ -2008,34 +2010,16 @@ backDoor.position.set(4.7,1.1,.26);backDoor.rotation.y=-Math.PI/2;roomG.add(back
 // the rooms are built here from the floor plan, so there are no gaps to see or walk through. The light is worked out once, into the corners of each square
 let backLoaded=false;
 function loadBack(){if(backLoaded)return;backLoaded=true;
- const solid=(x,z)=>x<=-32||x>=32||z<=-54||z>=56||BACK_WALLS.some(([x0,z0,x1,z1])=>x>x0&&x<x1&&z>z0&&z<z1);
- const HIGH=3,lamps=new Map();
- for(let i=-7;i<=7;i++)for(let j=-13;j<=14;j++){const x=i*4+1,z=j*4+1;if(![[0,0],[-.5,0],[.5,0],[0,-.5],[0,.5]].some(([a,b])=>solid(x+a,z+b)))lamps.set(i+','+j,[x,z]);}
- // how bright a point is: a dim glow everywhere and a pool under each lamp
- const light=(x,y,z)=>{const i=Math.round((x-1)/4),j=Math.round((z-1)/4);let v=.6;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const l=lamps.get((i+a)+','+(j+b));if(!l)continue;const k=1-Math.hypot(x-l[0],z-l[1],(HIGH-y)*.6)/6;if(k>0)v+=k*k*.55;}return Math.min(1.15,v);};
- const sheet=(file,tint)=>{const tex=new THREE.TextureLoader().load('backrooms/'+file+'.jpg');tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.anisotropy=4;
-  return{pos:[],uv:[],col:[],mat:new THREE.MeshBasicMaterial({map:tex,color:tint,vertexColors:true,side:THREE.DoubleSide})};};
- const wall=sheet('wall',0xfff0b8),floor=sheet('carpet',0xf2d890),ceil=sheet('ceiling',0xe8dcae);
- const quad=(s,pts,uvs)=>{for(const k of [0,1,2,0,2,3]){const [x,y,z]=pts[k];s.pos.push(x,y,z);s.uv.push(uvs[k][0],uvs[k][1]);const v=light(x,y,z)*(s===wall&&y<.1?.72:1);s.col.push(v,v,v);}};
- for(let x=-32;x<32;x++)for(let z=-54;z<56;z++){
-  if(solid(x+.1,z+.1)&&solid(x+.9,z+.9)&&solid(x+.5,z+.5)&&solid(x+.1,z+.9)&&solid(x+.9,z+.1))continue;
-  const flat=(s,y,size)=>quad(s,[[x,y,z],[x+1,y,z],[x+1,y,z+1],[x,y,z+1]],[[x/size,z/size],[(x+1)/size,z/size],[(x+1)/size,(z+1)/size],[x/size,(z+1)/size]]);
-  flat(floor,0,2.5);flat(ceil,HIGH,2.4);}
- // wall faces, a metre at a time, only where there is a room to see them from
- for(const [x0,z0,x1,z1] of BACK_WALLS)for(const [ax,az,bx,bz,nx,nz] of [[x0,z0,x1,z0,0,-1],[x1,z0,x1,z1,1,0],[x1,z1,x0,z1,0,1],[x0,z1,x0,z0,-1,0]]){
-  const len=Math.hypot(bx-ax,bz-az),n=Math.ceil(len-.01);
-  for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n,px=ax+(bx-ax)*a,pz=az+(bz-az)*a,qx=ax+(bx-ax)*b,qz=az+(bz-az)*b;
-   if([.1,.5,.9].every(k=>solid(px+(qx-px)*k+nx*.1,pz+(qz-pz)*k+nz*.1)))continue;
-   const u=nx?pz:px,w=nx?qz:qx;quad(wall,[[px,0,pz],[qx,0,qz],[qx,HIGH,qz],[px,HIGH,pz]],[[u/1.5,0],[w/1.5,0],[w/1.5,2],[u/1.5,2]]);}}
- for(const s of [wall,floor,ceil]){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(s.pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(s.uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(s.col,3));backG.add(new THREE.Mesh(g,s.mat));}
- const panel=new THREE.PlaneGeometry(1.2,.6).rotateX(Math.PI/2),glow=new THREE.MeshBasicMaterial({color:0xfffbe0}),all=new THREE.InstancedMesh(panel,glow,lamps.size),m4=new THREE.Matrix4();
- [...lamps.values()].forEach(([x,z],i)=>all.setMatrixAt(i,m4.makeTranslation(x,HIGH-.01,z)));all.frustumCulled=false;backG.add(all);}
+ loader.load('models/backrooms.glb',g=>{g.scene.traverse(o=>{if(!o.isMesh)return;const m=o.material,map=m.map;if(map){map.encoding=THREE.LinearEncoding;map.anisotropy=4;map.needsUpdate=true;}
+   o.material=new THREE.MeshBasicMaterial({map,color:map?0xffffff:m.color.clone().convertLinearToSRGB(),side:THREE.DoubleSide});});
+   backG.add(g.scene);},undefined,e=>{backLoaded=false;console.error('The Backrooms failed to load.',e);toast('The Backrooms failed to load');});}
 // the two ways out: [x, z, the way the door faces]
-const BACK_EXITS=[[10,-50.95,0],[29.35,-10,-Math.PI/2]];
+const BACK_EXITS=[[-50,-4.55,0],[-68.7,4,Math.PI/2]];
 {const c=document.createElement('canvas');c.width=256;c.height=384;const g=c.getContext('2d');g.fillStyle='#3a1210';g.fillRect(0,0,256,384);g.fillStyle='#150606';g.fillRect(16,90,108,294);g.fillRect(132,90,108,294);g.fillStyle='#8a8f96';g.fillRect(30,240,80,10);g.fillRect(146,240,80,10);
  g.fillStyle='#ff2a2a';g.fillRect(48,14,160,60);g.fillStyle='#fff';g.font='bold 48px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('EXIT',128,46);
  const m=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),fog:false});
- for(const [x,z,r] of BACK_EXITS){const d=new THREE.Mesh(new THREE.PlaneGeometry(1.7,2.4),m);d.position.set(x,1.2,z);d.rotation.y=r;backG.add(d);}}
+ // the first one is a door in the model; the far one is painted on
+ for(const [x,z,r] of BACK_EXITS.slice(1)){const d=new THREE.Mesh(new THREE.PlaneGeometry(1.7,2.4),m);d.position.set(x,1.2,z);d.rotation.y=r;backG.add(d);}}
 // five right doors in a row get you out. Somewhere behind a wall a sign shows which door is right. A wrong door or being caught starts you again
 const POOL={streak:0,answer:0,clock:0,dark:false,loaded:false,tinted:[],doors:[],clue:null};
 const POOL_DOORS=[['RED','#e8333f',1.4],['YELLOW','#ffd21f',4],['BLUE','#2f7dff',6.6]];
@@ -2205,7 +2189,7 @@ setInterval(()=>{for(const a of others.values()){const p=a.to,k=a.fresh?1:.4;a.f
   [p.l,p.r].forEach((v,i)=>{const h=a.hands[i];h.visible=!!v;if(v){h.position.lerp(new THREE.Vector3(...v),k);}});
    const col=p.id===NET.it?0xff2d55:p.col===undefined?-1:p.col;if(a.ape.col!==col)apeColor(a.ape,col);dress(a.ape,p.wear||[]);
    poseApe(a.ape,a.g.position.clone().add(V(0,p.e,0)),p.e,p.yaw,0,a.hands[0].visible?a.hands[0].position:null,a.hands[1].visible?a.hands[1].position:null);
-   if(p.hammer){if(!a.ham){a.ham=makeHammer();scene.add(a.ham);}if(a.hands[1].visible)a.ham.position.copy(a.hands[1].position);else a.ham.position.set(.34,p.e*.35,-.12).applyAxisAngle(UP,p.yaw).add(a.g.position);a.ham.rotation.set(0,p.yaw,0);}else if(a.ham){scene.remove(a.ham);a.ham=null;}}
+   if(p.hammer){if(!a.ham){a.ham=makeHammer();a.ham.fill();scene.add(a.ham);}if(a.hands[1].visible)a.ham.position.copy(a.hands[1].position);else a.ham.position.set(.34,p.e*.35,-.12).applyAxisAngle(UP,p.yaw).add(a.g.position);a.ham.rotation.set(0,p.yaw,0);}else if(a.ham){scene.remove(a.ham);a.ham=null;}}
  tagEl.textContent=online?'Players online: '+online:'Connecting to other players…';},33);
 connect();})();
 </script></body></html>
