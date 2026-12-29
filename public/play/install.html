@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Frutiger Aero VR</title><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest">
+<style>body{margin:0;min-height:100vh;font:17px/1.5 system-ui,sans-serif;color:#08324a;background:linear-gradient(#5bb8f5,#d9f3ff 55%,#a9e27a)}main{max-width:440px;margin:0 auto;padding:32px 16px;text-align:center}
+.card{background:rgba(255,255,255,.75);border:1px solid #fff;border-radius:20px;padding:24px;box-shadow:0 10px 30px rgba(0,60,100,.2)}img{width:96px;height:96px;border-radius:22px}
+a.b{display:block;margin:12px 0;padding:14px;border-radius:999px;font-weight:700;text-decoration:none;color:#fff;background:linear-gradient(#4fd36b,#1c8a2c)}a.p{background:linear-gradient(#46b4ff,#0a6cc4)}
+small,details{font-size:13px}details{margin-top:16px;text-align:left}</style></head><body><main><div class="card">
+<img src="icon.png" alt=""><h1>Download Frutiger Aero VR</h1>
+<a class="b" id="get" href="#" hidden>Install the game</a>
+<p id="how"><b>Chromebook or PC:</b> in Chrome, open the &#8942; menu, then "Cast, save, and share", then "Install page as app".<br><br>
+<b>Android:</b> open the &#8942; menu and tap "Add to Home screen", then "Install".<br><br>
+<b>iPhone or iPad:</b> tap Share, then "Add to Home Screen".</p>
+<a class="b p" href="./">Play now</a>
+<small>The downloaded game updates by itself when you reopen it. It needs internet.</small>
+</div></main>
+<script>
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+let ask=null;const b=document.getElementById('get'),how=document.getElementById('how');
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;b.hidden=false;});
+b.onclick=e=>{e.preventDefault();if(ask){ask.prompt();ask=null;b.hidden=true;}};
+addEventListener('appinstalled',()=>{b.hidden=true;how.textContent='Installed! Look for Frutiger Aero VR in your apps.';});
+</script></body></html>
