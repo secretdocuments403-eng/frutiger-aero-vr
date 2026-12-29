@@ -815,11 +815,16 @@ addEventListener('keydown',e=>{if(!playing)return;if(e.code==='Digit2')goLevel(2
 // only a ray that hits the computer screen starts the game
 const ray=new THREE.Raycaster(),hits=()=>{menu.updateMatrixWorld();return ray.intersectObject(label).length>0;};
 const pc2=document.createElement('canvas');pc2.width=640;pc2.height=480;const ptex=new THREE.CanvasTexture(pc2);
-const panel=new THREE.Mesh(new THREE.PlaneGeometry(1,.75),new THREE.MeshBasicMaterial({map:ptex,depthTest:false,transparent:true}));panel.renderOrder=20;panel.visible=false;scene.add(panel);
+const panel=new THREE.Mesh(new THREE.PlaneGeometry(1,.75),new THREE.MeshBasicMaterial({map:ptex,depthTest:false,transparent:true,toneMapped:false}));panel.renderOrder=20;panel.visible=false;scene.add(panel);
 let btns=[];
+// the panel is one canvas; the shop needs a wider one than the small menus
+function panelSize(w,h){if(pc2.width!==w||pc2.height!==h){pc2.width=w;pc2.height=h;ptex.dispose();}
+ const vr=R.xr.isPresenting,wide=w>640?(vr?1.45:1.85):1,fit=vr?wide:Math.min(wide,1.45*cam.aspect);panel.scale.set(fit,fit*(h/w)/.75,1);}
+function showPanel(){ptex.needsUpdate=true;if(!panel.visible){const y=R.xr.isPresenting?new THREE.Euler().setFromQuaternion(headQ,'YXZ').y:yaw,h0=head.clone().add(rig.position);
+  panel.position.set(h0.x-Math.sin(y),h0.y-.1,h0.z-Math.cos(y));panel.lookAt(h0);pitch=0;panel.visible=true;}}
 // a rounded box path
 function rr(c,x,y,w,h,r){r=Math.min(r,w/2,h/2);c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
-function openPanel(title,list,cols=1){const c=pc2.getContext('2d');c.fillStyle='#0d3550';c.fillRect(0,0,640,480);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';
+function openPanel(title,list,cols=1){panelSize(640,480);const c=pc2.getContext('2d');c.fillStyle='#0d3550';c.fillRect(0,0,640,480);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';
  c.font='bold 34px Game,system-ui';c.fillText(title,320,40);const rows=Math.ceil(list.length/cols),w=600/cols,h=Math.min(90,390/rows);
  btns=list.map(([t,fn,col],i)=>{const b={x:20+(i%cols)*w+5,y:80+Math.floor(i/cols)*h+5,w:w-10,h:h-10,fn};c.fillStyle='#061a2a';c.beginPath();rr(c,b.x,b.y+6,b.w,b.h,16);c.fill();c.fillStyle=col||'#1f8fd6';c.beginPath();rr(c,b.x,b.y,b.w,b.h,16);c.fill();c.lineWidth=4;c.strokeStyle='#061a2a';c.stroke();c.fillStyle='rgba(255,255,255,.18)';c.beginPath();rr(c,b.x+8,b.y+6,b.w-16,b.h*.28,8);c.fill();c.font='bold '+(cols>2?26:30)+'px Game,system-ui';c.lineWidth=5;c.strokeStyle='rgba(0,20,40,.75)';c.strokeText(t,b.x+b.w/2,b.y+b.h/2,b.w-10);c.fillStyle='#fff';c.fillText(t,b.x+b.w/2,b.y+b.h/2,b.w-10);return b;});
  ptex.needsUpdate=true;
@@ -828,7 +833,7 @@ function openPanel(title,list,cols=1){const c=pc2.getContext('2d');c.fillStyle='
 const close=()=>{panel.visible=false;};
 function start(n){level=n;score=0;best=0;it=0;cool=3;show(false);}
 const singleMenu=()=>openPanel('Choose a level',[['Level 1: Waiting room',()=>start(1)],['Level 2: Pizzeria',()=>start(2)],['Back',close]]);
-function press(){const u=ray.intersectObject(panel)[0];if(!u)return false;const x=u.uv.x*640,y=(1-u.uv.y)*480,b=btns.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);if(b)b.fn();return true;}
+function press(){const u=ray.intersectObject(panel)[0];if(!u)return false;const x=u.uv.x*pc2.width,y=(1-u.uv.y)*pc2.height,b=btns.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);if(b)b.fn();return true;}
 const horrorMenu=()=>openPanel('Horror',[['1. Escape the mall',()=>start(3)],
  [reached>1?'2. Egypt pyramids':'2. LOCKED: escape the mall',()=>reached>1?start(5):horrorMenu()],
  [reached>2?'3. Dream neighbourhood':'3. LOCKED: beat Egypt',()=>reached>2?start(6):horrorMenu()],['4. The Sunny Line',()=>start(8)],['Back',close]]);
@@ -988,14 +993,69 @@ function settingsPanel(){openPanel('Settings · '+STYLE.coins+' coins',[['Colour
   ['Turning: '+STYLE.turn+'°',()=>{STYLE.turn=STYLE.turn===45?30:STYLE.turn===30?90:45;GT.snap=STYLE.turn*Math.PI/180;save_('aeroTurn',STYLE.turn);settingsPanel();}],
   ['Graphics: '+(high?'HIGH':'FAST'),()=>{setQuality(!high);settingsPanel();}],
   ['Lobby music: '+(STYLE.music?'ON':'OFF'),()=>{STYLE.music=!STYLE.music;save_('aeroMusic',STYLE.music);if(gain)gain.gain.value=STYLE.music&&!playing?.6:0;settingsPanel();}],
-  ['Microphone: '+(VOICE.on?'ON':'OFF'),()=>{toggleMic();settingsPanel();}],['Change name',()=>namePanel('')],['Close',close]],2);}
+  ['Microphone: '+(VOICE.on?'ON':'OFF'),()=>{toggleMic();settingsPanel();}],['Change name',()=>namePanel('')],['My stuff',stuffPanel],['Close',close]],2);}
 // ---- shops ----
 function wearItem(item){const i=STYLE.wear.indexOf(item.id);if(i>=0)STYLE.wear.splice(i,1);else{STYLE.wear=STYLE.wear.filter(id=>{const o=COSMETICS.find(c=>c.id===id);return o&&(o.slot||'hat')!==(item.slot||'hat');});STYLE.wear.push(item.id);}save_('aeroWorn',STYLE.wear);drawStyle();}
 function buy(item){if(!STYLE.owned.includes(item.id)){if(STYLE.coins<item.price){toast('You need more coins');return;}STYLE.coins-=item.price;STYLE.owned.push(item.id);save_('aeroCoins',STYLE.coins);save_('aeroOwned',STYLE.owned);toast(item.name+' is yours!');}wearItem(item);}
-function shopPanel(shop,page=0){const all=COSMETICS.filter(c=>c.shop===shop),pages=Math.ceil(all.length/12),n=(page+pages)%pages;
-  const list=all.slice(n*12,n*12+12).map(c=>[STYLE.wear.includes(c.id)?'✔ '+c.name:STYLE.owned.includes(c.id)?c.name+' (yours)':c.name+' '+c.price,()=>{buy(c);shopPanel(shop,n);},STYLE.wear.includes(c.id)?'#2f9e4c':STYLE.owned.includes(c.id)?'#7a4fd0':undefined]);
-  if(pages>1){while(list.length%3)list.push(['',()=>{},'#0d3550']);list.push(['< Back',()=>shopPanel(shop,n-1),'#44667a'],['Close',close,'#44667a'],['Next >',()=>shopPanel(shop,n+1),'#44667a']);}else list.push(['Close',close,'#44667a']);
-  openPanel(shop+' '+(n+1)+'/'+pages+' · '+STYLE.coins+' coins',list,3);}
+// the shop and My stuff: pick an item to see what it would replace, then press the big button
+const SHOP={tab:'shop',shop:'HATS',page:0,pick:null};
+const SLOTS=[['hat','Head'],['face','Face'],['ear','Ears'],['shirt','Shirt'],['pin','Pin'],['neck','Neck'],['balloon','Balloon'],['back','Back']];
+const slotOf=c=>c.slot||'hat',slotName=c=>SLOTS.find(s=>s[0]===slotOf(c))[1],worn=slot=>COSMETICS.find(c=>STYLE.wear.includes(c.id)&&slotOf(c)===slot);
+const rarity=c=>c.price<=200?['Common','#4a6273']:c.price<=400?['Rare','#1d5fbf']:c.price<=700?['Epic','#8a2fb8']:['Legendary','#8f5200'];
+const art={};
+function itemArt(id){let i=art[id];if(!i){i=art[id]=new Image();i.onload=()=>{if(panel.visible&&pc2.width===1200)drawShop();};i.src='shop-art/'+id+'.png';}return i.complete&&i.naturalWidth?i:null;}
+function shopPanel(shop,page=0){Object.assign(SHOP,{tab:'shop',shop,page,pick:null});drawShop();}
+function stuffPanel(){Object.assign(SHOP,{tab:'mine',page:0,pick:null});drawShop();}
+function drawShop(){panelSize(1200,720);const c=pc2.getContext('2d');btns=[];
+ const box=(x,y,w,h,fill,line,width=5,dash)=>{c.beginPath();rr(c,x,y,w,h,18);if(fill){c.fillStyle=fill;c.fill();}if(line){c.lineWidth=width;c.strokeStyle=line;c.setLineDash(dash?[14,10]:[]);c.stroke();c.setLineDash([]);}};
+ const say_=(t,x,y,size,color,max,align='center')=>{c.font='bold '+size+'px Game,system-ui';c.fillStyle=color;c.textAlign=align;c.textBaseline='middle';c.fillText(t,x,y,max);};
+ const hit=(x,y,w,h,fn)=>btns.push({x,y,w,h,fn:()=>{fn();}});
+ const button=(x,y,w,h,text,fill,fn,size=26)=>{box(x,y,w,h,fill);say_(text,x+w/2,y+h/2+1,size,'#fff',w-12);if(fn)hit(x,y,w,h,fn);};
+ const pic=(id,x,y,s)=>{const i=itemArt(id);if(i)c.drawImage(i,x,y,s,s);};
+ const redraw=o=>{Object.assign(SHOP,o);drawShop();};
+ c.clearRect(0,0,1200,720);box(0,0,1200,720,'#eaf8ff');c.save();c.beginPath();rr(c,0,0,1200,720,18);c.clip();c.fillStyle='#0b5f8f';c.fillRect(0,0,1200,92);c.restore();
+ const mine=SHOP.tab==='mine',title=mine?'My stuff':SHOP.shop==='HATS'?'Hat shop':SHOP.shop[0]+SHOP.shop.slice(1).toLowerCase()+' shop';
+ say_(title,32,48,44,'#fff',330,'left');
+ [['Shop',!mine,()=>redraw({tab:'shop',page:0,pick:null})],['My stuff',mine,()=>redraw({tab:'mine',page:0,pick:null})]].forEach(([t,on,fn],i)=>{const x=390+i*180;box(x,18,165,56,on?'#fff':'#084a70');say_(t,x+82,47,28,on?'#0b3550':'#fff');hit(x,18,165,56,fn);});
+ box(850,18,240,56,'#062c44');c.fillStyle='#ffd23a';c.beginPath();c.arc(882,46,18,0,7);c.fill();c.fillStyle='#b98900';c.beginPath();c.arc(882,46,10,0,7);c.fill();say_(STYLE.coins+' coins',912,47,28,'#fff',165,'left');
+ button(1112,18,64,56,'✕','#e8486a',close,34);
+ const pick=SHOP.pick&&COSMETICS.find(o=>o.id===SHOP.pick);
+ if(!mine){
+  // shop counters along the top
+  ['HATS','FACE','BODY','SPECIAL'].forEach((s,i)=>{const x=24+i*202;box(x,104,190,48,s===SHOP.shop?'#0b5f8f':'#cfe6f3');say_(s[0]+s.slice(1).toLowerCase(),x+95,129,24,s===SHOP.shop?'#fff':'#0b3550');hit(x,104,190,48,()=>redraw({shop:s,page:0,pick:null}));});
+  const all=COSMETICS.filter(o=>o.shop===SHOP.shop),pages=Math.ceil(all.length/8),n=(SHOP.page+pages)%pages,list=all.slice(n*8,n*8+8);SHOP.page=n;
+  const item=pick||list[0];
+  list.forEach((o,i)=>{const x=24+(i%4)*202,y=164+Math.floor(i/4)*240,w=190,has=STYLE.owned.includes(o.id),on=STYLE.wear.includes(o.id),poor=!has&&STYLE.coins<o.price,[rn,rc]=rarity(o);
+   box(x,y,w,230,o===item?'#fff6e0':poor?'#dfe7ec':'#fff',o===item?'#ff9d00':on?'#1f9d55':'#c8dce8');
+   say_(rn,x+w/2,y+22,20,rc);pic(o.id,x+35,y+34,120);say_(o.name,x+w/2,y+170,23,'#0b3550',w-14);
+   button(x+10,y+188,w-20,34,on?'Wearing':has?'Owned':poor?'🔒 Need '+(o.price-STYLE.coins):o.price+' coins',on?'#1f7a43':has?'#6b3fc4':poor?'#4a5a66':'#0b5f8f',null,21);
+   hit(x,y,w,230,()=>redraw({pick:o.id}));});
+  if(pages>1){button(232,650,150,52,'< Back','#44667a',()=>redraw({page:n-1,pick:null}));say_((n+1)+' / '+pages,430,677,24,'#4a6273',88);button(478,650,150,52,'Next >','#44667a',()=>redraw({page:n+1,pick:null}));}
+  // the item you picked, next to what you have on now
+  const o=item,x=840,has=STYLE.owned.includes(o.id),on=STYLE.wear.includes(o.id),now=worn(slotOf(o)),[rn,rc]=rarity(o);
+  box(x,104,336,598,'#fff');say_(o.name,x+168,140,34,'#0b3550',310);say_(rn+' · '+slotName(o),x+168,178,22,rc);
+  [['On now',now,'#eaf2f7',x+14],['New',o,'#fff1cc',x+174]].forEach(([t,it,fill,px])=>{box(px,204,148,200,fill);say_(t,px+74,228,20,'#4a6273');if(it){pic(it.id,px+19,246,110);say_(it.name,px+74,380,19,'#0b3550',136);}else say_('Nothing',px+74,305,22,'#6b8799');});
+  if(now&&now!==o)say_(now.name+' stays in My stuff',x+168,440,21,'#0b3550',310);
+  if(!has&&STYLE.coins>=o.price)say_('Coins after buying: '+(STYLE.coins-o.price),x+168,478,23,'#0b3550',310);
+  const poor=!has&&STYLE.coins<o.price;
+  button(x+18,610,300,72,on?'Take off':has?'Wear it':poor?'Need '+(o.price-STYLE.coins)+' more':'Buy and wear · '+o.price,on?'#44667a':poor?'#8a98a3':'#1f7a43',poor?null:()=>{buy(o);redraw({pick:o.id});},28);
+ }else{
+  say_('What you\'re wearing',32,128,28,'#0b3550',500,'left');
+  SLOTS.forEach(([slot,label],i)=>{const x=24+i*145,w=137,o=worn(slot);box(x,152,w,196,o?(o===pick?'#fff6e0':'#fff'):'#eaf8ff',o&&o===pick?'#ff9d00':o?'#c8dce8':'#9fbdd0',5,!o);say_(label,x+w/2,176,20,'#4a6273');
+   if(o){pic(o.id,x+18,194,100);say_(o.name,x+w/2,322,19,'#0b3550',w-10);hit(x,152,w,196,()=>redraw({pick:o.id}));}else{say_('+',x+w/2,244,54,'#6b8799');say_('Empty',x+w/2,322,20,'#4a6273');}});
+  const rest=COSMETICS.filter(o=>STYLE.owned.includes(o.id)&&!STYLE.wear.includes(o.id)),pages=Math.max(1,Math.ceil(rest.length/8)),n=(SHOP.page+pages)%pages;SHOP.page=n;
+  say_('Owned, not wearing',32,384,28,'#0b3550',500,'left');
+  if(!rest.length)say_(STYLE.owned.length?'You\'re wearing everything you own.':'Nothing yet. Buy something in the Shop.',32,436,24,'#4a6273',760,'left');
+  rest.slice(n*8,n*8+8).forEach((o,i)=>{const x=24+(i%4)*202,y=404+Math.floor(i/4)*142,w=190;box(x,y,w,132,o===pick?'#fff6e0':'#fff',o===pick?'#ff9d00':'#c8dce8');pic(o.id,x+55,y+8,80);say_(o.name,x+w/2,y+108,21,'#0b3550',w-12);hit(x,y,w,132,()=>redraw({pick:o.id}));});
+  if(pages>1){button(232,692-2,150,26,'< Back','#44667a',()=>redraw({page:n-1,pick:null}),18);button(478,690,150,26,'Next >','#44667a',()=>redraw({page:n+1,pick:null}),18);}
+  const x=840;box(x,370,336,332,'#fff');
+  if(!pick)say_('Tap an item',x+168,536,28,'#4a6273');
+  else{const on=STYLE.wear.includes(pick.id),now=worn(slotOf(pick));
+   say_(on?pick.name:now?pick.name+' replaces':'Put on '+pick.name,x+168,404,26,'#0b3550',310);if(!on&&now)say_(now.name,x+168,436,26,'#0b3550',310);
+   if(!on&&now){pic(now.id,x+30,462,100);say_('➜',x+168,512,44,'#0b5f8f');pic(pick.id,x+206,462,100);}else pic(pick.id,x+108,450,120);
+   button(x+18,606,300,72,on?'Take off':'Wear it',on?'#44667a':'#1f7a43',()=>{wearItem(pick);redraw({});},30);}
+ }
+ showPanel();}
 // ---- the city ----
 const cityG=new THREE.Group();scene.add(cityG);const cityBoxes=[new THREE.Box3(V(-31,-2,-31),V(31,0,31))],cityClicks=[];
 {const pat=(draw,rx,ry)=>{const c=document.createElement('canvas');c.width=c.height=256;draw(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=4;return new THREE.MeshLambertMaterial({map:t});};
@@ -1313,7 +1373,7 @@ function sideWalls(){const s=NAV.s||1,g=new Uint8Array(NAV.w*NAV.d);for(const b 
   if(crosses(b,cx,cz,cx+s,cz,.05))g[z*NAV.w+x]|=1;if(crosses(b,cx,cz,cx,cz+s,.05))g[z*NAV.w+x]|=2;}}return g;}
 function walled(c,n){const e=NAV.sides;if(!e)return false;const a=Math.min(c,n);return!!(e[a]&(Math.abs(c-n)===1?1:2));}
 function sees(a,b){return!tall.some(w=>crosses(w,a.x,a.z,b.x,b.z,0));}
-function board(w,h,cw,ch){const c=document.createElement('canvas');c.width=cw;c.height=ch;const t=new THREE.CanvasTexture(c),m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true,depthTest:false}));m.renderOrder=30;m.visible=false;scene.add(m);return{c:c.getContext('2d'),t,m};}
+function board(w,h,cw,ch){const c=document.createElement('canvas');c.width=cw;c.height=ch;const t=new THREE.CanvasTexture(c),m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true,depthTest:false,toneMapped:false}));m.renderOrder=30;m.visible=false;scene.add(m);return{c:c.getContext('2d'),t,m};}
 const note=board(1.4,.7,512,256),notice=note.m;
 const hunt={wait:0,caught:0,alive:0,path:null,next:0,shown:0,safe:0,hold:0,pos:V(),yaw:0,level:0};
 function say(big,small,time){const c=note.c;c.clearRect(0,0,512,256);c.fillStyle='rgba(8,0,6,.82)';c.fillRect(0,0,512,256);c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle='#ff3355';c.font='bold 56px Game,system-ui';c.fillText(big,256,110,480);c.fillStyle='#fff';c.font='30px Game,system-ui';c.fillText(small,256,180,480);note.t.needsUpdate=true;hunt.shown=time;}
@@ -1430,7 +1490,7 @@ function hudStep(dt){toastTime-=dt;
  if(toastTime<=0&&toasts.length){const c=hud.c,t=toasts.shift();c.clearRect(0,0,1024,128);c.fillStyle='rgba(6,20,40,.82)';c.fillRect(0,0,1024,128);c.fillStyle='#ffe37a';c.textAlign='center';c.textBaseline='middle';c.font='bold 48px Game,system-ui';c.fillText(t,512,66,990);hud.t.needsUpdate=true;toastTime=3;}
  hud.m.visible=toastTime>0;if(!hud.m.visible)return;
  const me=head.clone().add(rig.position),f=V(0,0,-1).applyQuaternion(renderingVR?headQ:cam.quaternion);
- hud.m.position.copy(me).addScaledVector(f,1.3);hud.m.position.y+=.38;hud.m.lookAt(me);}
+ hud.m.position.copy(me).addScaledVector(f,1.3);hud.m.position.y+=panel.visible&&pc2.width===1200?.62:.38;hud.m.lookAt(me);}
 // keys in the mall and artifacts in the pyramids
 const items=new THREE.Group();scene.add(items);
 const gold=new THREE.MeshStandardMaterial({color:0xffc832,emissive:0x6a4400,metalness:.85,roughness:.28}),blue=new THREE.MeshStandardMaterial({color:0x1fb8d8,emissive:0x0a4a66,metalness:.6,roughness:.2});
