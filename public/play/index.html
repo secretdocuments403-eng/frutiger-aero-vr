@@ -753,7 +753,7 @@ const clark=new THREE.Group();monster.add(clark);clark.scale.setScalar(.62);clar
 let clarkRig=null;
 new THREE.GLTFLoader().load('monster/clark.glb',g=>{const m=g.scene,bones={},made=new Map();
  m.traverse(o=>{if(o.isBone)bones[o.name]=o;if(!o.isMesh)return;o.frustumCulled=false;const s=o.material;
-  if(!made.has(s))made.set(s,new THREE.MeshLambertMaterial({map:s.map,color:s.map?0xffffff:s.color,emissive:0x555555,emissiveMap:s.map,alphaTest:s.alphaTest||(s.transparent?.3:0),side:s.side,skinning:true}));o.material=made.get(s);});
+  if(!made.has(s))made.set(s,new THREE.MeshLambertMaterial({map:s.map,color:s.map?0xffffff:s.color,emissive:0x8a8a8a,emissiveMap:s.map,alphaTest:s.alphaTest||(s.transparent?.3:0),side:s.side,skinning:true}));o.material=made.get(s);});
  clark.add(m);const mixer=new THREE.AnimationMixer(m),clips={};
  for(const c of g.animations){c.tracks=c.tracks.filter(k=>!k.name.endsWith('.scale'));clips[c.name]=mixer.clipAction(c);clips[c.name].play();clips[c.name].setEffectiveWeight(c.name==='Idle'?1:0);}
  const find=n=>{const k=Object.keys(bones).find(k=>k.startsWith(n));return k?bones[k]:null;};
@@ -763,6 +763,12 @@ new THREE.GLTFLoader().load('monster/clark.glb',g=>{const m=g.scene,bones={},mad
 const clarkQ=new THREE.Quaternion(),clarkP=new THREE.Quaternion(),clarkB=new THREE.Quaternion(),clarkAxis=V();
 function bend(bone,axis,angle){if(!bone||!angle)return;clark.getWorldQuaternion(clarkB);clarkAxis.set(axis==='x'?1:0,axis==='y'?1:0,axis==='z'?1:0).applyQuaternion(clarkB);
  bone.parent.getWorldQuaternion(clarkP);clarkQ.setFromAxisAngle(clarkAxis,angle);bone.quaternion.premultiply(clarkP.clone().invert().multiply(clarkQ).multiply(clarkP));}
+// swing a bone so the line to its child points (x sideways, y up, z forward), by the amount w
+const aimA=V(),aimB=V(),aimQ=new THREE.Quaternion();
+function armAim(bone,child,x,y,z,w){if(!bone||!child||w<.01)return;bone.updateWorldMatrix(true,true);
+ bone.getWorldPosition(aimA);child.getWorldPosition(aimB).sub(aimA).normalize();clark.getWorldQuaternion(clarkB);aimA.set(x,y,z).normalize().applyQuaternion(clarkB);
+ aimQ.setFromUnitVectors(aimB,aimA);clarkQ.identity().slerp(aimQ,Math.min(1,w));
+ bone.parent.getWorldQuaternion(clarkP);bone.quaternion.premultiply(clarkP.clone().invert().multiply(clarkQ).multiply(clarkP));}
 // mode: 'idle' waiting, 'stalk' coming for you, 'stare' while you look at him, 'grab' when he has you
 function clarkStep(dt,mode){const c=clarkRig;if(!c)return;c.t+=dt;const T=c.t,w=c.w;
  for(const k in w)w[k]+=((mode===k?1:0)-w[k])*Math.min(1,dt*(k==='grab'?14:5));
@@ -780,12 +786,17 @@ function clarkStep(dt,mode){const c=clarkRig;if(!c)return;c.t+=dt;const T=c.t,w=
  // stalking: hunched over, both arms reaching out and clawing, one then the other
  const s=w.stalk,st=w.stare,g=w.grab;
  bend(p.spine,'x',.28*s+.06*st+.22*g);bend(p.chest,'x',.2*s+.18*g);bend(p.chest,'y',.12*sway*s);
- bend(p.neck,'x',-.28*s-.22*g);
+ bend(p.neck,'x',-.28*s-.22*g);bend(p.head,'x',-.22*s);
  bend(p.head,'z',c.tilt*(.55*s+1.1*st)+jerk*(.08*st+.35*g));bend(p.head,'y',jerk*.45*g+.1*sway*s);
- bend(p.armR,'x',-(1.1+.3*claw)*s-1.45*st*(c.tilt>0?1:0)-(2.1-.5*Math.abs(Math.sin(T*11)))*g);
- bend(p.armL,'x',-(1.1-.3*claw)*s-1.45*st*(c.tilt>0?0:1)-(2.1-.5*Math.abs(Math.sin(T*11)))*g);
- bend(p.armR,'z',-.2*s-.5*g*Math.max(0,Math.sin(T*6)));bend(p.armL,'z',.2*s+.5*g*Math.max(0,Math.sin(T*6)));
- bend(p.elbowR,'x',-(.35+.25*claw)*s-.5*g);bend(p.elbowL,'x',-(.35-.25*claw)*s-.5*g);
+ const grabAmt=Math.min(1,g),point=c.tilt>0;
+ for(const [side,up,low_,hand] of [[-1,p.armR,p.elbowR,p.handR],[1,p.armL,p.elbowL,p.handL]]){
+  const beat=claw*side,out=side*(.18+.08*beat);
+  // chasing: both arms straight out at you, pawing up and down
+  armAim(up,low_,out,-.25+.16*beat,1,s);armAim(low_,hand,out*.3,.02+.28*beat,1,s);
+  // watched: one arm comes up and points
+  if((side>0)===point){armAim(up,low_,side*.15,.02,1,st);armAim(low_,hand,0,.08,1,st);}
+  // caught: claws up beside your face
+  armAim(up,low_,side*(.75+.15*Math.sin(T*6)),.1,.8,grabAmt);armAim(low_,hand,-side*.1,.75+.2*Math.sin(T*11),.75,grabAmt);}
  bend(p.handR,'x',.4*claw*s+.5*jerk*g);bend(p.handL,'x',-.4*claw*s-.5*jerk*g);
  bend(p.jaw,'x',.5*g);
  // while you watch he shudders on the spot
@@ -914,7 +925,7 @@ function prowl(dt,me,view){const p=hunt.pos;
   // never cut a corner through a wall: go to the middle of this square first
   if(tall.some(w=>crosses(w,p.x,p.z,tx,tz,.05))){tx=cellX(c);tz=cellZ(c);}}
  const mx=tx-p.x,mz=tz-p.z,len=Math.hypot(mx,mz);if(len>.01){const step=Math.min(len,speed*dt);p.x+=mx/len*step;p.z+=mz/len*step;}
- hunt.yaw=Math.atan2(prey.x-p.x,prey.z-p.z);}
+ hunt.yaw=level===9&&len>.05&&!sees(p,prey)?Math.atan2(mx,mz):Math.atan2(prey.x-p.x,prey.z-p.z);}
 // each horror level has its own song: it starts when you go in and cuts out when you are caught
 const TUNES={3:{url:'music/mall.mp3',loud:.55},5:{url:'music/egypt.mp3',loud:1.3},6:{url:'music/dream.mp3',loud:.5}};
 let tune=null;
