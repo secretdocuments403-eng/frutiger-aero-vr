@@ -44,7 +44,8 @@ function command(c,m){const now=Date.now();
   if(m.devices&&boss){const online=new Set([...clients].filter(o=>now-o.seen<5000).map(o=>o.dev));
     return tell(c,{devices:[...seen].filter(([d])=>d!==c.dev).slice(-200).map(([d,v])=>({dev:d,name:v.name,kind:v.kind,last:v.last,online:online.has(d),role:v.owner?'owner':assigned.get(d)||''}))});}
   if(m.set&&boss){const {dev,role}=m.set,v=seen.get(dev),had=assigned.get(dev)||'';
-    if(typeof dev!=='string'||!/^[0-9a-f]{24}$/.test(dev)||dev===c.dev||v&&v.owner||!['','mod','coowner'].includes(role))return;
+    if(typeof dev!=='string'||!/^[0-9a-f]{24}$/.test(dev)||dev===c.dev||!['','mod','coowner'].includes(role))return;
+    if(v&&v.owner)return tell(c,{note:v.name+' is an owner already'});
     // only the owner can make or unmake a co-owner
     if(c.role!=='owner'&&(role==='coowner'||had==='coowner'))return;
     assign(dev,role);return tell(c,{note:(v?v.name:'That device')+(role==='mod'?' is now a moderator':role?' is now a co-owner':' has no role now')});}
