@@ -19,7 +19,7 @@ const num=v=>Number.isFinite(v)&&Math.abs(v)<400;
 const vec=v=>Array.isArray(v)&&v.length===3&&v.every(num)?v:null;
 const clean=v=>String(v||'').replace(/[^A-Za-z0-9 _-]/g,'').trim().slice(0,12);
 // shared game state for each level: who is "it", what has been found, and the one monster
-const rooms={};for(const n of [0,1,2,3,4,5,6,7,8,9])rooms[n]={start:0,it:0,cool:0,got:[],seed:1+Math.floor(Math.random()*1e6),mon:null,empty:0,done:0};
+const rooms={};for(const n of [0,1,2,3,4,5,6,7,8,9,10])rooms[n]={start:0,it:0,cool:0,got:[],seed:1+Math.floor(Math.random()*1e6),mon:null,empty:0,done:0};
 const things={8:['the key','the signal','pump 1','pump 2','pump 3','the lever','the way home'],3:['a golden key','a golden key','a golden key'],5:['the Golden Ankh','the Eye of Horus','the Sacred Scarab'],
   6:[...Array(3).fill('a street fuse'),...Array(3).fill('a tiny house key'),...Array(3).fill('a flower eye')]};
 const events=[];let eventId=0;
@@ -34,7 +34,8 @@ function onText(c,text){let m;try{m=JSON.parse(text);}catch{return;}
     if(to&&to!==c&&c.state&&to.state&&to.state.room===c.state.room&&d&&typeof d==='object')send(to.sock,JSON.stringify({sig:{from:c.id,data:{sdp:d.sdp,ice:d.ice}}}));return;}
   if(!m||!(m.room in rooms)||!vec(m.h)||!num(m.yaw))return;
   c.name=clean(m.name);
-  c.state={id:c.id,name:nameOf(c),room:m.room,h:m.h,yaw:m.yaw,e:num(m.e)?m.e:1.6,l:vec(m.l),r:vec(m.r),voice:!!m.voice};c.seen=Date.now();
+  c.state={id:c.id,name:nameOf(c),room:m.room,h:m.h,yaw:m.yaw,e:num(m.e)?m.e:1.6,l:vec(m.l),r:vec(m.r),voice:!!m.voice,
+    col:Number.isInteger(m.col)&&m.col>=0&&m.col<=0xffffff?m.col:-1,wear:Array.isArray(m.wear)?m.wear.slice(0,4).map(clean).filter(Boolean):[]};c.seen=Date.now();
   const room=rooms[m.room];
   // the hidden chess pieces: tell everyone once when a player finds one
   for(const piece of ['queen','king'])if(Array.isArray(m.pieces)&&m.pieces.includes(piece)&&!c.pieces.has(piece)){c.pieces.add(piece);announce(0,nameOf(c)+' found the secret '+piece+'!');}
