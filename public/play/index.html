@@ -204,6 +204,35 @@ const trails=[[[2,14],[0,-2],[-7,-20],[-2,-40],[16,-56],[26,-74],[22,-92]],[[-92
 const trailPoints=trails.flatMap(t=>t.getSpacedPoints(160));
 const HILLS=[[-34,6,17,6],[36,10,19,7],[-56,-52,22,9],[52,-66,24,8],[-28,-72,16,5],[10,46,26,8],[-62,34,22,7],[66,32,20,6],[34,-12,11,3],[-22,-6,9,2.2],[0,-88,14,3]];
 const POND=[-24,-42,10];
+// real-looking water: small waves bend the light, and it mirrors more the flatter you look along it
+const WATER={t:{value:0}};
+const WAVES=`uniform float time;
+vec2 waves(vec2 p){vec2 g=vec2(0.0);
+ for(int i=0;i<5;i++){float f=float(i),a=f*2.399+0.6,k=1.3+f*1.15;vec2 d=vec2(cos(a),sin(a));g+=d*cos(dot(d,p)*k+time*(1.1+f*0.37))/(1.0+f*0.45);}
+ return g;}`;
+function ripple(color,o={}){const m=new THREE.MeshPhongMaterial(Object.assign({color,specular:0xffffff,shininess:260,transparent:true,opacity:.82},o));
+ m.onBeforeCompile=s=>{s.uniforms.time=WATER.t;
+  s.vertexShader='varying vec3 vWater;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vWater=(modelMatrix*vec4(transformed,1.0)).xyz;');
+  s.fragmentShader='varying vec3 vWater;\n'+WAVES+'\n'+s.fragmentShader
+   .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n vec2 wg=waves(vWater.xz)*0.13;\n normal=normalize(normal+(viewMatrix*vec4(-wg.x,0.0,-wg.y,0.0)).xyz);')
+   .replace('#include <envmap_fragment>',`float fres=pow(1.0-clamp(dot(normal,normalize(vViewPosition)),0.0,1.0),3.0);
+ #ifdef USE_ENVMAP
+  vec3 rdir=inverseTransformDirection(reflect(normalize(-vViewPosition),normal),viewMatrix);
+  outgoingLight=mix(outgoingLight,textureCube(envMap,vec3(flipEnvMap*rdir.x,rdir.yz)).rgb,0.12+0.7*fres);
+ #endif
+  diffuseColor.a=clamp(diffuseColor.a+fres*0.4,0.0,1.0);`);};
+ m.customProgramCacheKey=()=>'ripple';return m;}
+let waterSky=null;
+function parkSky(){if(waterSky)return waterSky;const faces=[0,1,2,3,4,5].map(f=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),s=g.createLinearGradient(0,0,0,64);
+  if(f===2){g.fillStyle='#2f86e0';g.fillRect(0,0,64,64);}else if(f===3){g.fillStyle='#1c5a70';g.fillRect(0,0,64,64);}else{s.addColorStop(0,'#3f97ec');s.addColorStop(.5,'#e8f8ff');s.addColorStop(.56,'#6fb84a');s.addColorStop(1,'#2d6a28');g.fillStyle=s;g.fillRect(0,0,64,64);}
+  if(f!==3){g.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<4;i++){g.beginPath();g.ellipse((i*23+f*11)%64,8+(i*9)%20,9,4,0,0,7);g.fill();}}return c;});
+ waterSky=new THREE.CubeTexture(faces);waterSky.needsUpdate=true;return waterSky;}
+// a flat mirror whose picture wobbles with the same waves
+function waterMirror(geo,color){const m=new THREE.Reflector(geo,{textureWidth:512,textureHeight:512,color,clipBias:.003,shader:{
+ uniforms:{color:{value:null},tDiffuse:{value:null},textureMatrix:{value:null},time:{value:0}},
+ vertexShader:'uniform mat4 textureMatrix;varying vec4 vUv;varying vec3 vW;void main(){vUv=textureMatrix*vec4(position,1.0);vW=(modelMatrix*vec4(position,1.0)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+ fragmentShader:'uniform vec3 color;uniform sampler2D tDiffuse;varying vec4 vUv;varying vec3 vW;\n'+WAVES+'\nvoid main(){vec2 g=waves(vW.xz);vec4 uv=vUv;uv.xy+=g*0.016*uv.w;vec3 base=texture2DProj(tDiffuse,uv).rgb;vec3 v=normalize(cameraPosition-vW),n=normalize(vec3(-g.x*0.13,1.0,-g.y*0.13));float glint=pow(max(dot(reflect(-v,n),normalize(vec3(0.3,0.8,-0.5))),0.0),120.0);gl_FragColor=vec4(base*mix(color*1.25,vec3(1.0),pow(1.0-max(v.y,0.0),3.0))+glint*0.5,1.0);}'}});
+ m.material.uniforms.time=WATER.t;return m;}
 const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
 function hillRaw(x,z){let y=0;for(const [hx,hz,r,h] of HILLS){const d=((x-hx)**2+(z-hz)**2)/(r*r);if(d<4)y+=h*Math.exp(-d*2.2);}return y;}
 let heights=null;
@@ -269,10 +298,24 @@ function H(x,z){const fx=Math.max(0,Math.min(HN-1.001,x+110)),fz=Math.max(0,Math
  const dots=[0xffffff,0xff7ad0,0xffe14a,0x7ad8ff].map(c=>new THREE.MeshBasicMaterial({color:c})),petal=new THREE.OctahedronGeometry(.07);
  for(let i=0;i<900;i++){const x=rnd()*90-45,z=rnd()*110-80;if(nearTrail(x,z,2.4)||Math.hypot(x-POND[0],z-POND[1])<POND[2])continue;add(petal,dots[i%4],x,H(x,z)+.13,z);}
  // pond with a fountain
- const water=new THREE.Mesh(new THREE.CircleGeometry(POND[2],48),gloss(0x29b6f0,{transparent:true,opacity:.86,emissive:0x07466a}));water.rotation.x=-Math.PI/2;water.position.set(POND[0],.04,POND[1]);parkG.add(water);
+ const water=new THREE.Mesh(new THREE.CircleGeometry(POND[2],48),ripple(0x1d8fc8,{emissive:0x06364f,envMap:parkSky()}));water.rotation.x=-Math.PI/2;water.position.set(POND[0],.04,POND[1]);parkG.add(water);
  const stone=lam(0xe9eef2,{emissive:0x222222});
  for(let i=0;i<36;i++){const a=i/36*Math.PI*2;add(new THREE.BoxGeometry(1.8,.3,.5),stone,POND[0]+Math.cos(a)*(POND[2]+.1),.1,POND[1]+Math.sin(a)*(POND[2]+.1),-a+Math.PI/2);}
  add(new THREE.CylinderGeometry(1.4,1.7,.8,24),stone,POND[0],.4,POND[1]);add(new THREE.CylinderGeometry(.3,.4,1.8,12),stone,POND[0],1.7,POND[1]);solid(POND[0]-1.4,POND[0]+1.4,-1,.8,POND[1]-1.4,POND[1]+1.4);
+ {const X=9,Z=-1,S=.04,Y=H(X,Z);
+  const loft=(p,m)=>{const pts=[[0,p[0][0]],...p.map(([y,r])=>[r,y]),[0,p[p.length-1][0]]].map(([r,y])=>new THREE.Vector2(r*S,y*S));return new THREE.LatheGeometry(pts,40);};
+  const white=gloss(0xf5faff,{emissive:0x20262c}),cyan=gloss(0x1ec8eb,{emissive:0x063a46}),green=gloss(0x6ecd3c,{emissive:0x1a3c0a}),blue=ripple(0x49c8ff,{envMap:parkSky(),emissive:0x0a3a55});
+  add(loft([[0,60],[6,60]]),white,X,Y,Z);
+  // the basin is a ring with a wall, so the water sits inside it
+  add(new THREE.LatheGeometry([[48,6],[54,6],[55,18],[52,20],[48,18],[48,6]].map(([r,y])=>new THREE.Vector2(r*S,y*S)),48),cyan,X,Y,Z);
+  for(const [p,m] of [[[[20,12],[34,7],[52,6],[66,10]],white],[[[66,10],[72,24],[78,28]],cyan],[[[80,5],[94,3],[100,4]],white]])add(loft(p),m,X,Y,Z);
+  for(const [r,y] of [[48.5,15],[26,79]]){const w=new THREE.Mesh(new THREE.CircleGeometry(r*S,48),blue);w.rotation.x=-Math.PI/2;w.position.set(X,Y+y*S,Z);parkG.add(w);}
+  const ball=new THREE.Mesh(new THREE.SphereGeometry(11*S,32,20),blue);ball.position.set(X,Y+110*S,Z);parkG.add(ball);
+  for(let i=0;i<6;i++){const a=i*Math.PI/3;add(new THREE.SphereGeometry(6*S,14,10),green,X+Math.cos(a)*57*S,Y+9*S,Z+Math.sin(a)*57*S);}
+  // water pouring over the edge of the top bowl
+  const drops=new THREE.InstancedMesh(new THREE.SphereGeometry(.035,6,5),new THREE.MeshBasicMaterial({color:0xe6f8ff,transparent:true,opacity:.8}),96),o=new THREE.Object3D();drops.frustumCulled=false;parkG.add(drops);
+  parkMoving.pour=t=>{for(let i=0;i<96;i++){const u=(t*.9+(i%8)/8+i*.013)%1,a=(i>>3)*Math.PI/6,r=(27+u*9)*S;o.position.set(X+Math.cos(a)*r,Y+79*S-u*u*63*S,Z+Math.sin(a)*r);o.scale.set(1,1+u*2,1);o.updateMatrix();drops.setMatrixAt(i,o.matrix);}drops.instanceMatrix.needsUpdate=true;};
+  solid(X-54*S,X+54*S,Y-1,Y+20*S,Z-54*S,Z+54*S);solid(X-12*S,X+12*S,Y-1,Y+120*S,Z-12*S,Z+12*S);}
  const spray=new THREE.InstancedMesh(new THREE.SphereGeometry(.09,6,5),new THREE.MeshBasicMaterial({color:0xdff6ff,transparent:true,opacity:.85}),120);spray.frustumCulled=false;parkG.add(spray);parkMoving.spray=spray;
  parkMoving.fish=[0,1,2,3,4,5].map(i=>{const f=new THREE.Group(),m=gloss([0xff8a1e,0xffc21e,0xff5a2e][i%3],{emissive:0x4a1a00});const b=new THREE.Mesh(new THREE.SphereGeometry(.3,12,8),m);b.scale.set(.45,.7,1.3);const t=new THREE.Mesh(new THREE.ConeGeometry(.2,.35,4),m);t.rotation.x=Math.PI/2;t.position.z=-.5;f.add(b,t);parkG.add(f);return f;});
  // glossy stepping blocks and towers to climb
@@ -335,7 +378,7 @@ function animatePark(t,me){const s=t*.001,M=parkMoving;M.sky.position.set(me.x,0
  M.fish.forEach((f,i)=>{const a=s*(.35+i*.04)+i*1.05,r=3+i%3*2.1,leap=Math.max(0,Math.sin(s*1.3+i*2.3)-.82)*9;f.position.set(POND[0]+Math.cos(a)*r,.02+leap,POND[1]+Math.sin(a)*r);f.rotation.set(-leap*.3,-a,0);});
  const o=animatePark.o||(animatePark.o=new THREE.Object3D());
  for(let i=0;i<120;i++){const u=(s*.8+i/120)%1,a=i*2.4,r=u*(1.2+i%3*.5);o.position.set(POND[0]+Math.cos(a)*r,2.6+u*4*(1-u)*2.4-u*2.5,POND[1]+Math.sin(a)*r);o.updateMatrix();M.spray.setMatrixAt(i,o.matrix);}
- M.spray.instanceMatrix.needsUpdate=true;}
+ M.spray.instanceMatrix.needsUpdate=true;M.pour(s);}
 // the keypad on the lobby wall; the code opens the park
 const CODE='8539';
 const padCanvas=document.createElement('canvas');padCanvas.width=384;padCanvas.height=512;const padTex=new THREE.CanvasTexture(padCanvas);
@@ -914,7 +957,8 @@ const WALL_Z=2.75;
 {const w=new THREE.Mesh(new THREE.BoxGeometry(5,2.8,.12),new THREE.MeshLambertMaterial({color:0xdff6ff}));w.position.set(-1.8,1.4,WALL_Z+.06);roomG.add(w);
  roomBoxes.push(new THREE.Box3(V(-4.3,0,WALL_Z),V(.7,2.8,WALL_Z+.2)));}
 function flatSign(parent,w,h,cw,ch,x,y,z,ry=Math.PI){const c=document.createElement('canvas');c.width=cw;c.height=ch;const t=new THREE.CanvasTexture(c),m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,toneMapped:false,fog:false}));
-  m.position.set(x,y,z);m.rotation.y=ry;parent.add(m);return{m,t,c:c.getContext('2d')};}
+  m.position.set(x,y,z);m.rotation.y=ry;parent.add(m);
+  const slab=new THREE.Mesh(new THREE.BoxGeometry(w+.07,h+.07,.04),new THREE.MeshPhongMaterial({color:0x2b4a5e,specular:0xaaccdd,shininess:80}));slab.position.z=-.024;m.add(slab);return{m,t,c:c.getContext('2d')};}
 function words(s,lines){const c=s.c;c.textAlign='center';c.textBaseline='middle';for(const [t,x,y,size,color] of lines){c.fillStyle=color||'#fff';c.font='bold '+size+'px Game,system-ui';c.fillText(t,x,y,s.c.canvas.width-16);}s.t.needsUpdate=true;}
 function fade(s,a,b){const c=s.c,g=c.createLinearGradient(0,0,0,c.canvas.height);g.addColorStop(0,a);g.addColorStop(1,b);c.fillStyle=g;c.fillRect(0,0,c.canvas.width,c.canvas.height);}
 const myApe=ape();myApe.g.visible=false;
@@ -1460,6 +1504,30 @@ THREE.ShaderChunk.tonemapping_pars_fragment=THREE.ShaderChunk.tonemapping_pars_f
  return saturate( c );
 }`);
 R.toneMapping=THREE.CustomToneMapping;
+// nothing real is one flat colour: every surface near you gets fine grain and uneven patches,
+// and upright things darken where they touch the ground. Done in the shared shader pieces, so it costs no extra drawing
+if(R.capabilities.isWebGL2){const C=THREE.ShaderChunk;
+ C.common+=`
+varying vec3 vReal;`;
+ C.project_vertex+=`
+{vec4 rp=vec4(transformed,1.0);
+#ifdef USE_INSTANCING
+ rp=instanceMatrix*rp;
+#endif
+vReal=(modelMatrix*rp).xyz;}`;
+ C.tonemapping_pars_fragment+=`
+float realHash(vec3 p){p=fract(p*0.3183099+0.1);p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float realNoise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
+ return mix(mix(mix(realHash(i),realHash(i+vec3(1,0,0)),f.x),mix(realHash(i+vec3(0,1,0)),realHash(i+vec3(1,1,0)),f.x),f.y),
+            mix(mix(realHash(i+vec3(0,0,1)),realHash(i+vec3(1,0,1)),f.x),mix(realHash(i+vec3(0,1,1)),realHash(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
+ C.tonemapping_fragment=`#if defined( TONE_MAPPING )
+ { float near=1.0-smoothstep(8.0,26.0,distance(vReal,cameraPosition));
+   if(near>0.0){float g=(realNoise(vReal*23.0)-0.5)*0.11+(realNoise(vReal*1.7)-0.5)*0.12;
+    vec3 rn=normalize(cross(dFdx(vReal),dFdy(vReal))+1e-9);
+    float foot=(1.0-smoothstep(0.0,0.7,vReal.y))*step(-0.05,vReal.y)*(1.0-abs(rn.y));
+    gl_FragColor.rgb*=1.0+(g-foot*0.28)*near;} }
+#endif
+`+C.tonemapping_fragment;}
 const fancy=[],instanced=[],pbr=[];
 let rndG=11;const rand=()=>(rndG=(rndG*48271)%2147483647)/2147483647;
 // procedural instancing: thousands of small things, each kind drawn in one go
@@ -1495,7 +1563,7 @@ for(let z=-8;z>-150;z-=16)bloomAt(mallG,0,7.2,z,3,0xcfe0ff,.7);
 const pool=new THREE.Group();pool.position.set(0,0,29);egyptG.add(pool);
 for(const [w,d,x,z] of [[12.8,.4,0,-4.2],[12.8,.4,0,4.2],[.4,8,-6.2,0],[.4,8,6.2,0]]){const rim=new THREE.Mesh(new THREE.BoxGeometry(w,.14,d),lam(0x9a7a50));rim.position.set(x,.07,z);pool.add(rim);}
 const still=new THREE.Mesh(new THREE.PlaneGeometry(12,8),new THREE.MeshPhongMaterial({color:0x07121c,specular:0x99bbee,shininess:120}));still.rotation.x=-Math.PI/2;still.position.y=.04;pool.add(still);
-if(THREE.Reflector){const mirror=new THREE.Reflector(new THREE.PlaneGeometry(12,8),{textureWidth:512,textureHeight:512,color:0x66788c,clipBias:.003});mirror.rotation.x=-Math.PI/2;mirror.position.y=.05;pool.add(mirror);
+if(THREE.Reflector){const mirror=waterMirror(new THREE.PlaneGeometry(12,8),0x66788c);mirror.rotation.x=-Math.PI/2;mirror.position.y=.05;pool.add(mirror);
  // only worth drawing when you are near enough to see it
  const draw=mirror.onBeforeRender,at=V(0,0,29);mirror.onBeforeRender=(r,s,c)=>{if(V().setFromMatrixPosition(c.matrixWorld).distanceTo(at)<34)draw(r,s,c);};fancy.push(mirror);}
 // PBR materials: bumps and roughness are worked out from each painted stone texture
@@ -1520,7 +1588,7 @@ function setQuality(hi){high=hi;try{localStorage.setItem('aeroGfx',hi?'high':'fa
  fancy.forEach(o=>o.visible=hi);pbr.forEach(([o,m])=>o.material=hi?m.hi:m.lo);instanced.forEach(([m,n])=>m.count=hi?n:Math.ceil(n*.25));
  const c=gfxBoard.c;c.fillStyle='#eafaff';c.fillRect(0,0,360,130);c.fillStyle=hi?'#7a3ab0':'#1a8a50';c.fillRect(8,8,344,114);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.font='24px Game,system-ui';c.fillText('GRAPHICS (tap)',180,36);c.font='bold 40px Game,system-ui';c.fillText(hi?'HIGH':'FAST',180,88);gfxBoard.t.needsUpdate=true;}
 setQuality(high);
-function gfxStep(t){beamTime.value=t*.001;gfxBtn.visible=!playing;R.toneMappingExposure=!playing?1:level===6?4+DREAM.dark:level===3?2:level===5?3:level===8?1.2+.2*Math.max(0,Math.min(1,(16-Math.hypot(rig.position.x+head.x-hunt.pos.x,rig.position.z+head.z-hunt.pos.z))/11))*(monster.visible?1:0):1;}
+function gfxStep(t){beamTime.value=t*.001;WATER.t.value=t*.001;gfxBtn.visible=!playing;R.toneMappingExposure=!playing?1:level===6?4+DREAM.dark:level===3?2:level===5?3:level===8?1.2+.2*Math.max(0,Math.min(1,(16-Math.hypot(rig.position.x+head.x-hunt.pos.x,rig.position.z+head.z-hunt.pos.z))/11))*(monster.visible?1:0):1;}
 // ---- level 6: finding things, night and day, the flashlight, and the Watcher ----
 const DREAM={day:300,night:120,clock:0,dark:0,warned:false,was:false,flash:true,won:0};
 const ZONES=[{start:[0,16],lairs:[[0,-70],[-26,-50],[26,-30]],name:'a street fuse',spots:[[-27,-1],[27,-19],[-27,-37],[24,-55],[-24,-72],[27,8]]},
@@ -1640,7 +1708,7 @@ const dreamMark=fancy.length;
 // planar reflections: a puddle on the street and a pond in the eye garden
 function water(x,z,r,color){const at=V(x,0,z);const still=new THREE.Mesh(new THREE.CircleGeometry(r,32),new THREE.MeshPhongMaterial({color:0x1c3440,specular:0xaaccff,shininess:120}));still.rotation.x=-Math.PI/2;still.position.set(x,.05,z);dreamG.add(still);
  const rim=new THREE.Mesh(new THREE.TorusGeometry(r,.12,8,40),new THREE.MeshPhongMaterial({color:0xd8d4e0}));rim.rotation.x=Math.PI/2;rim.position.set(x,.06,z);dreamG.add(rim);
- if(!THREE.Reflector)return;const mirror=new THREE.Reflector(new THREE.CircleGeometry(r,32),{textureWidth:512,textureHeight:512,color,clipBias:.003});mirror.rotation.x=-Math.PI/2;mirror.position.set(x,.065,z);dreamG.add(mirror);
+ if(!THREE.Reflector)return;const mirror=waterMirror(new THREE.CircleGeometry(r,32),color);mirror.rotation.x=-Math.PI/2;mirror.position.set(x,.065,z);dreamG.add(mirror);
  const draw=mirror.onBeforeRender;mirror.onBeforeRender=(a,b,c)=>{if(V().setFromMatrixPosition(c.matrixWorld).distanceTo(at)<r+13)draw(a,b,c);};fancy.push(mirror);}
 water(1.6,0,2.8,0x8890a8);water(-12,-200,5,0x78a8a0);
 // bloom: glows around the things that shine
@@ -2088,11 +2156,11 @@ const sunMark=fancy.length;
   pbr.push([o,made.get(m)]);});
  roofM.map=paint(256,256,c=>{c.fillStyle='#fff';c.fillRect(0,0,256,256);const g=c.createRadialGradient(128,128,20,128,128,170);g.addColorStop(0,'#fff');g.addColorStop(1,'#d8bfb0');c.fillStyle=g;c.fillRect(10,10,236,236);},9,30);roofM.needsUpdate=true;
  // planar reflections: ponds in the field, gold mirrors in the floors
- const mirrorAt=(geo,x,z,color,reach)=>{if(!THREE.Reflector)return;const m=new THREE.Reflector(geo,{textureWidth:512,textureHeight:512,color,clipBias:.003});m.rotation.x=-Math.PI/2;m.position.set(x,.03,z);sunLive.add(m);
+ const mirrorAt=(geo,x,z,color,reach,wet)=>{if(!THREE.Reflector)return;const m=wet?waterMirror(geo,color):new THREE.Reflector(geo,{textureWidth:512,textureHeight:512,color,clipBias:.003});m.rotation.x=-Math.PI/2;m.position.set(x,.03,z);sunLive.add(m);
   const draw=m.onBeforeRender,at=V(x,0,z);m.onBeforeRender=(a,b,c)=>{if(V().setFromMatrixPosition(c.matrixWorld).distanceTo(at)<reach)draw(a,b,c);};fancy.push(m);};
  const ring=(x,z,r)=>mesh(new THREE.TorusGeometry(r,.13,8,44),goldy,x,.05,z,sunLive).rotation.x=Math.PI/2;
- const water=new THREE.MeshPhongMaterial({color:0x2a9ac8,specular:0xffffff,shininess:120});
- for(const [x,z,r] of ponds){mesh(new THREE.CircleGeometry(r,36),water,x,.022,z,sunLive).rotation.x=-Math.PI/2;mirrorAt(new THREE.CircleGeometry(r,36),x,z,0x70b8d0,r+22);ring(x,z,r);}
+ const water=ripple(0x2a9ac8,{opacity:1});
+ for(const [x,z,r] of ponds){mesh(new THREE.CircleGeometry(r,36),water,x,.022,z,sunLive).rotation.x=-Math.PI/2;mirrorAt(new THREE.CircleGeometry(r,36),x,z,0x70b8d0,r+22,true);ring(x,z,r);}
  mirrorAt(new THREE.CircleGeometry(4.5,40),0,-26,0xc89860,24);ring(0,-26,4.5);
  for(let i=0;i<7;i++){const x=i%2===0?24:-24,z=-59-i*18;mirrorAt(new THREE.CircleGeometry(2.6,32),x,z,0xc89860,15);ring(x,z,2.6);}
  mirrorAt(new THREE.PlaneGeometry(2.6,38),0,-223,0xb89070,30);
@@ -2227,7 +2295,7 @@ function loadPool(){if(POOL.loaded)return;POOL.loaded=true;
     for(const [a,b,z] of POOL_WALLS){const geo=new THREE.BoxGeometry(b-a,3,.4),uv=geo.attributes.uv,n=geo.attributes.normal;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*(Math.abs(n.getX(i))>.5?.4:b-a)*.5,uv.getY(i)*(Math.abs(n.getY(i))>.5?.4:3)*.5);
       const w=new THREE.Mesh(geo,poolTint(new THREE.MeshBasicMaterial({map,color:0xa8e4e0})));w.position.set((a+b)/2,1.5,z);poolG.add(w);}
   },undefined,e=>{console.error('The pool failed to load.',e);toast('The Poolrooms failed to load');});
-  const water=new THREE.Mesh(new THREE.PlaneGeometry(1.8,61),poolTint(new THREE.MeshBasicMaterial({color:0x2fd0e0,transparent:true,opacity:.6})));water.rotation.x=-Math.PI/2;water.position.set(3.55,.012,-30.7);poolG.add(water);
+  const water=new THREE.Mesh(new THREE.PlaneGeometry(1.8,61),poolTint(ripple(0x2fd0e0,{opacity:.6,emissive:0x0a4048,envMap:parkSky()})));water.rotation.x=-Math.PI/2;water.position.set(3.55,.012,-30.7);poolG.add(water);
   for(const [name,color,x] of POOL_DOORS){const d=flatSign(poolG,1.3,2.3,256,452,x,1.15,-61.3,0);fade(d,color,color);const c=d.c;c.lineWidth=14;c.strokeStyle='#fff';c.strokeRect(12,12,232,428);words(d,[[name,128,100,56,'#08324a']]);}
   POOL.count=flatSign(poolG,1.6,.5,512,160,4,2.95,-61.3,0);POOL.clue=flatSign(poolG,.55,.55,256,256,4,1.3,-10,Math.PI);poolRound();poolCount();}
 function poolCount(){const s=POOL.count;fade(s,'#06202c','#06202c');words(s,[['DOORS RIGHT: '+POOL.streak+' / 5',256,80,48,'#7dffb0']]);}
