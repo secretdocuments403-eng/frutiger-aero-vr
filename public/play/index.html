@@ -16,7 +16,7 @@ canvas{display:block;touch-action:none}
 button{font:700 18px system-ui;padding:12px 20px;border:0;border-radius:8px;background:#3ff0c5;color:#102}
 </style></head><body>
 <div id="ui" class="closed"><button id="help" title="How to play and credits" onclick="this.parentNode.classList.toggle('closed')">?</button><h2>Frutiger Aero VR</h2>
-<p>Click a computer to play: tag with friends (the first) or horror (the second). Escape the mall to find what is beyond it. (in VR, A, B, X or Y returns to the computers; on a keyboard, Esc).</p><p>Credits: Egyptian temple by numaan.k99, CC BY 4.0. Chess Board by Anthony Yanez, CC BY 4.0. Captain Clark by BALD_0S PLAYZ, CC BY 4.0. Player Model (Rigged) by SlackszVr, CC BY 4.0. Frutiger aero City by Ying_yan_azul, CC BY 4.0. Hats: Top Hat by Borgen, Santa Hat by Schinsly, Hogwarts Sorting Hat Sculpt by POLYCOSM, Doge roblox hat by MatiasH290, all CC BY 4.0, simplified. Gorilla Tag cosmetics and shirts by KPMisParrot, JimboS2024 and Wild, CC BY 4.0, resized and refitted. Phone model by UnknownOrigin (Sketchfab), simplified. Poolcore Level 37 by neutron star, CC BY 4.0. Backrooms VR by carlcapu9, CC BY 4.0. Kick Hammer by tha Foxy (Sketchfab). Flashlight by twistedslugger, CC BY 4.0. 3D models by Kay Lousberg (KayKit, CC0). </p><p>VR: put your hands on the floor or a block, then push or pull to move. Flick to jump. Right stick turns. Touch a player to tag them.</p>
+<p>Click a computer to play: tag with friends (the first) or horror (the second). Escape the mall to find what is beyond it. (in VR, A, B, X or Y returns to the computers; on a keyboard, Esc).</p><p>Credits: Egyptian temple by numaan.k99, CC BY 4.0. Chess Board by Anthony Yanez, CC BY 4.0. Captain Clark by BALD_0S PLAYZ, CC BY 4.0. Player Model (Rigged) by SlackszVr, CC BY 4.0. Frutiger aero City by Ying_yan_azul, CC BY 4.0. Hats: Top Hat by Borgen, Santa Hat by Schinsly, Hogwarts Sorting Hat Sculpt by POLYCOSM, Doge roblox hat by MatiasH290, all CC BY 4.0, simplified. Gorilla Tag cosmetics and shirts by KPMisParrot, JimboS2024 and Wild, CC BY 4.0, resized and refitted. Phone model by UnknownOrigin (Sketchfab), simplified. Poolcore Level 37 by neutron star, CC BY 4.0. Backrooms VR by carlcapu9, CC BY 4.0. Kick Hammer by tha Foxy (Sketchfab). Flashlight by twistedslugger, CC BY 4.0. Metal materials after Renato Aruffo, CC BY 4.0. 3D models by Kay Lousberg (KayKit, CC0). </p><p>VR: put your hands on the floor or a block, then push or pull to move. Flick to jump. Right stick turns. Touch a player to tag them.</p>
 <p>Flat screen: WASD, hold Shift to sprint, Space to jump. Shift lock turns on when you click (Shift+L turns it off; Esc frees the mouse and goes back to the computers).</p>
 <button id="vr" disabled>Checking VR…</button><p style="font-size:12px">Window model: <a style="color:#9cf" href="https://sketchfab.com/3d-models/frutiger-aero-windows-window-4d4bb8b1a2ff4b3f8316515845894c38" target="_blank">“Frutiger Aero Windows Window”</a> by <a style="color:#9cf" href="https://sketchfab.com/Cooldude16" target="_blank">Cooldude16</a>, <a style="color:#9cf" href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a>, resized. Room: <a style="color:#9cf" href="https://sketchfab.com/3d-models/frutiger-aero-room-63cc0512d5b24bb6a803a593f119d778" target="_blank">“Frutiger Aero Room”</a> by <a style="color:#9cf" href="https://sketchfab.com/lit09" target="_blank">WindowsVista2009</a>, <a style="color:#9cf" href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a>, resized and simplified. Character: <a style="color:#9cf" href="https://sketchfab.com/3d-models/frutiger-aero-character-v2-b58344c11a064f36bbc6992067e7f9e0" target="_blank">“Frutiger Aero Character V2”</a> by <a style="color:#9cf" href="https://sketchfab.com/Cooldude16" target="_blank">Cooldude16</a>, CC BY 4.0, resized and recoloured. Level 2: <a style="color:#9cf" href="https://sketchfab.com/3d-models/fnaf-minecraft-pizzeria-restaurant-v1-79f7c1c05e09413fa7da323f801fd967" target="_blank">“FNAF Minecraft Pizzeria Restaurant v1”</a> by <a style="color:#9cf" href="https://sketchfab.com/VoxelBear" target="_blank">VoxelBear</a>, <a style="color:#9cf" href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank">CC BY-NC 4.0</a>, compressed. Non-commercial use only.</p></div>
 <p id="s"></p>
@@ -761,7 +761,7 @@ const load_=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v===n
 const save_=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
 const STYLE={col:load_('aeroColor',-1),coins:load_('aeroCoins',2500),owned:load_('aeroOwned',[]),wear:load_('aeroWorn',[]),turn:load_('aeroTurn',45),music:load_('aeroMusic',true)};
 GT.snap=STYLE.turn*Math.PI/180;
-const COLORS=[['Original',-1],['Blue',0x2f9bff],['Green',0x3fd44a],['Red',0xe83b3b],['Orange',0xff8c1a],['Yellow',0xffd91a],['Purple',0x9b52e0],['Pink',0xff6fb5],['Teal',0x20d0c0],['Brown',0x8a5a30],['White',0xf4f4f4],['Black',0x222226]];
+const COLORS=[['Original',-1],['Blue',0x2f9bff],['Green',0x3fd44a],['Red',0xe83b3b],['Orange',0xff8c1a],['Yellow',0xffd91a],['Purple',0x9b52e0],['Pink',0xff6fb5],['Teal',0x20d0c0],['Brown',0x8a5a30],['White',0xf4f4f4],['Black',0x222226],['Mirror',1],['Shiny White',2],['Gold',3],['Rough Metal',4]];
 // the cosmetics on sale. pos and size are in the gorilla's own units: pos is where the bottom of the hat sits, size is how wide it is
 const COSMETICS=[
   {id:'tophat',shop:'HATS',name:'Top Hat',price:500,file:'cosmetics/tophat.glb',pos:[0,2.76,-.1],size:1},
@@ -790,6 +790,14 @@ function hatModel(c,done){(HATS[c.id]=HATS[c.id]||new Promise((ok,no)=>loader.lo
     o.material=new THREE.MeshPhongMaterial({map:s.map,color:c.color||0xffffff,side:THREE.DoubleSide,shininess:20,alphaTest:s.map?.3:0});});ok(g.scene);},undefined,no)))
   .then(m=>done(m.clone(true)),e=>{delete HATS[c.id];console.error('Hat failed to load.',e);});}
 // ---- the gorilla ----
+// shiny finishes, after "Tutorial - PBR and Metals Technics" by Renato Aruffo. They are sent as colours 1 to 4
+const FIN={1:{show:0xb9cbe0,color:0xffffff,mix:1,shine:200,spec:0xffffff},2:{show:0xf6f8fa,color:0xf4f4f4,mix:.12,shine:90,spec:0x999999},
+  3:{show:0xffc400,color:0xffbd00,mix:1,mul:true,shine:140,spec:0xfff0b0,glow:0x2a1c00},4:{show:0x7b828a,color:0x9aa2aa,mix:.3,shine:28,spec:0x555555,file:'models/roughmetal.jpg'}};
+let finSky=null;
+// a sky for the shiny ones to mirror: blue above, a bright horizon with windows, green below
+function skyEnv(){if(finSky)return finSky;const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d'),s=g.createLinearGradient(0,0,0,128);
+  [[0,'#2a7fd8'],[.44,'#d8f4ff'],[.52,'#ffffff'],[.56,'#3f6a3a'],[1,'#1c2a18']].forEach(([a,b])=>s.addColorStop(a,b));g.fillStyle=s;g.fillRect(0,0,256,128);g.fillStyle='#fff';for(const [x,y,w,h] of [[20,24,30,20],[92,40,14,22],[150,18,44,14],[216,36,18,26]])g.fillRect(x,y,w,h);
+  finSky=new THREE.CanvasTexture(c);finSky.mapping=THREE.EquirectangularReflectionMapping;return finSky;}
 const APE={src:null,waiting:[],eye:2.5,arm:.65,off:[0,0]};
 function cloneRig(src){const c=src.clone(true),a=[],b=[];src.traverse(o=>a.push(o));c.traverse(o=>b.push(o));
   const map=new Map(a.map((o,i)=>[o,b[i]]));a.forEach((o,i)=>{if(o.isSkinnedMesh)b[i].bind(new THREE.Skeleton(o.skeleton.bones.map(x=>map.get(x)),o.skeleton.boneInverses),b[i].bindMatrix);});return c;}
@@ -808,7 +816,11 @@ function fillApe(A){const m=cloneRig(APE.src);m.position.set(APE.off[0],0,APE.of
 loader.load('models/player.glb',g=>{const s=g.scene;s.traverse(o=>{if(o.isMesh&&o.material.map){o.material.map.encoding=THREE.LinearEncoding;o.material.map.needsUpdate=true;}});
   s.updateMatrixWorld(true);let head;s.traverse(o=>{if(!head&&o.isBone&&/^Head/.test(o.name))head=o;});const at=head.getWorldPosition(V());APE.off=[-at.x,-at.z];
   APE.src=s;APE.waiting.splice(0).forEach(fillApe);},undefined,e=>console.error('Player model failed to load.',e));
-function apeColor(A,col){A.col=col;for(const m of A.fur){if(col===-1)m.color.setRGB(1,1,1);else m.color.setHex(col).multiplyScalar(1.6);}}
+function apeColor(A,col){A.col=col;const f=FIN[col];for(const m of A.fur){if(m.userData.map===undefined)m.userData.map=m.map;
+    if(f&&f.file&&!f.tex){f.tex=new THREE.TextureLoader().load(f.file);f.tex.wrapS=f.tex.wrapT=THREE.RepeatWrapping;f.tex.repeat.set(2,2);}
+    m.map=f?f.tex||null:m.userData.map;m.envMap=f?skyEnv():null;if(f){m.combine=f.mul?THREE.MultiplyOperation:THREE.MixOperation;m.reflectivity=f.mix;m.color.setHex(f.color);}
+    else if(col===-1)m.color.setRGB(1,1,1);else m.color.setHex(col).multiplyScalar(1.6);
+    m.shininess=f?f.shine:12;m.specular.setHex(f?f.spec:0x111111);m.emissive.setHex(f&&f.glow||0);m.needsUpdate=true;}}
 // put the named cosmetics on the right bones
 function dress(A,ids){const key=ids.join(',');if(A.wear===key)return;A.wear=key;if(!A.ready)return;
   A.items.splice(0).forEach(o=>o.parent&&o.parent.remove(o));
@@ -859,12 +871,12 @@ const cityDoor=flatSign(roomG,.95,2.05,256,552,-.2,1.03,WALL_Z-.012);
 const lobbyHint=flatSign(roomG,.72,.14,720,140,-1.87,1.58,.07,0);
 fade(lobbyHint,'#0d3550','#0d3550');words(lobbyHint,[['TURN AROUND',360,42,46,'#7dffb0'],['mirror · settings · city',360,100,38]]);
 function drawStyle(){const s=setScreen,c=s.c;fade(s,'#eafaff','#8fd0ee');words(s,[['SETTINGS',256,48,56,'#08324a'],['tap here to change',256,104,30,'#08324a'],['YOUR COLOUR',150,190,30,'#08324a'],['🪙 '+STYLE.coins+' coins',256,316,48,'#8a5a00']]);
-  c.fillStyle=STYLE.col===-1?'#6e6e76':'#'+STYLE.col.toString(16).padStart(6,'0');c.fillRect(290,150,150,80);c.lineWidth=6;c.strokeStyle='#08324a';c.strokeRect(290,150,150,80);s.t.needsUpdate=true;
-  hands.forEach(h=>h.mesh.children[0].material.color.setHex(STYLE.col===-1?0x6e6e76:STYLE.col));apeColor(myApe,STYLE.col);dress(myApe,STYLE.wear);coinTag.textContent='🪙 '+STYLE.coins;}
+  c.fillStyle=STYLE.col===-1?'#6e6e76':'#'+(FIN[STYLE.col]?FIN[STYLE.col].show:STYLE.col).toString(16).padStart(6,'0');c.fillRect(290,150,150,80);c.lineWidth=6;c.strokeStyle='#08324a';c.strokeRect(290,150,150,80);s.t.needsUpdate=true;
+  hands.forEach(h=>h.mesh.children[0].material.color.setHex(STYLE.col===-1?0x6e6e76:FIN[STYLE.col]?FIN[STYLE.col].show:STYLE.col));apeColor(myApe,STYLE.col);dress(myApe,STYLE.wear);coinTag.textContent='🪙 '+STYLE.coins;}
 const coinTag=document.createElement('div');coinTag.style.cssText='position:fixed;right:12px;top:8px;font:700 18px system-ui;background:rgba(5,25,45,.7);padding:6px 12px;border-radius:8px;pointer-events:none;z-index:5';document.body.appendChild(coinTag);
 const hex=c=>c===-1?'#6e6e76':'#'+c.toString(16).padStart(6,'0');
 function setColor(c){STYLE.col=c;save_('aeroColor',c);drawStyle();colorPanel();}
-const colorPanel=()=>openPanel('Pick your colour',[...COLORS.map(([n,c])=>[(STYLE.col===c?'✔ ':'')+n,()=>setColor(c),hex(c)]),['Back',settingsPanel]],3);
+const colorPanel=()=>openPanel('Pick your colour',[...COLORS.map(([n,c])=>[(STYLE.col===c?'✔ ':'')+n,()=>setColor(c),hex(FIN[c]?FIN[c].show:c)]),['Back',settingsPanel]],3);
 function settingsPanel(){openPanel('Settings · '+STYLE.coins+' coins',[['Colour',colorPanel],
   ['Turning: '+STYLE.turn+'°',()=>{STYLE.turn=STYLE.turn===45?30:STYLE.turn===30?90:45;GT.snap=STYLE.turn*Math.PI/180;save_('aeroTurn',STYLE.turn);settingsPanel();}],
   ['Graphics: '+(high?'HIGH':'FAST'),()=>{setQuality(!high);settingsPanel();}],
@@ -948,8 +960,8 @@ function phonePage(){const p=MOD.page,list=[],go=(...to)=>()=>{MOD.page=to;drawP
     list.push(['Put phone away',()=>openPhone(false),'#44667a']);}
   else if(p[0]==='sure'){title='BAN '+p[2]+'?';list.push(['Yes, ban 30 min',()=>{modSend({ban:p[1]});MOD.page=['home'];drawPhone();},'#c0303c'],['No',go('ban',0),'#44667a']);}
   else if(p[0]==='devs'){title='DEVICES';
-    const all=Object.entries(MOD.devices).filter(([,v])=>v.role!=='owner').sort((a,b)=>(b[1].online?1:0)-(a[1].online?1:0)||b[1].last-a[1].last),pages=Math.max(1,Math.ceil(all.length/6)),n=((p[1]%pages)+pages)%pages;
-    for(const [dev,v] of all.slice(n*6,n*6+6))list.push([(v.online?'● ':'○ ')+v.name+' · '+v.kind+(v.role==='mod'?' ★':v.role?' ★★':''),go('dev',dev),v.role==='coowner'?'#7a4fd0':v.role?'#2f9e4c':'#1f8fd6']);
+    const all=Object.entries(MOD.devices).sort((a,b)=>(b[1].online?1:0)-(a[1].online?1:0)||b[1].last-a[1].last),pages=Math.max(1,Math.ceil(all.length/6)),n=((p[1]%pages)+pages)%pages;
+    for(const [dev,v] of all.slice(n*6,n*6+6))list.push([(v.online?'● ':'○ ')+v.name+' · '+v.kind+(v.role==='owner'?' · OWNER':v.role==='mod'?' ★':v.role?' ★★':''),v.role==='owner'?()=>toast(v.name+' is an owner already'):go('dev',dev),v.role==='owner'?'#a87b00':v.role==='coowner'?'#7a4fd0':v.role?'#2f9e4c':'#1f8fd6']);
     if(!all.length)list.push(['No other devices yet',()=>{},'#44667a']);if(pages>1)list.push(['More >',go('devs',n+1),'#44667a']);list.push(['< Back',go('home'),'#44667a']);}
   else if(p[0]==='dev'){const v=MOD.devices[p[1]]||{},set=role=>()=>{modSend({set:{dev:p[1],role}});v.role=role;saveRole(p[1],role);MOD.page=['devs',0];drawPhone();};title=(v.name||'?')+' · '+(v.kind||'');
     if(MOD.role==='owner'||v.role!=='coowner'){list.push(['Make moderator',set('mod'),'#2f9e4c']);if(MOD.role==='owner')list.push(['Make co-owner',set('coowner'),'#7a4fd0']);list.push(['Remove role',set(''),'#c0303c']);}
@@ -2177,10 +2189,12 @@ function avatar(id){const g=new THREE.Group();
  scene.add(g);return{g,tag,hands,ape:ape(),c,t,label:'',to:null,fresh:true};}
 function nameTag(a,name,it,role){const tag=role==='owner'?'👑 OWNER':role==='coowner'?'CO-OWNER':role==='mod'?'MOD':'',text=(it?'IT: ':'')+name+(tag?'|'+tag:'');if(a.label===text)return;a.label=text;const c=a.c.getContext('2d');c.clearRect(0,0,256,64);c.fillStyle=it?'rgba(190,10,50,.92)':'rgba(5,25,45,.7)';c.fillRect(0,8,256,48);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.font='bold 30px system-ui';if(tag){c.font='bold 22px system-ui';c.fillStyle=role==='owner'?'#ffd94a':role==='coowner'?'#c9a6ff':'#7dffb0';c.fillText(tag,128,20,240);c.font='bold 26px system-ui';c.fillStyle='#fff';c.fillText(text.split('|')[0],128,44,240);}else c.fillText(text,128,33,240);a.t.needsUpdate=true;}
 const arr=v=>[+v.x.toFixed(2),+v.y.toFixed(2),+v.z.toFixed(2)];
+// someone who has left the game open in another tab, or walked away, should not stand there for everyone else
+let lastInput=Date.now();for(const n of ['pointermove','pointerdown','keydown','wheel','touchstart'])addEventListener(n,()=>{lastInput=Date.now();},{passive:true});
 setInterval(()=>{if(!ws||ws.readyState!==1)return;
  const e=new THREE.Euler().setFromQuaternion(R.xr.isPresenting?headQ:cam.quaternion,'YXZ');
  const hand=i=>R.xr.isPresenting&&hands[i].on?arr(hands[i].mesh.position):null;
- const msg={kind:KIND,dev:MOD.dev,pass:MOD.pass,ticket:MOD.ticket,unban:MOD.unban,god:MOD.god,hammer:MOD.hammer,col:STYLE.col,wear:STYLE.wear,pieces:NET.pieces||[],voice:!!VOICE.track,room:here(),name:NET.name,h:arr(rig.position.clone().add(head)),e:+(head.y-(R.xr.isPresenting?drop:0)).toFixed(2),yaw:+e.y.toFixed(2),l:hand(0),r:hand(1)};
+ const msg={away:!R.xr.isPresenting&&(document.hidden||Date.now()-lastInput>180000),kind:KIND,dev:MOD.dev,pass:MOD.pass,ticket:MOD.ticket,unban:MOD.unban,god:MOD.god,hammer:MOD.hammer,col:STYLE.col,wear:STYLE.wear,pieces:NET.pieces||[],voice:!!VOICE.track,room:here(),name:NET.name,h:arr(rig.position.clone().add(head)),e:+(head.y-(R.xr.isPresenting?drop:0)).toFixed(2),yaw:+e.y.toFixed(2),l:hand(0),r:hand(1)};
  if(NET.host&&playing&&isHorror(level))msg.mon=[+hunt.pos.x.toFixed(2),+hunt.pos.z.toFixed(2),+hunt.yaw.toFixed(2)];
  if(NET.take!==null)msg.take=NET.take;
  if(NET.win){msg.win=true;NET.win=false;}

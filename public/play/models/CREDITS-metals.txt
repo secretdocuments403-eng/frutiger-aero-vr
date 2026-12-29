@@ -1,0 +1,1 @@
+"Tutorial - PBR and Metals Technics" by Renato Aruffo (https://sketchfab.com/3d-models/tutorial-pbr-and-metals-technics-f7b627011efc4738b9fd3ae8c0e39f92), CC BY 4.0. Its materials are used for the mirror, white, gold and rough metal player colours.

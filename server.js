@@ -34,7 +34,7 @@ function bannedUntil(c){const now=Date.now(),until=Math.max(devBans.get(c.dev)||
 const tell=(c,o)=>send(c.sock,JSON.stringify({mod:o}));
 function command(c,m){const now=Date.now();
   if(typeof m.auth==='string'){const t=(tries.get(c.ip)||[]).filter(x=>now-x<60000);if(t.length>=5)return tell(c,{note:'Too many tries. Wait a minute',wrongCode:true});
-    if(OWNER&&c.dev&&m.auth===OWNER){c.pass=passFor('owner',c.dev);c.role='owner';return tell(c,{grant:c.pass});}
+    if(OWNER&&c.dev&&m.auth===OWNER){c.pass=passFor('owner',c.dev);c.role='owner';console.log('owner code used: '+nameOf(c)+' | '+c.kind+' | '+c.dev.slice(0,6));return tell(c,{grant:c.pass});}
     t.push(now);tries.set(c.ip,t);return tell(c,{wrongCode:true});}
   if(!rank(c.role)||bannedUntil(c))return;
   const boss=rank(c.role)>=2;
@@ -82,7 +82,7 @@ function onText(c,text){let m;try{m=JSON.parse(text);}catch{return;}
   if(c.role==='owner'){if(num0(m.unban))unbanAt=Math.max(unbanAt,Math.min(Date.now(),m.unban));}
   c.ticketUntil=ticketUntil(c.dev,m.ticket);c.seen=Date.now();
   if(bannedUntil(c)){c.state=null;return;}
-  c.state={tag:c.role,god:!!(c.role&&m.god),hammer:!!(c.role&&m.hammer),id:c.id,name:nameOf(c),room:m.room,h:m.h,yaw:m.yaw,e:num(m.e)?m.e:1.6,l:vec(m.l),r:vec(m.r),voice:!!m.voice,
+  c.state={away:!!m.away,tag:c.role,god:!!(c.role&&m.god),hammer:!!(c.role&&m.hammer),id:c.id,name:nameOf(c),room:m.room,h:m.h,yaw:m.yaw,e:num(m.e)?m.e:1.6,l:vec(m.l),r:vec(m.r),voice:!!m.voice,
     col:Number.isInteger(m.col)&&m.col>=0&&m.col<=0xffffff?m.col:-1,wear:Array.isArray(m.wear)?m.wear.slice(0,10).map(clean).filter(Boolean):[]};c.seen=Date.now();
   const room=rooms[m.room];
   // the hidden chess pieces: tell everyone once when a player finds one
@@ -100,7 +100,7 @@ function onText(c,text){let m;try{m=JSON.parse(text);}catch{return;}
     else if(room.got.length===3){
       if(m.room===3)announce(0,'The exit door in the mall is open!');
       else{announce(0,'All artifacts found. You escaped the pyramids!');room.done=Date.now();}}}}
-const inRoom=n=>[...clients].filter(c=>c.state&&c.state.room===n&&Date.now()-c.seen<3000);
+const inRoom=n=>[...clients].filter(c=>c.state&&!c.state.away&&c.state.room===n&&Date.now()-c.seen<3000);
 function hostOf(n){const list=inRoom(n);return list.length?Math.min(...list.map(c=>c.id)):0;}
 // tag: a touch by body or hand passes "it" on
 function touching(a,b){const d=(p,x,y,z)=>Math.hypot(p[0]-x,p[1]-y,p[2]-z),[x,y,z]=b.h;
