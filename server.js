@@ -16,9 +16,32 @@ function send(sock,text){const b=Buffer.from(text);let h;
   else{h=Buffer.alloc(10);h[0]=0x81;h[1]=127;h.writeBigUInt64BE(BigInt(b.length),2);}
   sock.write(Buffer.concat([h,b]));}
 const num=v=>Number.isFinite(v)&&Math.abs(v)<400;
+const num0=v=>Number.isFinite(v)&&v>0;
 const vec=v=>Array.isArray(v)&&v.length===3&&v.every(num)?v:null;
 const clean=v=>String(v||'').replace(/[^A-Za-z0-9 _-]/g,'').trim().slice(0,12);
 // shared game state for each level: who is "it", what has been found, and the one monster
+// ---- moderators and bans. OWNER_CODE is a secret set on the host, never written in the code ----
+const OWNER=process.env.OWNER_CODE||'',BAN_MS=30*60*1000;
+const sign=s=>crypto.createHmac('sha256',OWNER).update(s).digest('hex').slice(0,32);
+const passFor=(role,dev)=>role+'.'+sign(role+':'+dev);
+const unmodded=new Set(),devBans=new Map(),ipBans=new Map(),tries=new Map();let unbanAt=0;
+function roleOf(dev,pass){if(!OWNER||!dev)return '';if(pass===passFor('owner',dev))return 'owner';return pass===passFor('mod',dev)&&!unmodded.has(dev)?'mod':'';}
+// a ban ticket is kept by the banned player's browser, so the ban still holds if the server restarts
+function ticketUntil(dev,ticket){const [until,sig]=String(ticket||'').split('.');return OWNER&&sig===sign('ban:'+dev+':'+until)&&until-BAN_MS>unbanAt?+until:0;}
+function bannedUntil(c){const now=Date.now(),until=Math.max(devBans.get(c.dev)||0,c.ticketUntil||0,c.role?0:ipBans.get(c.ip)||0);return until>now?until:0;}
+const tell=(c,o)=>send(c.sock,JSON.stringify({mod:o}));
+function command(c,m){const now=Date.now();
+  if(typeof m.auth==='string'){const t=(tries.get(c.ip)||[]).filter(x=>now-x<60000);if(t.length>=5)return tell(c,{note:'Too many tries. Wait a minute',wrongCode:true});
+    if(OWNER&&c.dev&&m.auth===OWNER){c.pass=passFor('owner',c.dev);c.role='owner';return tell(c,{grant:c.pass});}
+    t.push(now);tries.set(c.ip,t);return tell(c,{wrongCode:true});}
+  if(c.role!=='owner'&&c.role!=='mod'||bannedUntil(c))return;
+  if(m.unbanAll&&c.role==='owner'){devBans.clear();ipBans.clear();unbanAt=now;for(const o of clients){o.ticketUntil=0;tell(o,{ticket:''});}return;}
+  const to=[...clients].find(o=>o.id===(m.ban||m.mod));if(!to||to===c||!to.dev||to.role==='owner'||to.dev===c.dev)return;
+  if(m.mod&&c.role==='owner'){if(m.on){unmodded.delete(to.dev);to.role='mod';to.pass=passFor('mod',to.dev);tell(to,{grant:to.pass});tell(c,{restored:to.dev,note:nameOf(to)+' is now a moderator'});}
+    else{unmodded.add(to.dev);to.role='';to.pass='';tell(to,{grant:''});tell(c,{removed:to.dev,note:nameOf(to)+' is not a moderator now'});}return;}
+  if(m.ban){if(to.role==='mod'&&c.role!=='owner')return;if(now-(c.lastBan||0)<1500)return;c.lastBan=now;
+    const until=now+BAN_MS;devBans.set(to.dev,until);if(to.ip!==c.ip)ipBans.set(to.ip,until);to.ticketUntil=until;to.state=null;to.role='';to.pass='';
+    tell(to,{ticket:until+'.'+sign('ban:'+to.dev+':'+until),grant:''});announce(0,nameOf(to)+' was banned for 30 minutes');}}
 const rooms={};for(const n of [0,1,2,3,4,5,6,7,8,9,10])rooms[n]={start:0,it:0,cool:0,got:[],seed:1+Math.floor(Math.random()*1e6),mon:null,empty:0,done:0};
 const things={8:['the key','the signal','pump 1','pump 2','pump 3','the lever','the way home'],3:['a golden key','a golden key','a golden key'],5:['the Golden Ankh','the Eye of Horus','the Sacred Scarab'],
   6:[...Array(3).fill('a street fuse'),...Array(3).fill('a tiny house key'),...Array(3).fill('a flower eye')]};
@@ -29,12 +52,18 @@ const nameOf=c=>c.name||'Player'+c.id;
 // in chapter 4 each job needs the ones before it
 const needs=[[],[0],[1],[1],[1],[2,3,4],[5]];
 function onText(c,text){let m;try{m=JSON.parse(text);}catch{return;}
+  if(m&&m.cmd&&typeof m.cmd==='object')return command(c,m.cmd);
   // voice chat: pass the set-up message on to one other player in the same level
   if(m&&m.sig){const to=[...clients].find(o=>o.id===m.sig.to),d=m.sig.data;
     if(to&&to!==c&&c.state&&to.state&&to.state.room===c.state.room&&d&&typeof d==='object')send(to.sock,JSON.stringify({sig:{from:c.id,data:{sdp:d.sdp,ice:d.ice}}}));return;}
   if(!m||!(m.room in rooms)||!vec(m.h)||!num(m.yaw))return;
   c.name=clean(m.name);
-  c.state={id:c.id,name:nameOf(c),room:m.room,h:m.h,yaw:m.yaw,e:num(m.e)?m.e:1.6,l:vec(m.l),r:vec(m.r),voice:!!m.voice,
+  if(typeof m.dev==='string'&&/^[0-9a-f]{24}$/.test(m.dev))c.dev=c.dev||m.dev;
+  c.role=roleOf(c.dev,m.pass||c.pass); // c.pass covers messages sent before the new pass arrived
+  if(c.role==='owner'){if(Array.isArray(m.unmodded))for(const d of m.unmodded.slice(0,200))unmodded.add(String(d));if(num0(m.unban))unbanAt=Math.max(unbanAt,Math.min(Date.now(),m.unban));}
+  c.ticketUntil=ticketUntil(c.dev,m.ticket);c.seen=Date.now();
+  if(bannedUntil(c)){c.state=null;return;}
+  c.state={god:!!(c.role&&m.god),hammer:!!(c.role&&m.hammer),id:c.id,name:nameOf(c),room:m.room,h:m.h,yaw:m.yaw,e:num(m.e)?m.e:1.6,l:vec(m.l),r:vec(m.r),voice:!!m.voice,
     col:Number.isInteger(m.col)&&m.col>=0&&m.col<=0xffffff?m.col:-1,wear:Array.isArray(m.wear)?m.wear.slice(0,10).map(clean).filter(Boolean):[]};c.seen=Date.now();
   const room=rooms[m.room];
   // the hidden chess pieces: tell everyone once when a player finds one
@@ -64,19 +93,21 @@ function step(){const now=Date.now();
     room.empty=0;if(!room.start)room.start=now;
     if(room.done&&now-room.done>9000){room.done=0;room.got=[];room.mon=null;room.seed=1+Math.floor(Math.random()*1e6);}
     if(n>2)continue;
-    if(list.length<2){room.it=0;continue;}
-    let it=list.find(c=>c.id===room.it);
-    if(!it){it=list[Math.floor(Math.random()*list.length)];room.it=it.id;room.cool=now+4000;announce(n,nameOf(it)+' is it!');}
+    const playing_=list.filter(c=>!c.state.god);
+    if(playing_.length<2){room.it=0;continue;}
+    let it=playing_.find(c=>c.id===room.it);
+    if(!it){it=playing_[Math.floor(Math.random()*playing_.length)];room.it=it.id;room.cool=now+4000;announce(n,nameOf(it)+' is it!');}
     if(now<room.cool)continue;
-    const hit=list.find(c=>c!==it&&touching(it.state,c.state));
+    const hit=playing_.find(c=>c!==it&&touching(it.state,c.state));
     if(hit){room.it=hit.id;room.cool=now+3000;announce(n,nameOf(it)+' tagged '+nameOf(hit)+'!');}}
   while(events.length&&now-events[0].at>5000)events.shift();}
 server.on('upgrade',(req,sock)=>{
+  const ip=String(req.headers['x-forwarded-for']||req.socket.remoteAddress||'').split(',')[0].trim();
   const key=req.headers['sec-websocket-key'];
   if(!key||clients.size>=MAX)return sock.destroy();
   const accept=crypto.createHash('sha1').update(key+'258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
   sock.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: '+accept+'\r\n\r\n');
-  const c={id:nextId++,sock,state:null,name:'',pieces:new Set(),lastEvent:eventId,seen:Date.now()};clients.add(c);let buf=Buffer.alloc(0);
+  const c={id:nextId++,sock,ip,dev:'',role:'',pass:'',state:null,name:'',pieces:new Set(),lastEvent:eventId,seen:Date.now()};clients.add(c);let buf=Buffer.alloc(0);
   const drop=()=>{clients.delete(c);sock.destroy();};
   sock.on('error',drop);sock.on('close',drop);sock.on('end',drop);
   sock.on('data',d=>{buf=Buffer.concat([buf,d]);
@@ -93,9 +124,11 @@ server.on('upgrade',(req,sock)=>{
 setInterval(()=>{const now=Date.now();
   for(const c of clients){if(now-c.seen>30000){clients.delete(c);c.sock.destroy();}}
   step();
-  for(const c of clients){if(!c.state||c.sock.writableLength>1e6)continue;
+  for(const c of clients){if(c.sock.writableLength>1e6)continue;
+    const until=bannedUntil(c);if(until){c.state=null;send(c.sock,JSON.stringify({banned:Math.ceil((until-now)/1000),online:clients.size}));continue;}
+    if(!c.state)continue;
     const n=c.state.room,room=rooms[n],others=inRoom(n).filter(o=>o!==c).map(o=>o.state);
     const ev=events.filter(e=>e.n>c.lastEvent&&(e.room===0||e.room===n)).map(e=>e.text);c.lastEvent=eventId;
-    send(c.sock,JSON.stringify({you:c.id,room:n,online:clients.size,players:others,it:room.it,host:hostOf(n),mon:room.mon,got:room.got,seed:room.seed,clock:room.start?(Date.now()-room.start)/1000:0,ev}));}
+    send(c.sock,JSON.stringify({you:c.id,role:c.role,people:c.role?[...clients].filter(o=>o!==c&&o.state).map(o=>({id:o.id,name:o.state.name,role:o.role})):undefined,room:n,online:clients.size,players:others,it:room.it,host:hostOf(n),mon:room.mon,got:room.got,seed:room.seed,clock:room.start?(Date.now()-room.start)/1000:0,ev}));}
 },66);
 server.listen(process.env.PORT||3000,()=>console.log('listening'));

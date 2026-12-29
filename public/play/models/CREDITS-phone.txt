@@ -1,0 +1,3 @@
+phone.glb: simplified from "Apple iPhone 14 Plus Yellow 2022" by UnknownOrigin
+https://sketchfab.com/3d-models/apple-iphone-14-plus-yellow-2022-c85df92527e440fab2179c2fd92dc95e
+Sketchfab Standard License. Logo and glass layers removed.
