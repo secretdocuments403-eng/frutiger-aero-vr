@@ -8,12 +8,13 @@ const flat=o=>new THREE.MeshBasicMaterial(o);
 const add=(geo,m,x,y,z,to)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);(to||g).add(o);return o;};
 let seed=14;const r=()=>(seed=(seed*48271)%2147483647)/2147483647;
 const COLORS=[0xe8455a,0x3fa7e0,0xf2c12e,0x5cc46a,0xb46ad8,0xf08a3c];
+const glows=new Set([0xfff6cc,0xffb020]); // lamps and candle flames
 // every plain shape of one colour is joined into a single mesh, so a Quest has far less to draw
 function join(root){root.updateMatrixWorld(true);const back=new THREE.Matrix4().copy(root.matrixWorld).invert(),by=new Map(),gone=[];
- root.traverse(o=>{if(!o.isMesh||o.material.map)return;const k=o.material.color.getHex();if(!by.has(k))by.set(k,{m:o.material,p:[]});
-  const geo=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();geo.applyMatrix4(new THREE.Matrix4().multiplyMatrices(back,o.matrixWorld));const a=geo.attributes.position.array,list=by.get(k).p;for(let i=0;i<a.length;i++)list.push(a[i]);gone.push(o);});
+ root.traverse(o=>{if(!o.isMesh||o.material.map)return;const k=o.material.color.getHex();if(!by.has(k))by.set(k,{m:o.material,p:[],c:[]});
+  const geo=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();geo.applyMatrix4(new THREE.Matrix4().multiplyMatrices(back,o.matrixWorld));const a=geo.attributes.position.array,n=geo.attributes.normal.array,e=by.get(k);for(let i=0;i<a.length;i+=3){e.p.push(a[i],a[i+1],a[i+2]);const s=glows.has(k)?1:.74+.26*n[i+1]+.1*n[i]+.05*n[i+2];e.c.push(s,s,s);}gone.push(o);});
  for(const o of gone)o.parent.remove(o);
- for(const {m,p} of by.values()){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));root.add(new THREE.Mesh(geo,m));}}
+ for(const {m,p,c} of by.values()){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(c,3));m.vertexColors=true;m.needsUpdate=true;root.add(new THREE.Mesh(geo,m));}}
 function build(){if(g.children.length)return;
  // faded yellow paper covered in confetti, stained towards the floor
  const paper=paint(256,256,(c,w,h)=>{c.fillStyle='#d8c566';c.fillRect(0,0,w,h);for(let x=0;x<w;x+=32){c.fillStyle='#cdb955';c.fillRect(x,0,12,h);}
@@ -21,9 +22,11 @@ function build(){if(g.children.length)return;
   const d=c.createLinearGradient(0,h*.6,0,h);d.addColorStop(0,'rgba(60,40,10,0)');d.addColorStop(1,'rgba(60,40,10,.45)');c.fillStyle=d;c.fillRect(0,0,w,h);},9,1);
  const floor=paint(128,128,c=>{for(let i=0;i<2;i++)for(let j=0;j<2;j++){c.fillStyle=(i+j)%2?'#7a2430':'#c9b98a';c.fillRect(i*64,j*64,64,64);}},18,18);
  const ceil=paint(128,128,c=>{c.fillStyle='#bfb083';c.fillRect(0,0,128,128);c.fillStyle='#a89a70';c.fillRect(0,0,128,3);c.fillRect(0,0,3,128);},24,24);
+ REAL.paintOn(paper,'plaster',3,2);REAL.paintOn(floor,'carpet');REAL.paintOn(ceil,'plaster');
  add(new THREE.PlaneGeometry(W*2,W*2),flat({map:floor}),0,0,0).rotation.x=-Math.PI/2;
  add(new THREE.PlaneGeometry(W*2,W*2),flat({map:ceil}),0,H,0).rotation.x=Math.PI/2;
- const wall=flat({map:paper}),inner=flat({map:paint(64,64,c=>{c.fillStyle='#c3ae52';c.fillRect(0,0,64,64);c.fillStyle='#b39e45';c.fillRect(0,0,20,64);},3,1)});
+ const stripes=paint(256,256,c=>{c.fillStyle='#c3ae52';c.fillRect(0,0,256,256);c.fillStyle='#b39e45';c.fillRect(0,0,80,256);},3,1);REAL.paintOn(stripes,'plaster',2);
+ const wall=flat({map:paper}),inner=flat({map:stripes});
  for(const [x,z,ry] of [[0,-W,0],[0,W,Math.PI],[-W,0,Math.PI/2],[W,0,-Math.PI/2]])add(new THREE.PlaneGeometry(W*2,H),wall,x,H/2,z).rotation.y=ry;
  solid(0,-W-.5,W*2,1,H);solid(0,W+.5,W*2,1,H);solid(-W-.5,0,1,W*2,H);solid(W+.5,0,1,W*2,H);
  // half walls, so you cannot see the whole party at once
