@@ -62,7 +62,7 @@ mesh(new THREE.CircleGeometry(R_WATER+.5,64),M.black,C.x,-3.5,C.z,still).rotatio
 // ---------- the round hall ----------
 const DOORS=[Math.PI/2,0,Math.PI*1.5,Math.PI];// south (+z), east, north, west, as angles from the middle
 const nearDoor=a=>DOORS.some(d=>Math.abs(Math.atan2(Math.sin(a-d),Math.cos(a-d)))*R_WALL<3.3);
-{const floor=mesh(new THREE.RingGeometry(R_WATER,R_WALL+.6,128,3),M.floor,C.x,0,C.z,still);floor.rotation.x=-Math.PI/2;
+{const floor=mesh(new THREE.RingGeometry(R_WATER,R_WALL+.6,128,3),M.floor,C.x,-.006,C.z,still);floor.rotation.x=-Math.PI/2;
  const uv=floor.geometry.attributes.uv,p=floor.geometry.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,p.getX(i)/2,p.getY(i)/2);
  sheet(new THREE.RingGeometry(R_WATER+.1,R_WALL-.1,128,2),C.x,.07,C.z,0x5fd8ea,{opacity:.3});
  // a bright lip along the edge of the deep water
@@ -215,6 +215,18 @@ const rideWork=tube([[12,.8,-106],[15,3,-100],[15,3.3,-93],[8,3.35,-90],[0,3.35,
 const rideSecret=tube([[68,.7,-69],[68,2.5,-62],[58,6,-52],[40,8,-46],[22,6,-40],[8,2,-36],[2,.4,-30]],0x17c6d8,.95);
 const slides=[{curve:rideTower,at:[0,-56.4],dur:13,need:'causeway',out:[83,-98]},{curve:rideWork,at:[12,-106],dur:6,out:[-9,-109]},{curve:rideSecret,at:[68,-69],dur:8,out:[1,-27]}];
 for(const s of slides){const [x,z]=s.at;mesh(new THREE.TorusGeometry(1.05,.14,10,32),gold2,x,.95,z,still);bloomAt(live,x,1,z,2.6,0xffe080,.4);}
+// every other slide in the level goes somewhere too: step onto the gold ring at its foot (or walk into its mouth)
+{const path=pts=>new THREE.CatmullRomCurve3(pts.map(p=>V(...p))),mid=(m,i,j)=>m.at(m.id(i,j));
+ const add=(at,pts,dur,out,to,ring=true,need)=>{slides.push({curve:path(pts),at,dur,out,to,need,r:.45});const [x,z]=at;if(ring)mesh(new THREE.TorusGeometry(.5,.07,8,28),gold2,x,.16,z,still).rotation.x=Math.PI/2;bloomAt(live,x,.5,z,1.3,0xffe080,.35);};
+ // the three wavy ones in the cloud room
+ [[[-12,19],'THE GREEN ROOM'],[[-12,3],'THE QUIET ROOM'],[[12,17],'THE TAN ROOM']].forEach(([out,to],i)=>{const z=-1.2+i*1.3;add([13.1,z],[[13.1,.8,z],[14.5,1,z],[16,1.3,z],[17.4,2,z],[18.6,3,z]],2.4,out,to);});
+ // the three mouths in the tan room
+ [[[-66,-56],'A SECRET ROOM'],[[65.5,-68],'ANOTHER SECRET ROOM'],[mid(north,3,4),'THE SLIDE WORKS']].forEach(([out,to],i)=>{const x=9.4+i*2.4;add([x,22.9],[[x,.95,22.9],[x,1.3,23.5],[x,1.9,24.1],[x,2.8,24.8]],1.8,out,to,false);});
+ // the four on the tower
+ [[[3.2,-60],spiral(C.x,C.z,3,6.8,.6,1.6,0),[0,8],'BACK TO THE START'],
+  [[-3.2,-60],spiral(C.x,C.z,3.7,4.6,.6,1.1,Math.PI),mid(west,2,2),'THE GALLERY'],
+  [[2.4,-62.6],[[1.6,4.6,-60],[4,3,-62],[6,1.2,-65],[7,.6,-66]],mid(east,2,2),'THE PUMP ROOMS'],
+  [[-2.4,-62.6],[[-1.6,7.2,-60],[-5,4.4,-59],[-7,2,-55],[-8,.6,-53]],[12,4],'THE CLOUD ROOM']].forEach(([at,pts,out,to])=>add(at,[[at[0],.9,at[1]],...pts],6,out,to,true,'causeway'));}
 // ---------- the causeway that comes up out of the deep once all three puzzles are done ----------
 const causeway=new THREE.Group();live.add(causeway);
 for(let z=-38.6;z>C.z+ISLE-1;z-=1.5){const s=slab(-1.3,1.3,-.3,.02,z-1.45,z,M.floor,false,causeway);mesh(new THREE.CylinderGeometry(.04,.04,.5,8),M.chrome,-1.25,.25,z-.7,causeway);mesh(new THREE.CylinderGeometry(.04,.04,.5,8),M.chrome,1.25,.25,z-.7,causeway);}
@@ -278,6 +290,7 @@ for(const s of [-1,1])for(const z of [-10,-.5,8.5,17.5]){const x0=s<0?-6.7:2.7,x
  poolGreen.push([(x0+x1)/2,z+3.8]);}
 
 for(const z of [-6,3.5,12.5,21.5]){mesh(new THREE.CylinderGeometry(.02,.02,1.4,6),M.chrome,0,5.4,z,still);mesh(new THREE.SphereGeometry(.3,24,18),M.lamp,0,4.55,z,still);bloomAt(live,0,4.55,z,2.8,0xf0fff4,.55);shaft(live,0,0,z,1.3,.4,4.4,0xeafff0,.09);}
+mesh(new THREE.CylinderGeometry(.6,.65,.08,32),M.red,5.9,.05,24.9,still);{const s=flatSign(still,1.7,.6,512,180,5.9,1.5,25.9,Math.PI);fade(s,'#3a0d10','#1a0608');words(s,[['START OVER',256,66,64,'#fff'],['stand on the red pad',256,134,34,'#ffb0b0']]);}
 ladder(-2.55,3,-1,0);ladder(2.55,12,1,0);exitSign(0,3.2,25.9,Math.PI);
 // swim rings bobbing in the pools
 const ringPaint=['#2f4fd8','#e8333f','#ffd21f','#2fd07a'];
@@ -357,6 +370,19 @@ function swim(dt,t,px,pz){for(let i=0;i<FISH;i++){const f=shoal[i];let ax=0,az=0
   dummy.position.set(f.x,f.y,f.z);dummy.rotation.set(0,Math.atan2(f.vx,f.vz)+Math.sin(t*9+i)*.16,0);dummy.updateMatrix();fishMesh.setMatrixAt(i,dummy.matrix);}
  fishMesh.instanceMatrix.needsUpdate=true;}
 
+// ---------- the long hallway at the very end ----------
+const LONG={x:170,z0:-124,z1:24},longList=[new THREE.Box3(V(166,-2,LONG.z0-2),V(174,0,LONG.z1+2))];
+const longNav={x:166,z:-126,w:11,d:203,s:.75,pad:.15,boxes:longList,start:[LONG.x,LONG.z1-14],lairs:[[LONG.x,LONG.z1-1],[LONG.x,LONG.z1-1]]};
+{const {x}=LONG,block=(x0,x1,z0,z1)=>{slab(x0,x1,0,3.8,z0,z1,M.wall,false,still);longList.push(new THREE.Box3(V(x0,0,z0),V(x1,3.8,z1)));};
+ block(x-3.2,x-2.6,LONG.z0,LONG.z1);block(x+2.6,x+3.2,LONG.z0,LONG.z1);block(x-3.2,x+3.2,LONG.z1,LONG.z1+.6);block(x-3.2,x+3.2,LONG.z0-.6,LONG.z0);
+ slab(x-2.6,x+2.6,-.4,0,LONG.z0,LONG.z1,M.floor,false,still);slab(x-3.2,x+3.2,3.8,4.2,LONG.z0,LONG.z1,M.ceil,false,still);
+ for(let z=LONG.z1-10,i=0;z>LONG.z0+6;z-=9,i++){const o=arch(x,z,0,3.6);o.scale.x=.55;mesh(new THREE.CircleGeometry(.3,18),i%4===3?M.red:M.lamp,x,3.78,z-4.5,still).rotation.x=Math.PI/2;if(i%2===0)bloomAt(live,x,3.6,z-4.5,1.8,i%4===3?0xff3b30:0xdff4ff,.55);}
+ mesh(new THREE.PlaneGeometry(3,3),new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false}),x,1.5,LONG.z0+.05,still);bloomAt(live,x,1.6,LONG.z0+.5,7,0xffffff,.75);}
+sheet(new THREE.PlaneGeometry(5.2,LONG.z1-LONG.z0),LONG.x,.07,(LONG.z0+LONG.z1)/2,0x5fd8ea,{opacity:.34});
+function goLong(){leaveDeep();S.long=true;useNav(longNav,longList);const [x,z]=longNav.start;rig.position.set(x-head.x,renderingVR?-drop:0,z-head.z);yaw=renderingVR?yaw:0;vel.set(0,0,0);dropHands();
+ hunt.pos.set(LONG.x,0,LONG.z1-1);hunt.wait=7;hunt.safe=7;hunt.hold=0;say('THE LONG HALLWAY','Do not look back. Run!',4);}
+function leaveLong(){if(!S.long)return;S.long=false;useNav(Object.assign({boxes:poolBoxes.concat(noSwim)},hallNav),[]);}
+
 // ---------- the Long Lady, who slithers through the shallows: a pale staring face on a very long body ----------
 const serpent=new THREE.Group();monster.add(serpent);serpent.visible=false;window.poolBody=serpent;
 const SN={N:56,R:14,GAP:.19,trail:[],phase:0,sink:0};
@@ -424,18 +450,22 @@ function little(x,z){const g=new THREE.Group(),add=(geo,m,px,py,pz,sx=1,sy=1,sz=
  add(new THREE.LatheGeometry([[0,.08],[.09,.1],[.17,.22],[.19,.38],[.14,.55],[.09,.66],[0,.7]].map(([a,b])=>new THREE.Vector2(a,b)),24),grey,0,0,0);
  add(ball,grey,0,.86,0,.25,.23,.23);for(const s of [-1,1]){add(ball,hole,s*.105,.89,.19,.062,.075,.045);add(ball,grey,s*.19,.4,0,.045,.19,.05).rotation.z=s*.3;add(ball,grey,s*.08,.09,0,.07,.11,.08);}
  add(ball,hole,0,.79,.215,.075,.012,.02);const fin=add(new THREE.ConeGeometry(.1,.26,3),grey,0,.5,-.2,.3,1,1);fin.rotation.x=-.9;
- g.position.set(x,0,z);live.add(g);return{g,x,z,down:0};}
+ g.position.set(x,0,z);live.add(g);return{g,x,z,hx:x,hz:z,a:rand()*TAU,down:0};}
 const littles=[little(-5.6,23),little(12.5,8.5),little(-12,19.5),little(-13.5,-.5),little(-45,-45),little(45,-75),little(-9,-91),little(2.2,-58.5)];
-function watchers(dt,t,px,pz){for(const l of littles){const d=Math.hypot(px-l.x,pz-l.z);if(d<3.4&&!l.down){l.down=14;sfxAt(a=>{a.hit('sine',900,300,.18,.14);a.hit('noise',0,0,.25,.12);});}
-  if(l.down){l.down=Math.max(0,l.down-dt);if(l.down<1&&d<7)l.down=1;}const want=l.down?-1.2:0;l.g.position.y+=(want-l.g.position.y)*Math.min(1,dt*(l.down?7:1.2));l.g.visible=l.g.position.y>-1.1;l.g.rotation.y=Math.atan2(px-l.x,pz-l.z);l.g.rotation.z=Math.sin(t*.8+l.x)*.05;}}
+function watchers(dt,t,px,pz){for(const l of littles){
+  // waddle round its own patch, bobbing
+  if(!l.down){l.a+=Math.sin(t*.7+l.hx)*dt*1.4;let nx=l.x+Math.sin(l.a)*.55*dt,nz=l.z+Math.cos(l.a)*.55*dt;if(Math.hypot(nx-l.hx,nz-l.hz)>1.4){l.a=Math.atan2(l.hx-l.x,l.hz-l.z);}else{l.x=nx;l.z=nz;}l.g.position.x=l.x;l.g.position.z=l.z;}
+  const d=Math.hypot(px-l.x,pz-l.z);if(d<3.4&&!l.down){l.down=14;sfxAt(a=>{a.hit('sine',900,300,.18,.14);a.hit('noise',0,0,.25,.12);});}
+  if(l.down){l.down=Math.max(0,l.down-dt);if(l.down<1&&d<7)l.down=1;}const want=l.down?-1.2:0;l.g.position.y+=(want-l.g.position.y)*Math.min(1,dt*(l.down?7:1.2));l.g.visible=l.g.position.y>-1.1;l.g.rotation.y=Math.atan2(px-l.x,pz-l.z);l.g.rotation.z=Math.sin(t*6+l.hx)*.11;}}
 
 // ---------- light: each part of the building has its own ----------
 const hemi=new THREE.HemisphereLight(0xdcf2ff,0x1c3a44,.8),sun=new THREE.DirectionalLight(0xffffff,.25);sun.position.set(6,20,8);poolG.add(hemi,sun);
 squash(still);
-const zoneOf=(x,z)=>x>95?'forest':x>75?'drain':x<-7.2&&z>-4?(z<12?'quiet':'lamp'):x>7.2&&x<20&&z>-4?(z<12?'cloud':'tan'):x>28.4&&z<-41?'east':x<-28.4&&z<-41?'west':z<-88?'north':z>-32?'south':'hall';
+const zoneOf=(x,z)=>x>190?'deep':x>160&&x<180?'long':x>95?'forest':x>75?'drain':x<-7.2&&z>-4?(z<12?'quiet':'lamp'):x>7.2&&x<20&&z>-4?(z<12?'cloud':'tan'):x>28.4&&z<-41?'east':x<-28.4&&z<-41?'west':z<-88?'north':z>-32?'south':'hall';
 const LOOK={south:{fog:0x9fd0d8,near:14,far:70,light:.85,lantern:0,wave:.05,expo:1.05},hall:{fog:0x6f93a2,near:22,far:105,light:.72,lantern:0,wave:.16,expo:1},
  west:{fog:0xa8cfd6,near:10,far:46,light:.9,lantern:0,wave:.05,expo:1.08},north:{fog:0x2c5566,near:7,far:36,light:.42,lantern:.45,wave:.07,expo:1},
  cloud:{fog:0x5fb6c8,near:7,far:34,light:.62,lantern:0,wave:.07,expo:1.05},tan:{fog:0xb8925f,near:12,far:52,light:.72,lantern:0,wave:.06,expo:1},lamp:{fog:0x1c2c14,near:4,far:24,light:.32,lantern:.3,wave:.05,expo:1.08},
+ long:{fog:0x6f9aa6,near:6,far:42,light:.6,lantern:.3,wave:.06,expo:1.05},
  forest:{fog:0x0c1a18,near:8,far:60,light:.55,lantern:.6,wave:0,expo:1.1},
  quiet:{fog:0x02090a,near:3,far:17,light:.16,lantern:.55,wave:.06,expo:1.1},
  east:{fog:0x05090a,near:2,far:19,light:.09,lantern:1.05,wave:.035,expo:1.12},drain:{fog:0x070203,near:2,far:17,light:.08,lantern:1,wave:.1,expo:1.1}};
@@ -483,6 +513,82 @@ document.body.appendChild(cam2d);const camClock=cam2d.querySelector('span+span')
 // ---------- thinking out loud ----------
 const said=new Set();function think(key,text){if(said.has(key))return;said.add(key);toast(text);}
 
+// ---------- the Depths: ten more floors under the drain, each a big maze with its own look and puzzle ----------
+// steps 12-71 on the server: six per floor (five things to find, then the way down). Only the floor you are on is built.
+const FLOORS=10,CELL=5,WIDE=18,DX=200,DZ=-106;
+const DEPTHS=[
+ {name:'The White Halls',kind:'order',wall:()=>M.wall,floor:()=>M.floor,water:0x5fd8ea,lamp:0xf0fbff,glow:4,look:{fog:0x9cc4ca,near:6,far:34,light:.85,lantern:0,wave:.05,expo:1.05}},
+ {name:'The Green Baths',kind:'code',wall:()=>cream,floor:()=>cream,water:0x0f8a52,lamp:0xffefb0,glow:5,look:{fog:0x1c2c14,near:4,far:24,light:.38,lantern:.45,wave:.05,expo:1.08}},
+ {name:'The Cloud Nursery',kind:'valves',wall:()=>clouds,floor:()=>M.floor,water:0x25b8cc,lamp:0xffffff,glow:5,look:{fog:0x5fb6c8,near:6,far:30,light:.65,lantern:0,wave:.07,expo:1.05}},
+ {name:'The Tan Rooms',kind:'order',wall:()=>tan,floor:()=>tan,water:0xc89a62,lamp:0xffe0a0,glow:5,look:{fog:0x8a6a44,near:6,far:32,light:.6,lantern:.2,wave:.06,expo:1}},
+ {name:'The Blue Mosaic',kind:'code',wall:()=>M.mosaic,floor:()=>M.mosaic,water:0x1d6a86,lamp:0xbfe8ff,glow:7,look:{fog:0x06202c,near:3,far:22,light:.24,lantern:.8,wave:.07,expo:1.1}},
+ {name:'The Pipe Works',kind:'valves',wall:()=>M.damp,floor:()=>M.damp,water:0x2a4a44,lamp:0xff3b30,glow:6,look:{fog:0x140504,near:2,far:20,light:.14,lantern:1,wave:.06,expo:1.1}},
+ {name:'The Night Pool',kind:'order',wall:()=>M.mosaic,floor:()=>M.damp,water:0x0a3a44,lamp:0x8fb8ff,glow:9,look:{fog:0x02060c,near:2,far:17,light:.09,lantern:1.05,wave:.09,expo:1.12}},
+ {name:'The Flooded Nursery',kind:'code',wall:()=>clouds,floor:()=>cream,water:0x3fd0b0,lamp:0xfff0d0,glow:8,look:{fog:0x22505a,near:3,far:24,light:.34,lantern:.55,wave:.08,expo:1.05}},
+ {name:'The Black Water',kind:'valves',wall:()=>M.damp,floor:()=>M.mosaic,water:0x020a0e,lamp:0xd8fff0,glow:11,look:{fog:0x010203,near:2,far:15,light:.06,lantern:1.1,wave:.1,expo:1.15}},
+ {name:'The Last Halls',kind:'order',wall:()=>M.wall,floor:()=>M.damp,water:0x14404a,lamp:0xffffff,glow:7,look:{fog:0x0c1416,near:3,far:21,light:.2,lantern:.85,wave:.09,expo:1.1}}];
+const stepOf=(k,j)=>12+k*6+j;
+const stageNow=()=>{for(let k=0;k<FLOORS;k++)if(!has(stepOf(k,5)))return k;return FLOORS;};
+const hallNav={x:-72,z:-126,w:216,d:204,s:.75,pad:.15,start:POOL_START,lairs:[[-49,-63],[49,-63],[-3,-103],[3,-91]]};
+let deepG=null,DEEP=null;
+function throwAway(g){g.traverse(o=>{if(o.geometry&&!o.isSprite)o.geometry.dispose();if(o.material&&o.material.map&&o.userData.own){o.material.map.dispose();o.material.dispose();}});poolG.remove(g);}
+function buildFloor(k){if(deepG)throwAway(deepG);const th=DEPTHS[k],g=deepG=new THREE.Group(),list=[new THREE.Box3(V(DX-1,-2,DZ-1),V(DX+WIDE*CELL+1,0,DZ+WIDE*CELL+1))];poolG.add(g);
+ const entry=(WIDE-1)*WIDE+(WIDE>>1),mz=maze(DX,DZ,WIDE,WIDE,CELL,5003+k*977,.05,entry),S0=WIDE*CELL,wm=th.wall();
+ const block=(x0,x1,z0,z1)=>{slab(x0,x1,0,3.8,z0,z1,wm,false,g);list.push(new THREE.Box3(V(x0,0,z0),V(x1,3.8,z1)));};
+ for(let i=0;i<=WIDE;i++)for(let j=0;j<WIDE;j++){if(i>0&&i<WIDE&&mz.open.has(mz.key(mz.id(i-1,j),mz.id(i,j))))continue;const x=DX+i*CELL,z=DZ+j*CELL;block(x-.2,x+.2,z-.2,z+CELL+.2);}
+ for(let j=0;j<=WIDE;j++)for(let i=0;i<WIDE;i++){if(j>0&&j<WIDE&&mz.open.has(mz.key(mz.id(i,j-1),mz.id(i,j))))continue;const x=DX+i*CELL,z=DZ+j*CELL;block(x-.2,x+CELL+.2,z-.2,z+.2);}
+ slab(DX,DX+S0,-.4,0,DZ,DZ+S0,th.floor(),false,g);slab(DX,DX+S0,3.8,4.2,DZ,DZ+S0,M.ceil,false,g);
+ squash(g);
+ const water=mesh(new THREE.PlaneGeometry(S0,S0),ripple(th.water,{envMap,reflectivity:.3,combine:THREE.AddOperation,emissive:0x041820,depthWrite:false,opacity:.34}),DX+S0/2,.07,DZ+S0/2,g);water.rotation.x=-Math.PI/2;water.renderOrder=2;
+ // lamps, far apart in the dark floors
+ rn=311+k*41;const lm=new THREE.MeshBasicMaterial({color:th.lamp,toneMapped:false}),disc=new THREE.CircleGeometry(.4,18);
+ for(let c=0;c<WIDE*WIDE;c++){const [x,z]=mz.at(c);if((c*7+Math.floor(c/WIDE)*3)%th.glow===0){const o=mesh(disc,lm,x,3.78,z,g);o.rotation.x=Math.PI/2;bloomAt(g,x,3.66,z,1.7,th.lamp,.5);}
+   else if(rand()<.07&&!mz.open.has(mz.key(c,c-WIDE))){const o=mesh(new THREE.PlaneGeometry(3,2.25),eyeMats[c%3],x,2,z-CELL/2+.23,g);}}
+ const board_=(w,h,cw,ch,x,y,z,ry)=>{const s=flatSign(g,w,h,cw,ch,x,y,z,ry);s.m.userData.own=true;return s;};
+ const spots=mz.far(9),exit=spots[0],items=spots.slice(1,6),start=mz.at(entry),things=[];
+ // the way down, at the far end
+ const [ex,ez]=mz.at(exit),door=mesh(new THREE.TorusGeometry(1.3,.11,10,40),new THREE.MeshBasicMaterial({color:0xff3b30,toneMapped:false}),ex,1.5,ez,g),doorGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:haloTex,color:0xff3b30,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));doorGlow.position.set(ex,1.5,ez);doorGlow.scale.set(3.4,3.4,1);g.add(doorGlow);
+ const code=items.map(()=>Math.floor(rand()*SIGNS.length)),plates=[];
+ items.forEach((c,j)=>{const [x,z]=mz.at(c),o=new THREE.Group();o.position.set(x,1.15,z);g.add(o);
+  if(th.kind==='valves'){o.add(new THREE.Mesh(new THREE.TorusGeometry(.42,.06,10,28),wheelMat));for(let i=0;i<3;i++){const s=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.84,8),wheelMat);s.rotation.z=i*Math.PI/3;o.add(s);}bloomAt(o,0,0,0,1.6,0xff7040,.35);}
+  else{const s=board_(1,1,256,256,0,0,0,0);o.add(s.m);fade(s,'#10262e','#06141a');
+    if(th.kind==='order')words(s,[[String(j+1),128,110,150,'#ffe37a'],['TOUCH IN ORDER',128,216,26,'#fff']]);else words(s,[[SIGNS[code[j]],128,112,140,'#7dffe0'],['PLATE '+(j+1),128,216,40,'#fff']]);
+    bloomAt(o,0,0,-.1,2.2,th.kind==='order'?0xffd060:0x60ffd0,.4);}
+  things.push({o,x,z,turn:0,near:false});});
+ if(th.kind==='code')for(let j=0;j<5;j++){const x=ex-2+j,z=ez+.9,pad=mesh(new THREE.CylinderGeometry(.34,.38,.1,24),M.chrome,x,.07,z,g),s=board_(.7,.7,256,256,x,2.7,ez-2.25,0);const d={x,z,s,v:0,in:false};dialDraw(d);plates.push(d);}
+ const info=board_(3.2,1.5,640,300,start[0],2.55,start[1]-CELL/2+.26,0);
+ const nav={x:DX-1,z:DZ-1,w:Math.ceil((S0+2)/.75),d:Math.ceil((S0+2)/.75),s:.75,pad:.15,boxes:list,start,lairs:[mz.at(exit),mz.at(items[0]),mz.at(items[2])]};
+ DEEP={k,th,list,nav,start,items:things,door,doorGlow,ex,ez,code,plates,info,shown:'',mz,exit};}
+// how far a perfect player walks: to the five things, then to the way down
+function routeLength(k){const mz=DEEP.mz,path=(a,b)=>{const d=new Map([[a,0]]),q=[a];for(const c of q){if(c===b)return d.get(c)*CELL;const i=c%WIDE,j=Math.floor(c/WIDE);for(const n of [i>0?c-1:-1,i<WIDE-1?c+1:-1,j>0?c-WIDE:-1,j<WIDE-1?c+WIDE:-1])if(n>=0&&!d.has(n)&&mz.open.has(mz.key(c,n))){d.set(n,d.get(c)+1);q.push(n);}}return 0;};
+ let at=(WIDE-1)*WIDE+(WIDE>>1),sum=0;for(const c of mz.far(9).slice(1,6).concat(mz.far(9)[0])){sum+=path(at,c);at=c;}return sum;}
+function useNav(nav,list){NAVS[11]=nav;navLevel=0;hunt.path=null;if(playing&&level===11){boxes.length=0;boxes.push(...poolBoxes,...list);cells=null;}}
+function goDeep(k){buildFloor(k);useNav(DEEP.nav,DEEP.list);const [x,z]=DEEP.start;rig.position.set(x-head.x,renderingVR?-drop:0,z-head.z);vel.set(0,0,0);dropHands();
+ const [lx,lz]=DEEP.nav.lairs[0];hunt.pos.set(lx,0,lz);hunt.wait=18;hunt.safe=10;hunt.hold=0;say('FLOOR '+(k+1)+' OF '+FLOORS,DEEP.th.name,4);}
+function leaveDeep(){if(!DEEP)return;throwAway(deepG);deepG=null;DEEP=null;useNav(Object.assign({boxes:poolBoxes.concat(noSwim)},hallNav),[]);}
+function goWood(){leaveDeep();leaveLong();rig.position.set(WOOD.x-head.x,renderingVR?-drop:0,WOOD.z1-2-head.z);vel.set(0,0,0);dropHands();think('wood','Trees? Head for the light.');}
+function descend(){const k=stageNow();if(k<FLOORS)goDeep(k);else goLong();}
+function deepStep(dt,t,x,z){const d=DEEP,k=d.k;if(!boxes.includes(d.list[0]))useNav(d.nav,d.list);
+ if(stageNow()!==k){descend();return;}
+ const feel=(a,b)=>Math.hypot(x-a,z-b),found=d.items.filter((q,j)=>has(stepOf(k,j))).length;
+ d.items.forEach((q,j)=>{const done=has(stepOf(k,j)),near=feel(q.x,q.z)<1.5;
+  if(d.th.kind==='valves'){if(!done&&near){q.turn+=dt;q.o.rotation.z+=dt*2.4;q.sq=(q.sq||0)-dt;if(q.sq<=0){q.sq=.35;sfxAt(a=>{a.hit('square',210+q.turn*60,150,.12,.14);a.hit('noise',0,0,.2,.1);});}if(q.turn>5)takeStep(stepOf(k,j));}else if(!done)q.turn=Math.max(0,q.turn-dt*.5);if(done)q.o.rotation.z+=dt*.4;}
+  else{q.o.visible=!done;q.o.rotation.y=Math.atan2(x-q.x,z-q.z);q.o.position.y=1.15+Math.sin(t*1.5+j)*.07;
+    if(!done&&near&&!q.near){if(d.th.kind==='order'&&j>0&&!has(stepOf(k,j-1)))toast('Find number '+(found+1)+' first');else{takeStep(stepOf(k,j));sfxAt(a=>a.hit('sine',520+j*90,900+j*90,.4,.3));}}}
+  q.near=near;});
+ const all=found===5,open=all&&d.th.kind!=='code';d.door.material.color.set(open?0x35ff8a:0xff3b30);d.doorGlow.material.color.set(open?0x35ff8a:0xff3b30);d.door.rotation.y=Math.atan2(x-d.ex,z-d.ez);
+ if(d.th.kind==='code'){d.plates.forEach(p=>{const near=feel(p.x,p.z)<.45;if(near&&!p.in){p.v=(p.v+1)%SIGNS.length;dialDraw(p);sfxAt(a=>a.hit('square',300+p.v*80,300+p.v*80,.09,.2));
+     if(d.plates.every((q,j)=>q.v===d.code[j])){if(all)takeStep(stepOf(k,5));else toast('Find all five signs first ('+found+'/5)');}}p.in=near;});}
+ else{const at=feel(d.ex,d.ez)<1.4;if(at&&all)takeStep(stepOf(k,5));else if(at&&!d.atDoor)toast('Locked: '+found+' of 5');d.atDoor=at;}
+ const key=found+'/'+d.k;if(key!==d.shown){d.shown=key;fade(d.info,'#06202c','#0a3544');words(d.info,[['FLOOR '+(k+1)+' OF '+FLOORS+': '+d.th.name.toUpperCase(),320,52,30,'#7dffe0'],
+   [d.th.kind==='order'?'Touch lamps 1 to 5 in order':d.th.kind==='valves'?'Open all five valves':'Read five signs, set five plates',320,130,34],['Found '+found+' of 5',320,200,38,'#ffe37a'],[d.th.kind==='code'?'The plates are at the red ring':'Then find the green ring',320,262,28]]);}}
+// your place is saved on this device, so a long game can be finished another day
+const SAVE='aeroPool';let kept=[];try{kept=JSON.parse(localStorage.getItem(SAVE))||[];}catch(e){}
+function keep(list){kept=list;save_(SAVE,list);}
+function saveStep(){if(has(11)){if(kept.length)keep([]);return;}
+ if(S.inFor>2.5&&!NET.got.length&&kept.length){if(NET.online)NET.resume=kept;else NET.got=kept.slice();if(!S.said){S.said=true;toast('Picking up where you left off');}}
+ else if(S.inFor>3&&!S.fresh&&NET.got.length>kept.length)keep(NET.got.slice());}
+
 // ---------- what happens as you play ----------
 const S={seed:0,order:[0,1,2,3],code:[0,1,2],ride:null,clock:0,done:0,whale:0,shown:'',bank:0,surf:0,surfT:25};
 const step=i=>has(i);
@@ -496,18 +602,18 @@ let placed=[];// balls set on the pedestals so far
 function taskBoard(){const k=[4,0,1,2,3,5,6,7,8,9].map(step).join();if(k===S.shown)return;S.shown=k;const v=[5,6,7,8].filter(step).length,done=b=>b?'✔ ':'◻ ';
  fade(board3,'#06202c','#0a3544');words(board3,[['WAY OUT: 3 LOCKS',320,44,44,'#7dffe0'],[done(step(4))+'West: the eyes ('+carried()+'/4 balls)',320,122,36],[done(v===4)+'East: the pumps ('+v+'/4)',320,184,36],[done(step(9))+'North: three plates',320,246,36],['Then cross the water.',320,330,32,'#ffe37a']]);
  fade(lockSign,'#06202c','#06202c');words(lockSign,[[step(9)?'UNLOCKED':'PLATES 1  2  3',384,80,62,step(9)?'#7dffb0':'#fff']]);}
-window.poolReset=function(){said.clear();S.burst=false;S.ride=null;placed=[];S.done=0;blur.style.display='none';S.shown='';for(const d of dials){d.v=0;d.in=false;dialDraw(d);}S.seed=0;S.surf=0;S.surfT=25;};
+window.poolReset=function(){S.inFor=0;S.said=false;S.fresh=false;said.clear();S.burst=false;S.ride=null;placed=[];S.done=0;blur.style.display='none';S.shown='';for(const d of dials){d.v=0;d.in=false;dialDraw(d);}S.seed=0;S.surf=0;S.surfT=25;if(S.long){hunt.pos.set(LONG.x,0,LONG.z1-1);hunt.wait=4;}};
 for(const d of dials)dialDraw(d);
 const open3=()=>step(4)&&[5,6,7,8].every(step)&&step(9);
 // where the floor is missing: the deep water, unless you are on the island or the causeway
 const wet=(x,z)=>{const r=Math.hypot(x-C.x,z-C.z);return r<R_WATER-.25&&r>ISLE&&!(causeway.position.y>-.25&&Math.abs(x)<1.55&&z>C.z);};
-window.poolTop=(x,z)=>S.ride?60:x>95?20:zoneOf(x,z)==='hall'&&Math.hypot(x-C.x,z-C.z)<R_WALL-3.7?22:3.75;
+window.poolTop=(x,z)=>S.ride?60:x>190||x>160&&x<180?3.75:x>95?20:zoneOf(x,z)==='hall'&&Math.hypot(x-C.x,z-C.z)<R_WALL-3.7?22:3.75;
 function backToStart(){const [x,z]=POOL_START;rig.position.x=x-head.x;rig.position.z=z-head.z;rig.position.y=renderingVR?-drop:0;vel.set(0,0,0);dropHands();hunt.safe=6;}
 function sfxAt(list){const a=sounds();if(a)list(a);}
 function coins(n,why){STYLE.coins+=n;save_('aeroCoins',STYLE.coins);drawStyle();toast('+'+n+' coins: '+why);}
-window.poolStep=function(dt){const on=playing&&level===11;if(!on){body.visible=false;cam2d.style.display='none';if(S.wasOn){S.wasOn=false;waveSound(0);blur.style.display='none';S.ride=null;}return;}
+window.poolStep=function(dt){const on=playing&&level===11;if(!on){leaveDeep();leaveLong();body.visible=false;cam2d.style.display='none';if(S.wasOn){S.wasOn=false;waveSound(0);blur.style.display='none';S.ride=null;}return;}
  S.wasOn=true;S.clock+=dt;const t=S.clock;if(S.seed!==NET.seed)setSeed();
- const x=rig.position.x+head.x,z=rig.position.z+head.z,zone=S.ride?'hall':zoneOf(x,z),want=LOOK[zone],k=Math.min(1,dt*1.8),feel=(a,b)=>{const dx=x-a,dz=z-b;return dx*dx+dz*dz;};
+ const x=rig.position.x+head.x,z=rig.position.z+head.z,zone=S.ride?'hall':zoneOf(x,z),want=zone==='deep'&&DEEP?DEEP.th.look:LOOK[zone]||LOOK.south,k=Math.min(1,dt*1.8),feel=(a,b)=>{const dx=x-a,dz=z-b;return dx*dx+dz*dz;};
  for(const key of ['light','lantern','near','far','expo'])now[key]+=(want[key]-now[key])*k;now.fog.lerp(tmp.set(want.fog),k);
  const flick=zone==='north'&&Math.sin(t*13)*Math.sin(t*3.3)>.82?.35:1,hush_=S.surf>0&&zone==='hall'?.55:1;
  skyLights.forEach(l=>l.intensity=0);hemi.intensity=now.light*flick*hush_;sun.intensity=now.light*.3*flick*hush_;lantern.intensity=now.lantern;
@@ -516,7 +622,8 @@ window.poolStep=function(dt){const on=playing&&level===11;if(!on){body.visible=f
  cam2d.style.display=renderingVR?'none':'block';{const s=S.clock|0;camClock.textContent='00:'+String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
  if(t>2)think('start','...how did I get into the poolrooms?');
  if(littles.some(l=>l.down))think('little','Where are they going?');
- sprayStep(dt);
+ sprayStep(dt);S.inFor=(S.inFor||0)+dt;saveStep();
+ if(feel(5.9,24.9)<.5&&(kept.length||NET.got.length)&&!S.fresh){S.fresh=true;keep([]);say('START OVER','Go back to the menu, wait 15 seconds, come back in',5);}
  // the first time you cross the water, what lives there shows itself
  if(!S.burst&&!S.ride&&open3()&&zone==='hall'&&Math.abs(x)<1.6&&z<-46&&z>C.z){S.burst=true;S.surf=11;S.whale=Math.atan2(-50-C.z,7-C.x);splash(7,-50,1.3);think('burst','WHAT WAS THAT?!');}
  S.shake=Math.max(0,(S.shake||0)-dt);
@@ -539,7 +646,7 @@ window.poolStep=function(dt){const on=playing&&level===11;if(!on){body.visible=f
    if(!renderingVR){blur.style.display=k2>.12&&k2<.9?'block':'none';rig.position.x+=(Math.random()-.5)*.07;rig.position.y+=(Math.random()-.5)*.07;}
    r.hiss-=dt;if(r.hiss<=0){r.hiss=.18;sfxAt(a=>{a.hit('noise',0,0,.3,.13);a.hit('sine',300+Math.sin(r.t*4)*90,240,.2,.05);});}
    if(k2>=1){const [ox,oz]=r.slide.out;rig.position.set(ox-head.x,renderingVR?-drop:0,oz-head.z);S.ride=null;blur.style.display='none';S.bank=1.5;sfxAt(a=>{a.hit('noise',0,0,.9,.35);a.hit('sine',140,50,.5,.4);});
-     if(r.slide===slides[0]){takeStep(10);say('THE DRAIN','Run for the white door',4);hunt.pos.set(83,0,-93.5);hunt.wait=5;hunt.path=null;}}
+     if(r.slide.to)say(r.slide.to,'The slide dropped you here',3);if(r.slide===slides[0]){takeStep(10);say('THE DRAIN','Run for the white door',4);hunt.pos.set(83,0,-93.5);hunt.wait=5;hunt.path=null;}}
    taskBoard();return;}
  S.bank-=dt;if(hunt.caught>0){taskBoard();return;}
  // into the deep
@@ -561,17 +668,20 @@ window.poolStep=function(dt){const on=playing&&level===11;if(!on){body.visible=f
  // ducks
  for(const d of ducks){d.g.visible=!d.found;d.g.rotation.y+=dt;if(!d.found&&feel(d.x,d.z)<1.2){d.found=true;coins(60,'secret '+ducks.filter(q=>q.found).length+' of 4');sfxAt(a=>[880,1175,1568].forEach((f,i)=>a.hit('triangle',f,f,.25,.25,i*.1)));}}
  // slides
- if(S.bank<=0)for(const s of slides){if(s.need==='causeway'&&!open3())continue;if(feel(s.at[0],s.at[1])<1.5){S.ride={slide:s,t:0,hiss:0};sfxAt(a=>a.hit('sine',220,660,.5,.3));break;}}
+ if(S.bank<=0)for(const s of slides){if(s.need==='causeway'&&!open3())continue;if(feel(s.at[0],s.at[1])<(s.r||1.5)){S.ride={slide:s,t:0,hiss:0};sfxAt(a=>a.hit('sine',220,660,.5,.3));break;}}
  // out
- if(step(10)&&zone==='drain'&&z<-118.4){rig.position.set(WOOD.x-head.x,renderingVR?-drop:0,WOOD.z1-2-head.z);vel.set(0,0,0);dropHands();think('wood','Trees? Head for the light.');}
+ if(step(10)&&zone==='drain'&&z<-118.4){descend();return;}
  if(zone==='forest'){hunt.safe=Math.max(hunt.safe,3);for(const f of flies){const [fx,fy,fz,ph]=f.userData;f.position.set(fx+Math.sin(t*.6+ph)*.8,fy+Math.sin(t*1.1+ph*2)*.3,fz+Math.cos(t*.5+ph)*.8);}
    if(!step(11)&&Math.hypot(x-WOOD.x,z+117)<1.6)takeStep(11);}
- if(step(11)){if(!S.done){S.done=4;say('YOU GOT OUT','The Poolrooms let you go',4);coins(200,'escaped the Poolrooms');}else{S.done-=dt;if(S.done<=0){S.done=0;show(true);}}}
+ if(step(11)||S.done>0){if(!S.done){S.done=4;say('YOU GOT OUT','The Poolrooms let you go',4);coins(200,'escaped the Poolrooms');}else{S.done-=dt;if(S.done<=0){S.done=0;show(true);}}}
+ // under the drain: down through the floors
+ if(S.ride)return;
+ if(has(10)&&!has(11)){if(S.long){if(!boxes.includes(longList[0]))useNav(longNav,longList);if(zone==='long'&&z<LONG.z0+4)goWood();return;}if(DEEP){deepStep(dt,t,x,z);return;}if(S.inFor>3&&zone==='south'&&!S.fresh){descend();return;}}else if((DEEP||S.long)&&!has(11)&&!has(10)&&!kept.length){leaveDeep();leaveLong();backToStart();}
  taskBoard();};
 const tmp=new THREE.Color();
 NAVS[11]={x:-72,z:-126,w:216,d:204,s:.75,pad:.15,boxes:poolBoxes,start:POOL_START,lairs:[[-49,-63],[49,-63],[-3,-103],[3,-91]]};
 // the monster may not walk on the deep water (too low to block its sight, or yours)
-const noSwim=[];for(let x=-R_WATER;x<R_WATER;x+=1.5)for(let z=-R_WATER;z<R_WATER;z+=1.5){const r=Math.hypot(x+.75,z+.75);if(r<R_WATER-.6)noSwim.push(new THREE.Box3(V(C.x+x,0,C.z+z),V(C.x+x+1.5,.95,C.z+z+1.5)));}
+const noSwim=[];for(let x=-R_WATER;x<R_WATER;x+=1.5)for(let z=-R_WATER;z<R_WATER;z+=1.5){const r=Math.hypot(x+.75,z+.75);if(r<R_WATER-.6)noSwim.push(new THREE.Box3(V(C.x+x,0,C.z+z),V(C.x+x+1.5,1.05,C.z+z+1.5)));}
 NAVS[11].boxes=poolBoxes.concat(noSwim);
-window.POOL_DEBUG={splash,floats,fishMesh,littles,body,face,S,balls,valves,dials,ducks,slides,whale,serpent,causeway};
+window.POOL_DEBUG={deep:()=>DEEP,goDeep,routeLength,DEPTHS,splash,floats,fishMesh,littles,body,face,S,balls,valves,dials,ducks,slides,whale,serpent,causeway};
 })();
