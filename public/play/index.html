@@ -2540,13 +2540,13 @@ if(navigator.xr){navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(!o
  navigator.xr.addEventListener('sessiongranted',enterVR);}
 checkVR();
 onresize=()=>{cam.aspect=innerWidth/innerHeight;cam.fov=touch&&cam.aspect<1?95:75;cam.updateProjectionMatrix();if(!R.xr.isPresenting)R.setSize(innerWidth,innerHeight);};
-if('serviceWorker' in navigator&&location.hostname!=='appassets.androidplatform.net')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.hostname!=='appassets.androidplatform.net'&&!window.DESKTOP_APP)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script><script src="fun.js"></script>
 <script src="back.js"></script>
 <script src="horror.js"></script><script>
 // multiplayer: players in the same level see each other, share the monster and get the same news
 (()=>{const SERVER='wss://frutiger-aero-vr-y3ir.onrender.com'; // used by the Android app
-const inApp=location.hostname==='appassets.androidplatform.net';
+const inApp=location.hostname==='appassets.androidplatform.net'||!!window.DESKTOP_APP; // Android or Windows app
 let online=0;
 const tagEl=document.createElement('div');tagEl.style.cssText='position:fixed;right:12px;bottom:4px;font:12px Game,system-ui;opacity:.8;pointer-events:none';document.body.appendChild(tagEl);
 const here=()=>playing?level:0;

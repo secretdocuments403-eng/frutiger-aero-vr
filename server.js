@@ -2,9 +2,14 @@
 const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto'),{pipeline}=require('stream');
 const root=path.join(__dirname,'public'),MAX=40,clients=new Set();let nextId=1;
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.png':'image/png','.jpg':'image/jpeg','.glb':'model/gltf-binary','.webmanifest':'application/manifest+json','.zip':'application/zip','.mp4':'video/mp4','.apk':'application/vnd.android.package-archive'};
+// what the Windows app compares with, so it only downloads the files that changed
+const listing=(()=>{const out={},dir=path.join(root,'play');(function walk(d){for(const f of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,f.name);
+  if(f.isDirectory())walk(p);else if(!/\.(apk|zip)$/.test(f.name))out[path.relative(dir,p).split(path.sep).join('/')]=crypto.createHash('sha1').update(fs.readFileSync(p)).digest('hex');}})(dir);
+  return JSON.stringify(out);})();
 const server=http.createServer((req,res)=>{
   let p;try{p=decodeURIComponent(req.url.split('?')[0]);}catch{res.writeHead(400);return res.end();}
   if(p==='/play'){res.writeHead(301,{Location:'/play/'});return res.end();}
+  if(p==='/play/files.json'){res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});return res.end(listing);}
   if(p.endsWith('/'))p+='index.html';
   const file=path.join(root,p);
   if(!file.startsWith(root+path.sep)){res.writeHead(403);return res.end();}
