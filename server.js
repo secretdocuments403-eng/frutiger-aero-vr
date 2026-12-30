@@ -57,7 +57,8 @@ function assign(dev,role){assigned.set(dev,role);
   for(const o of clients){if(o.dev===dev&&o.role!=='owner'){o.role=role;o.pass=role?passFor(role,dev):'';tell(o,{grant:o.pass});}
     if(o.role==='owner')tell(o,{saved:{dev,role}});}}
 const rooms={};for(const n of [0,1,2,3,4,5,6,7,8,9,10,11])rooms[n]={start:0,it:0,cool:0,got:[],seed:1+Math.floor(Math.random()*1e6),mon:null,empty:0,done:0};
-const things={8:['the key','the signal','pump 1','pump 2','pump 3','pump 4','pump 5','the lever','the way home'],3:Array(5).fill('a golden key'),5:['the Golden Ankh','the Eye of Horus','the Sacred Scarab'],
+// the Poolrooms: four balls, the eye lock, four valves, the plate lock, the big slide, the way out
+const things={11:['the blue ball','the green ball','the yellow ball','the purple ball','the Eye Gallery lock','a pump valve','a pump valve','a pump valve','a pump valve','the plate lock','the big slide','the way out'],8:['the key','the signal','pump 1','pump 2','pump 3','pump 4','pump 5','the lever','the way home'],3:Array(5).fill('a golden key'),5:['the Golden Ankh','the Eye of Horus','the Sacred Scarab'],
   6:[...Array(4).fill('a street fuse'),...Array(4).fill('a tiny house key'),...Array(4).fill('a flower eye')]};
 const events=[];let eventId=0;
 // room 0 means everyone
@@ -97,9 +98,10 @@ function onText(c,text){let m;try{m=JSON.parse(text);}catch{return;}
   if(m.room!==6)c.won=false;
   const total=things[m.room]?things[m.room].length:0;
   // the dream is played in order: a later place stays shut until the one before it is done
-  if(total&&Number.isInteger(i)&&i>=0&&i<total&&!room.got.includes(i)&&(m.room!==8||needs[i].every(k=>room.got.includes(k)))&&(m.room!==6||Math.floor(i/4)<=Math.floor(room.got.length/4))){room.got.push(i);
+  if(total&&Number.isInteger(i)&&i>=0&&i<total&&!room.got.includes(i)&&(m.room!==11||(i!==4||[0,1,2,3].every(k=>room.got.includes(k)))&&(i!==10||[4,5,6,7,8,9].every(k=>room.got.includes(k)))&&(i!==11||room.got.includes(10)))&&(m.room!==8||needs[i].every(k=>room.got.includes(k)))&&(m.room!==6||Math.floor(i/4)<=Math.floor(room.got.length/4))){room.got.push(i);
     announce(m.room===8?8:0,m.room===8?nameOf(c)+[' got the key',' lit the signal',' started pump 1',' started pump 2',' started pump 3',' started pump 4',' started pump 5',' started the train',' got everyone home'][i]:nameOf(c)+' found '+things[m.room][i]+' ('+room.got.length+'/'+total+')');
-    if(m.room===8){if(i===8){announce(0,nameOf(c)+' rode the Sunny Line home!');room.done=Date.now();}}
+    if(m.room===11){if(i===11){announce(0,nameOf(c)+' got out of the Poolrooms!');room.done=Date.now();}}
+    else if(m.room===8){if(i===8){announce(0,nameOf(c)+' rode the Sunny Line home!');room.done=Date.now();}}
     else if(m.room===6){if(room.got.length%4===0)announce(6,room.got.length<12?'A gate has opened!':'The pink house door is open!');}
     else if(room.got.length===total){
       if(m.room===3)announce(0,'The exit door in the mall is open!');

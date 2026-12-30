@@ -1,3 +1,0 @@
-pool.glb: from "Poolcore Level 37" by neutron star, CC BY 4.0
-https://sketchfab.com/3d-models/poolcore-level-37-c6fb62d1182c45518a8d8ebbd18c9687
-Changes: water and some layers removed, texture made smaller. Walls inside the hall were added in the game.
