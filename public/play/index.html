@@ -2540,7 +2540,7 @@ if(navigator.xr){navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(!o
  navigator.xr.addEventListener('sessiongranted',enterVR);}
 checkVR();
 onresize=()=>{cam.aspect=innerWidth/innerHeight;cam.fov=touch&&cam.aspect<1?95:75;cam.updateProjectionMatrix();if(!R.xr.isPresenting)R.setSize(innerWidth,innerHeight);};
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.hostname!=='appassets.androidplatform.net')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script><script src="fun.js"></script>
 <script src="back.js"></script>
 <script src="horror.js"></script><script>

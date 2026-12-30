@@ -1,5 +1,5 @@
 // Web server + public lobby for Frutiger Aero VR. No packages needed.
-const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
+const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto'),{pipeline}=require('stream');
 const root=path.join(__dirname,'public'),MAX=40,clients=new Set();let nextId=1;
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.png':'image/png','.jpg':'image/jpeg','.glb':'model/gltf-binary','.webmanifest':'application/manifest+json','.zip':'application/zip','.mp4':'video/mp4','.apk':'application/vnd.android.package-archive'};
 const server=http.createServer((req,res)=>{
@@ -8,8 +8,9 @@ const server=http.createServer((req,res)=>{
   if(p.endsWith('/'))p+='index.html';
   const file=path.join(root,p);
   if(!file.startsWith(root+path.sep)){res.writeHead(403);return res.end();}
-  fs.readFile(file,(e,data)=>{if(e){res.writeHead(404);return res.end('Not found');}
-    res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream','Content-Length':data.length});res.end(data);});
+  // sent in small pieces: the Android app is 44 MB and must not fill the server's memory
+  fs.stat(file,(e,s)=>{if(e||!s.isFile()){res.writeHead(404);return res.end('Not found');}
+    res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream','Content-Length':s.size});pipeline(fs.createReadStream(file),res,()=>{});});
 });
 function send(sock,text){const b=Buffer.from(text);let h;
   if(b.length<126)h=Buffer.from([0x81,b.length]);else if(b.length<65536){h=Buffer.from([0x81,126,0,0]);h.writeUInt16BE(b.length,2);}
