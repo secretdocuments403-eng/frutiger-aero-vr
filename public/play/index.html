@@ -623,7 +623,7 @@ const sunG=new THREE.Group(),sunBoxes=[];sunG.visible=false;scene.add(sunG);
 // level 9: the Backrooms, built in back.js (two maps joined together)
 const backG=new THREE.Group(),backBoxes=[new THREE.Box3(V(-100,-2,-170),V(100,0,6))],BACK_EXITS=[];backG.visible=false;scene.add(backG);
 function loadBack(){}function backLook(){}function epicStep(){}function backGrade(){return 1;}
-// level 11, the Poolrooms, after the Backrooms: built in pool.js, which fills these in
+// level 11, the Poolrooms, after the Backrooms: built in horror.js with the horror chapters
 const poolG=new THREE.Group(),poolBoxes=[new THREE.Box3(V(-72,-2,-127),V(145,0,29))],POOL_START=[0,20];poolG.visible=false;scene.add(poolG);
 function poolStep(){}function poolReset(){}
 // spawn room: the model is scaled to 1/4 and turned so the computer faces the spawn point
@@ -904,7 +904,7 @@ const singleMenu=()=>openPanel('Choose a level',[['Level 1: Waiting room',()=>st
 function press(){const u=ray.intersectObject(panel)[0];if(!u)return false;const x=u.uv.x*pc2.width,y=(1-u.uv.y)*pc2.height,b=btns.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);if(b)b.fn();return true;}
 const horrorMenu=()=>openPanel('Horror',[['1. The Endless Mall',()=>start(3)],
  [reached>1?'2. The Great Pyramid':'2. LOCKED: finish 1',()=>reached>1?start(5):horrorMenu()],
- [reached>2?'3. The Endless Street':'3. LOCKED: finish 2',()=>reached>2?start(6):horrorMenu()],['4. The Sunny Tower',()=>start(8)],['5. The Red Signal',()=>start(12)],['Backrooms: Level Fun',()=>start(14)],['Back',close]]);
+ [reached>2?'3. The Endless Street':'3. LOCKED: finish 2',()=>reached>2?start(6):horrorMenu()],['4. The Sunny Tower',()=>start(8)],['5. The Red Signal',()=>start(12)],['Backrooms: Poolrooms',()=>start(11)],['Backrooms: Level Fun',()=>start(14)],['Back',close]]);
 function pick(){if(panel.visible){panel.updateMatrixWorld();if(press())return;}if(stylePick())return;
  if(window.PRIV&&PRIV.click(ray))return;  keypad.updateMatrixWorld();const k=ray.intersectObject(keypad)[0];if(k)return padAt(k.uv.x,k.uv.y);
  nameBtn.updateMatrixWorld();if(!playing&&ray.intersectObject(nameBtn).length)return namePanel('');
@@ -1547,7 +1547,7 @@ function prowl(dt,me,view){const p=hunt.pos;
  
  if(gap<1.1&&sees(p,prey)){hunt.hold=2.6;return;}
  // the Mummy lunges, the Watcher cannot bear being stared at, Captain Clark roars and charges
- const trick=TRICKS[level];
+ const trick=hunt.chase?null:TRICKS[level];
  if(trick){hunt.cool=(hunt.cool===undefined?trick.every:hunt.cool)-dt;
   if(hunt.act){hunt.actT-=dt;if(hunt.actT<=0){if(hunt.act===1){hunt.act=2;hunt.actT=trick.run;}else{hunt.act=0;hunt.cool=trick.every+Math.random()*4;}}}
   else{hunt.stared=trick.stare&&watched&&gap<20?(hunt.stared||0)+dt:0;
@@ -1565,7 +1565,7 @@ function prowl(dt,me,view){const p=hunt.pos;
   // no way to reach anyone: walk the rounds instead
   if(roams(level)&&hunt.path[cell(p.x,p.z)]<0){hunt.lost=true;for(let k=0;k<NAV.lairs.length;k++){hunt.round=hunt.round||0;const [lx,lz]=NAV.lairs[hunt.round%NAV.lairs.length];hunt.path=flood(cell(lx,lz));if(hunt.path[cell(p.x,p.z)]>3)break;hunt.round++;}}}
  const blocked=roams(level)&&NAV.boxes.some(w=>w.max.y>1&&w.min.y<2&&crosses(w,p.x,p.z,prey.x,prey.z,.3));
- const speed=hunt.act===2?trick.speed:(level===8?(watched?1.3:3.9):level===12?(watched?2.2:3.9):level===6?(watched?.5+.6*DREAM.dark:2.2+2.1*DREAM.dark):watched?(level===11?2.4:.9):3.8)*(1+Math.min(.3,hunt.alive/400));
+ const speed=hunt.chase?4.8:hunt.act===2?trick.speed:(level===8?(watched?1.3:3.9):level===12?(watched?2.2:3.9):level===6?(watched?.5+.6*DREAM.dark:2.2+2.1*DREAM.dark):watched?(level===11?2.4:.9):3.8)*(1+Math.min(.3,hunt.alive/400));
  let tx=prey.x,tz=prey.z;
  if(hunt.lost||blocked||!sees(p,prey)||gap>6){const c=cell(p.x,p.z),x=c%NAV.w,d=hunt.path;let best=c,score=d[c]<0?1e9:d[c];
   for(const n of [x>0?c-1:-1,x<NAV.w-1?c+1:-1,c-NAV.w,c+NAV.w])if(n>=0&&n<d.length&&d[n]>=0&&d[n]<score&&!walled(c,n)){score=d[n];best=n;}
@@ -2542,7 +2542,6 @@ checkVR();
 onresize=()=>{cam.aspect=innerWidth/innerHeight;cam.fov=touch&&cam.aspect<1?95:75;cam.updateProjectionMatrix();if(!R.xr.isPresenting)R.setSize(innerWidth,innerHeight);};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script><script src="fun.js"></script>
-<script src="pool.js"></script>
 <script src="back.js"></script>
 <script src="horror.js"></script><script>
 // multiplayer: players in the same level see each other, share the monster and get the same news

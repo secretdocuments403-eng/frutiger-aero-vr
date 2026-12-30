@@ -53,6 +53,33 @@ function playground(N,seed){const g=blank(N,'.'),r=seeded(seed);
  for(let n=0;n<150;n++){const x=2+Math.floor(r()*(N-4)),y=2+Math.floor(r()*(N-4));g[y][x]=r()<.55?'t':'o';}
  return g;}
 
+// ---------- the Poolrooms' floor plans ----------
+// every floor square must be reachable: carve a way to any part that got shut off
+function connect(g){const N=g.length,side=[[1,0],[-1,0],[0,1],[0,-1]];
+ for(;;){let first;for(let j=1;j<N-1&&!first;j++)for(let i=1;i<N-1;i++)if(g[j][i]==='.'){first=[i,j];break;}
+  const seen=new Set([first.join()]),q=[first];for(const [i,j] of q)for(const [a,b] of side){const x=i+a,y=j+b;if(g[y][x]==='.'&&!seen.has(x+','+y)){seen.add(x+','+y);q.push([x,y]);}}
+  const from=new Map(q.map(c=>[c.join(),null])),w=q.slice();let hit=null;
+  for(let k=0;k<w.length&&!hit;k++){const [i,j]=w[k];for(const [a,b] of side){const x=i+a,y=j+b,id=x+','+y;if(x<1||y<1||x>N-2||y>N-2||from.has(id))continue;from.set(id,[i,j]);if(g[y][x]==='.'&&!seen.has(id)){hit=[x,y];break;}w.push([x,y]);}}
+  if(!hit)return g;for(let c=hit;c;c=from.get(c.join()))g[c[1]][c[0]]='.';}}
+const edge=g=>{const N=g.length;for(let k=0;k<N;k++)g[0][k]=g[N-1][k]=g[k][0]=g[k][N-1]='#';return g;};
+// room after room, like the Backrooms: walls on a lattice, some whole, some with a doorway, some missing
+function rooms(N,seed){const g=blank(N,'.'),r=seeded(seed),P=6;
+ for(let line=P;line<N-1;line+=P)for(const flip of [0,1])for(let s=0;s<N-1;s+=P){const t=r(),door=1+Math.floor(r()*3),wide=r()<.5?1:2;
+  for(let k=1;k<P&&s+k<N-1;k++){if(t>=.74||t>=.44&&k>=door&&k<door+wide)continue;const [x,y]=flip?[line,s+k]:[s+k,line];g[y][x]='#';}}
+ for(let y=P;y<N-1;y+=P)for(let x=P;x<N-1;x+=P)if(r()<.85)g[y][x]='#';
+ for(let n=0;n<N*.7;n++){const x=2+Math.floor(r()*(N-5)),y=2+Math.floor(r()*(N-5)),dx=r()<.5?1:0;g[y][x]=g[y+1-dx][x+dx]='#';}
+ return connect(edge(g));}
+// a great hall of square pillars, cut up by a few long walls
+function pillars(N,seed){const g=blank(N,'.'),r=seeded(seed);
+ for(let y=3;y<N-2;y+=3)for(let x=3;x<N-2;x+=3)if(r()<.86)g[y][x]='#';
+ for(let n=0;n<N*.6;n++){const x=2+Math.floor(r()*(N-12)),y=2+Math.floor(r()*(N-12)),dx=r()<.5?1:0,len=4+Math.floor(r()*7),gap=1+Math.floor(r()*(len-2));
+  for(let k=0;k<len;k++)if(k!==gap)g[y+k*(1-dx)][x+k*dx]='#';}
+ return connect(edge(g));}
+// one very long straight hall, with side rooms you can glimpse and nothing to do but run
+function longHall(N,seed){const g=blank(N,'#'),r=seeded(seed),m=Math.floor(N/2);for(let i=1;i<N-1;i++)g[m][i]='.';
+ for(let i=5;i<N-6;i+=6)for(const s of [-1,1])if(r()<.7){const w=1+Math.floor(r()*3),d=1+Math.floor(r()*3);g[m+s][i+1]='.';for(let a=0;a<w;a++)for(let b=2;b<2+d;b++)g[m+s*b][i+a]='.';if(w>1)g[m+s][i]='.';}
+ g.plan={start:[6,m],door:[N-3,m],spots:[],lairs:[[1,m],[2,m],[1,m],[2,m]],open:[]};return g;}
+
 // ---------- the chapters ----------
 const area=(name,rows,cell,theme,count,extra)=>Object.assign({name,rows,cell,theme,count},extra);
 const LEVELS={
@@ -64,13 +91,15 @@ const LEVELS={
   chapter:['Chapter 3: The Long Sleep','The mummy cursed you to sleep. The street looks like home, but it never ends. Walk far enough and you come round again. Your stuff is all over it.','Find your 15 things.'],win:'You wake up'},
  8:{items:'a battery',found:'batteries',areas:[area('Floor 1: The Lagoon Lobby',offices(37,71),3.6,'aero1',6),area('Floor 2: The Sky Gardens',offices(37,73),3.6,'aero2',6),area('Floor 3: The Bubble Offices',offices(37,79),3.6,'aero3',6)],
   chapter:['Chapter 4: The Sunny Tower','Blue glass, green gardens, fish tanks, bubbles. Too nice. The lift is out of power, and Sunny wants you to stay. Sunny comes closer when you look away.','Find 6 batteries on each floor to run the lift.'],win:'The lift takes you up into the real sky'},
+ 11:{items:'a bottle of almond water',found:'bottles of almond water',areas:[area('The Yellow Shallows',rooms(37,131),2.4,'pool1',5),area('The Pillar Halls',pillars(37,137),2.4,'pool2',5),area('The Dark Water',maze(31,139,.5,12),2.4,'pool3',5),area('The Long Hallway',longHall(45,149),2.8,'pool4',0,{chase:true})],
+  chapter:['Level 37: The Poolrooms','The yellow halls sank. Tiles go on for ever, the water is ankle deep, and the lights never stop humming. Something that drowned down here is still walking.','Find 5 bottles of almond water in each of the 3 halls. Then run.'],win:'You step out of the water into a dry yellow room'},
  12:{items:'a radio part',found:'radio parts',areas:[area('The Red House',maze(31,83,.3,9),2.8,'red',5),area('The Drowned Station',maze(29,89,.5,14),3.6,'station',5),area('The Snow Playground',playground(41,97),3.4,'snow',5)],
   chapter:['Chapter 5: The Red Signal','A red light comes on in the hall. Under the house there is a station on the sea floor, and above it a playground where it is always night. Something tall carries the red light.','Build the radio: 5 parts in each place.'],win:'Someone answers the radio'}};
 for(const [id,L] of Object.entries(LEVELS)){L.id=+id;let n=0;L.areas.forEach((a,k)=>{a.k=k;a.first=n;n+=a.count;a.N=a.rows.length;a.W=a.N*a.cell;a.ox=600+k*260;a.oz=-a.W/2;});L.total=n+1;}
 
 // where things go: as far from the start and from each other as the plan allows
 const walk=c=>c==='.';
-function plan(a){if(a.open)return;const {N,rows}=a,near=(i,j)=>[[1,0],[-1,0],[0,1],[0,-1]].map(([x,y])=>a.wrap?[(i+x+N)%N,(j+y+N)%N]:[i+x,j+y]).filter(([x,y])=>x>=0&&y>=0&&x<N&&y<N&&walk(rows[y][x]));
+function plan(a){if(a.open)return;if(a.rows.plan){Object.assign(a,a.rows.plan);return;}const {N,rows}=a,near=(i,j)=>[[1,0],[-1,0],[0,1],[0,-1]].map(([x,y])=>a.wrap?[(i+x+N)%N,(j+y+N)%N]:[i+x,j+y]).filter(([x,y])=>x>=0&&y>=0&&x<N&&y<N&&walk(rows[y][x]));
  const from=seeds=>{const d=new Int32Array(N*N).fill(-1),q=seeds.slice();for(const [i,j] of q)d[j*N+i]=0;for(const [i,j] of q)for(const [x,y] of near(i,j))if(d[y*N+x]<0){d[y*N+x]=d[j*N+i]+1;q.push([x,y]);}return{d,q};};
  let start;for(let j=1;j<N&&!start;j++)for(let i=1;i<N;i++)if(walk(rows[j][i])&&near(i,j).length){start=[i,j];break;}
  // keep to the part you can reach
@@ -114,7 +143,17 @@ const planks=(g,r)=>{fill(g,'#5a3a22');for(let x=0;x<256;x+=32){fill(g,'rgba('+(
 const snowy=(g,r)=>{fill(g,'#dfe6ef');speck(g,r,3000,.5,.12);for(let i=0;i<30;i++){g.fillStyle='rgba(120,140,170,.22)';g.beginPath();g.ellipse(r()*256,r()*256,6+r()*12,4+r()*6,r()*3,0,7);g.fill();}};
 const grass=(g,r)=>{fill(g,'#1d2a1c');speck(g,r,5000,.08,.35);};
 const bars=(g,r)=>{g.clearRect(0,0,256,256);for(let x=10;x<256;x+=36)fill(g,'#6a4a2c',x,40,16,216);fill(g,'#54381f',0,86,256,14);fill(g,'#54381f',0,190,256,14);};
+// small square tiles, grubby where the water has stood, with one coloured row
+const pooltile=(base,grout,accent)=>(g,r)=>{fill(g,grout);for(let i=0;i<8;i++)for(let j=0;j<8;j++){const x=i*32+1,y=j*32+1;fill(g,accent&&j===5?accent:base,x,y,30,30);
+  fill(g,'rgba('+(r()<.5?'0,0,0,':'255,255,255,')+r()*.11+')',x,y,30,30);fill(g,'rgba(255,255,255,.28)',x+2,y+2,26,2);if(r()<.012)fill(g,grout,x,y,30,30);}
+ const k=g.createLinearGradient(0,190,0,256);k.addColorStop(0,'rgba(60,80,40,0)');k.addColorStop(1,'rgba(50,70,35,.42)');fill(g,k,0,190,256,66);fill(g,'rgba(40,60,30,.45)',0,243,256,3);};
+const dropCeil=base=>(g,r)=>{fill(g,base);speck(g,r,2600,.08,.14);g.strokeStyle='rgba(60,55,35,.55)';g.lineWidth=4;for(let i=0;i<=2;i++){g.beginPath();g.moveTo(i*128,0);g.lineTo(i*128,256);g.moveTo(0,i*128);g.lineTo(256,i*128);g.stroke();}};
+const pool=(o)=>Object.assign({panel:true,arch:true,ripple:true,decor:[]},o);
 const T={
+ pool1:pool({H:3.4,lamp:7.2,amb:.4,power:1.55,gloss:.75,lc:0xfff0c0,fog:[0x6a6238,7,46],water:0x8fd8c0,floor:['p0',pooltile('#c3ccae','#6c7658')],ceil:['p1',dropCeil('#c9c096')],walls:{'#':['p2',pooltile('#dbcf92','#857a48','#b59f3e')]}}),
+ pool2:pool({H:4.4,lamp:7.2,amb:.4,power:1.55,gloss:.9,lc:0xe4fff4,fog:[0x4f7a74,8,50],water:0x62e0d4,floor:['p3',pooltile('#9fd0c8','#4c7a76')],ceil:['p4',dropCeil('#cfdcd6')],walls:{'#':['p5',pooltile('#d6e6e0','#779590','#3f9aa0')]}}),
+ pool3:pool({H:3,lamp:12,amb:.13,power:2.1,gloss:.6,lc:0x8ff0e0,fog:[0x03100f,3,28],water:0x2aa098,floor:['p6',pooltile('#3c6562','#1b3230')],ceil:['p7',dropCeil('#2c4240')],walls:{'#':['p8',pooltile('#5f8480','#213a38','#2c6a68')]}}),
+ pool4:pool({H:3.2,lamp:8.4,amb:.2,power:2.1,gloss:.7,lc:0xffe8a0,fog:[0x171303,5,40],water:0xc8b860,floor:['p9',pooltile('#a89c62','#564c24')],ceil:['p10',dropCeil('#aca074')],walls:{'#':['p11',pooltile('#c9b466','#66572a','#8a7422')]}}),
  mall:{H:6,lamp:8,amb:.34,power:2.3,lc:0xfff0e4,gloss:.7,fog:[0x17101a,9,72],floor:['t1',tiles('#b8aca6','#837872',4)],ceil:['t2',tiles('#77727a','#4a464e',4)],
   walls:{'#':['m0',plaster('#b9a7a8')],A:['ma',inside('#4a3a6a','#ff4fb0')],B:['mb',inside('#3a6a68','#7affd0')],C:['mc',inside('#d0b060','#e05030')],D:['md',inside('#b88a92','#ffffff')],E:['me',inside('#56687e','#40d0ff')],W:['gl',glass,0,{transparent:true,depthWrite:false}]},decor:['couch','bench','bin','lamp','bush']},
  mall2:{H:6,lamp:10,amb:.28,power:2.2,lc:0xe4ecff,gloss:.6,fog:[0x0e0f1c,8,62],floor:['t3',tiles('#8d909c','#5c606c',4)],ceil:['t2',tiles('#77727a','#4a464e',4)],
@@ -174,14 +213,16 @@ function build(L,a){plan(a);if(a.g)return a;const th=T[a.theme],{N,cell:C,rows,o
  for(const [key,f] of Object.entries(faces)){const [name,draw,h]=th.walls[key],geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(f.pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(f.uv,2));
   const w=new THREE.Mesh(geo,mat(name,draw,1,1,draw===bars?{transparent:false,alphaTest:.5}:Object.assign({},th.walls[key][3])));g.add(w);fixed.push(w);}
  const flat=(m,y,w=W)=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(w,w),m);p.rotation.x=-Math.PI/2;p.position.set(ox+W/2,y,oz+W/2);g.add(p);return p;};
+ if(th.arch)arches(a,th,occ,g,solidCell);
  const big=a.wrap?W*2:W;if(th.open||L.id===5){g.add(terrain(L,a,th,occ,mat(th.floor[0],th.floor[1],1,1)));}else flat(mat(th.floor[0],th.floor[1],big/3.2,big/3.2),0,big);
  if(th.ceil)flat(mat(th.ceil[0],th.ceil[1],W/3.2,W/3.2),H);
- if(th.water){const w=flat(new THREE.MeshBasicMaterial({color:th.water,transparent:true,opacity:.45,depthWrite:false}),.14);a.water=w;}
+ if(th.water){const map=th.ripple?causticTex():null;if(map)map.repeat.set(W/3.6,W/3.6);const w=flat(new THREE.MeshBasicMaterial({color:th.water,map,transparent:true,opacity:map?.5:.45,depthWrite:false}),.14);a.water=w;
+  if(map){const under=causticTex();under.repeat.set(W/2.7,W/2.7);flat(new THREE.MeshBasicMaterial({color:th.water,map:under,transparent:true,opacity:.16,depthWrite:false,blending:THREE.AdditiveBlending}),.03);a.ripple=[map,under];}}
  // lamps and their glow
  const spots=[];for(let x=th.lamp/2;x<W;x+=th.lamp)for(let z=th.lamp/2;z<W;z+=th.lamp){const c=rows[Math.floor(z/C)][Math.floor(x/C)];if(!solidCell(c))spots.push([ox+x,oz+z]);}
- if(!th.open&&spots.length){const m=new THREE.InstancedMesh(new THREE.BoxGeometry(th.fire?.3:1.3,.12,th.fire?.3:1.3),new THREE.MeshBasicMaterial({color:th.lc,toneMapped:false}),spots.length),d=new THREE.Object3D();
+ if(!th.open&&spots.length){const m=new THREE.InstancedMesh(new THREE.BoxGeometry(th.panel?1.2:th.fire?.3:1.3,th.panel?.06:.12,th.panel?1.2:th.fire?.3:1.3),new THREE.MeshBasicMaterial({color:th.lc,toneMapped:false}),spots.length),d=new THREE.Object3D();
   spots.forEach(([x,z],i)=>{d.position.set(x,th.fire?H*.8:H-.08,z);d.updateMatrix();m.setMatrixAt(i,d.matrix);});m.frustumCulled=false;g.add(m);}
- for(const [x,z] of spots.filter((s,i)=>spots.length<90||i%2===0))bloomAt(g,x,th.fire?H*.82:th.open?4.6:H-.4,z,th.open?3:2.6,th.lc,.5);
+ for(const [x,z] of spots.filter((s,i)=>spots.length<90||i%2===0))bloomAt(g,x,th.fire?H*.82:th.open?4.6:H-.4,z,th.open?3:2.6,th.lc,th.panel?.3:.5);
  if(rows.shops)stores(a,th,occ,g,boxes3);
  aquarium(a,th,occ,g);
  // things standing about
@@ -193,7 +234,7 @@ function build(L,a){plan(a);if(a.g)return a;const th=T[a.theme],{N,cell:C,rows,o
   if(c==='p'){const pot=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.3,.7,24),new THREE.MeshBasicMaterial({color:0xe8f4ff}));pot.position.set(x,.35,z);g.add(pot);const water=new THREE.Mesh(new THREE.CircleGeometry(1,24),new THREE.MeshBasicMaterial({color:0x35c8f0}));water.rotation.x=-Math.PI/2;water.position.set(x,.72,z);g.add(water);
    const ball=new THREE.Mesh(new THREE.SphereGeometry(.55,24,18),new THREE.MeshPhongMaterial({color:0x6adcff,specular:0xffffff,shininess:160,transparent:true,opacity:.7,emissive:0x0a3850}));ball.position.set(x,1.7,z);g.add(ball);boxes3.push(new THREE.Box3(V(x-1,0,z-1),V(x+1,2.4,z+1)));}
   // small things against the walls
-  if(c==='.'&&r()<(a.theme==='snow'?.008:.05)){const side=[[1,0],[-1,0],[0,1],[0,-1]].filter(([dx,dz])=>rows[j+dz]&&rows[j+dz][i+dx]&&solidCell(rows[j+dz][i+dx]));if(side.length!==1)continue;const [dx,dz]=side[0],n=th.decor[Math.floor(r()*th.decor.length)];if(/car|dumpster|street/.test(n)&&C<3.5)continue;thing(n,x+dx*C*.32,z+dz*C*.32,DECOR[n],Math.atan2(-dx,-dz),false);}}
+  if(c==='.'&&th.decor.length&&r()<(a.theme==='snow'?.008:.05)){const side=[[1,0],[-1,0],[0,1],[0,-1]].filter(([dx,dz])=>rows[j+dz]&&rows[j+dz][i+dx]&&solidCell(rows[j+dz][i+dx]));if(side.length!==1)continue;const [dx,dz]=side[0],n=th.decor[Math.floor(r()*th.decor.length)];if(/car|dumpster|street/.test(n)&&C<3.5)continue;thing(n,x+dx*C*.32,z+dz*C*.32,DECOR[n],Math.atan2(-dx,-dz),false);}}
  const loose=clutter(L,a,th,occ,r);g.add(loose);a.broken=breakables(L,a,th,occ,r);g.add(a.broken.m);
  props(()=>{const by=new Map();const packs=new Map(),CH=30,far=a.far=[];
  for(const t of things){const src=parts[t.name];if(!src)continue;const o=src.clone(true),k=t.h/PROPS[t.name][1];o.position.set(t.x,0,t.z);o.rotation.set(0,t.ry,0);o.scale.setScalar(k);o.updateMatrixWorld(true);
@@ -225,10 +266,35 @@ function build(L,a){plan(a);if(a.g)return a;const th=T[a.theme],{N,cell:C,rows,o
  // the door onwards
  {const last=a.k===L.areas.length-1,c=document.createElement('canvas');c.width=256;c.height=320;const q=c.getContext('2d'),t=new THREE.CanvasTexture(c);const [x,z]=at(a,a.door);
   const post=new THREE.Group();post.position.set(x,0,z);g.add(post);const m=new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide,fog:false,toneMapped:false});for(const ry of [0,Math.PI/2]){const p=new THREE.Mesh(new THREE.PlaneGeometry(1.7,2.2),m);p.position.y=1.1;p.rotation.y=ry;post.add(p);}
-  const beam=bloomAt(g,x,2.8,z,4,0xff4040,.7);a.sign={beam,draw(open,got){fill2(q,open?'#0c6a30':'#4a0a14');q.fillStyle='#fff';q.textAlign='center';q.textBaseline='middle';q.font='bold 46px Game,system-ui';q.fillText(last?'EXIT':a.theme.startsWith('aero')?'LIFT':'ONWARD',128,70,236);q.font='bold 34px Game,system-ui';q.fillText(open?'WALK IN':'LOCKED',128,160);q.font='28px Game,system-ui';q.fillText(got+' / '+a.count,128,230);t.needsUpdate=true;beam.material.color.setHex(open?0x40ff80:0xff4040);}};}
+  const beam=bloomAt(g,x,2.8,z,4,0xff4040,.7);a.sign={beam,draw(open,got){fill2(q,open?'#0c6a30':'#4a0a14');q.fillStyle='#fff';q.textAlign='center';q.textBaseline='middle';q.font='bold 46px Game,system-ui';q.fillText(last?'EXIT':a.theme.startsWith('aero')?'LIFT':'ONWARD',128,70,236);q.font='bold 34px Game,system-ui';q.fillText(open?'WALK IN':'LOCKED',128,160);q.font='28px Game,system-ui';if(a.count)q.fillText(got+' / '+a.count,128,230);t.needsUpdate=true;beam.material.color.setHex(open?0x40ff80:0xff4040);}};}
  // what you are looking for
- a.things=a.spots.map((p,i)=>{const [x,z]=at(a,p),o=relic(['key',0,1,2][(L.id+i)%4]);if(L.id===3)o.copy(relic('key'));bloomAt(o,0,0,0,1.6,[0xffe080,0x80f0ff,0xff90d0,0x90ff90][(a.k+i)%4],.7);o.position.set(x,1.15,z);g.add(o);return o;});
+ a.things=a.spots.map((p,i)=>{const [x,z]=at(a,p),o=L.id===11?bottle():relic(['key',0,1,2][(L.id+i)%4]);if(L.id===3)o.copy(relic('key'));bloomAt(o,0,0,0,1.6,[0xffe080,0x80f0ff,0xff90d0,0x90ff90][(a.k+i)%4],.7);o.position.set(x,1.15,z);g.add(o);return o;});
  occ.needsUpdate=true;return a;}
+let caustic=null;
+function causticTex(){if(!caustic){const N=256,c=document.createElement('canvas');c.width=c.height=N;const q=c.getContext('2d'),im=q.createImageData(N,N),r=seeded(77),pts=Array.from({length:26},()=>[r()*N,r()*N]);
+  // bright seams between cells, and it tiles without a join
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){let a=1e9,b=1e9;for(const [px,py] of pts){const dx=Math.min(Math.abs(x-px),N-Math.abs(x-px)),dy=Math.min(Math.abs(y-py),N-Math.abs(y-py)),d=dx*dx+dy*dy;if(d<a){b=a;a=d;}else if(d<b)b=d;}
+   const v=Math.pow(Math.max(0,1-(Math.sqrt(b)-Math.sqrt(a))/14),2),i=(y*N+x)*4;im.data[i]=im.data[i+1]=im.data[i+2]=Math.round(70+185*v);im.data[i+3]=Math.round(60+180*v);}
+  q.putImageData(im,0,0);caustic=c;}
+ const t=new THREE.CanvasTexture(caustic);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;}
+// arches over the doorways: any gap one or two squares wide with a wall on both sides
+function arches(a,th,occ,g,solidCell){const {rows,cell:C,N,ox,oz}=a,H=th.H,S_=(i,j)=>!rows[j]||rows[j][i]===undefined||solidCell(rows[j][i]),done=new Set(),lists={1:[],2:[]};
+ for(const turn of [0,1])for(let j=1;j<N-1;j++)for(let i=1;i<N-1;i++){const at_=(u,v)=>turn?S_(i+v,j+u):S_(i+u,j+v);
+  if(at_(0,0)||!at_(-1,0))continue;const w=at_(1,0)?1:at_(2,0)?2:0;if(!w)continue;let thin=true,side=false;for(let u=0;u<w;u++){if(at_(u,-1)||at_(u,1))thin=false;}if(!thin)continue;
+  for(const v of [-1,1])if(!at_(-1,v)||!at_(w,v))side=true;if(!side)continue;
+  lists[w].push(turn?[ox+(i+.5)*C,oz+(j+w/2)*C,Math.PI/2]:[ox+(i+w/2)*C,oz+(j+.5)*C,0]);}
+ const [name,draw]=th.walls['#'],map=paint(name,draw,1/C,1/H),m=light(new THREE.MeshBasicMaterial({map,side:THREE.DoubleSide}),th,a,occ),d=new THREE.Object3D();
+ for(const w of [1,2]){if(!lists[w].length)continue;const h=w*C/2,spring=H-Math.min(h,H*.34)-.22,s=new THREE.Shape();
+  s.moveTo(-h,H);s.lineTo(-h,spring);s.absellipse(0,spring,h,H-.22-spring,Math.PI,0,true);s.lineTo(h,H);s.lineTo(-h,H);
+  const geo=new THREE.ExtrudeGeometry(s,{depth:C*.5,bevelEnabled:false,curveSegments:14});geo.translate(0,0,-C*.25);
+  const inst=new THREE.InstancedMesh(geo,m,lists[w].length);lists[w].forEach(([x,z,ry],k)=>{d.position.set(x,0,z);d.rotation.set(0,ry,0);d.updateMatrix();inst.setMatrixAt(k,d.matrix);});inst.frustumCulled=false;g.add(inst);}}
+// a bottle of almond water
+let bottleLabel=null;
+function bottle(){const g=new THREE.Group(),add=(geo,m,y)=>{const o=new THREE.Mesh(geo,m);o.position.y=y;g.add(o);};
+ if(!bottleLabel){const c=document.createElement('canvas');c.width=512;c.height=128;const q=c.getContext('2d');q.fillStyle='#f4ecd2';q.fillRect(0,0,512,128);q.fillStyle='#6a4a22';q.textAlign='center';q.textBaseline='middle';q.font='bold 40px Game,system-ui';for(const x of [128,384]){q.fillText('ALMOND',x,42);q.fillText('WATER',x,90);}bottleLabel=new THREE.CanvasTexture(c);}
+ const glass_=new THREE.MeshBasicMaterial({color:0xe8fbff,transparent:true,opacity:.6}),cap=new THREE.MeshBasicMaterial({color:0xd8a430});
+ add(new THREE.CylinderGeometry(.13,.13,.42,20),glass_,0);add(new THREE.CylinderGeometry(.133,.133,.17,20,1,true),new THREE.MeshBasicMaterial({map:bottleLabel}),-.02);
+ add(new THREE.CylinderGeometry(.05,.13,.12,20),glass_,.27);add(new THREE.CylinderGeometry(.055,.055,.08,16),cap,.36);return g;}
 function fill2(q,c){q.fillStyle=c;q.fillRect(0,0,256,320);q.strokeStyle='#ffffffaa';q.lineWidth=8;q.strokeRect(8,8,240,304);}
 
 // loaded once. Each mesh gets two materials: its own, dimmed for night, and snow for the tops
@@ -274,7 +340,7 @@ function terrain(L,a,th,occ,mat){const outside=th.open&&!a.wrap,size=a.wrap?a.W*
  const m=new THREE.Mesh(geo,mat);m.position.set(a.ox+a.W/2,-.02,a.oz+a.W/2);return m;}
 // thousands of small things, drawn by the graphics card in one go (GPU instancing)
 function clutter(L,a,th,occ,r){const kinds={night:[new THREE.ConeGeometry(.05,.3,4),0x2f5a34,1100,.12],snow:[new THREE.IcosahedronGeometry(.12,0),0xe8f0ff,1400,.03]};
- const byLevel={3:[new THREE.BoxGeometry(.22,.008,.16),0xd8d4c4,500,.02],5:[new THREE.DodecahedronGeometry(.07,0),0xb89058,1100,.03],8:[new THREE.ConeGeometry(.04,.2,5),0x58c848,900,.08],12:[new THREE.BoxGeometry(.14,.02,.1),0x6a4038,500,.02]};
+ const byLevel={3:[new THREE.BoxGeometry(.22,.008,.16),0xd8d4c4,500,.02],5:[new THREE.DodecahedronGeometry(.07,0),0xb89058,1100,.03],8:[new THREE.ConeGeometry(.04,.2,5),0x58c848,900,.08],12:[new THREE.BoxGeometry(.14,.02,.1),0x6a4038,500,.02],11:[new THREE.BoxGeometry(.13,.015,.13),0xdfe8d8,260,.02]};
  const [geo,color,count,y]=kinds[a.theme]||byLevel[L.id],m=new THREE.InstancedMesh(geo,light(new THREE.MeshBasicMaterial({color}),th,a,occ),count),d=new THREE.Object3D();
  let n=0;for(let tries=0;n<count&&tries<count*4;tries++){const x=r()*a.W,z=r()*a.W;if(!walk(a.rows[Math.floor(z/a.cell)][Math.floor(x/a.cell)]))continue;
   d.position.set(a.ox+x,y,a.oz+z);d.rotation.set((r()-.5)*.5,r()*TAU,(r()-.5)*.5);d.scale.setScalar(.5+r());d.updateMatrix();m.setMatrixAt(n++,d.matrix);}
@@ -282,7 +348,7 @@ function clutter(L,a,th,occ,r){const kinds={night:[new THREE.ConeGeometry(.05,.3
 // things that smash when you (or the monster) walk into them
 function breakables(L,a,th,occ,r){const snow=a.theme==='snow'||a.theme==='night',kind=snow?[new THREE.SphereGeometry(.34,12,9),0xf0f4ff]:L.id===5?[new THREE.LatheGeometry([[0,0],[.2,0],[.32,.22],[.3,.45],[.14,.6],[.18,.7],[0,.7]].map(q=>new THREE.Vector2(...q)),14),0xc87848]:L.id===8||a.theme==='station'?[new THREE.SphereGeometry(.3,18,13),0x80e0ff]:[new THREE.BoxGeometry(.55,.55,.55),0x9a6a3a];
  const up=L.id===5?0:.3,glass=L.id===8||a.theme==='station',keep=new Set([a.start,a.door,...a.spots].map(q=>q.join())),spots=[];
- for(let tries=0;spots.length<45&&tries<4000;tries++){const i=1+Math.floor(r()*(a.N-2)),j=1+Math.floor(r()*(a.N-2));if(a.rows.shops&&a.rows.shops.some(s=>i>s.x0&&i<s.x0+4&&j>s.y0&&j<s.y0+4))continue;if(!walk(a.rows[j][i])||keep.has(i+','+j))continue;
+ for(let tries=0;spots.length<(L.id===11?0:45)&&tries<4000;tries++){const i=1+Math.floor(r()*(a.N-2)),j=1+Math.floor(r()*(a.N-2));if(a.rows.shops&&a.rows.shops.some(s=>i>s.x0&&i<s.x0+4&&j>s.y0&&j<s.y0+4))continue;if(!walk(a.rows[j][i])||keep.has(i+','+j))continue;
   const x=a.ox+(i+.3+r()*.4)*a.cell,z=a.oz+(j+.3+r()*.4)*a.cell;if(spots.every(s=>Math.hypot(s.x-x,s.z-z)>3))spots.push({x,z,whole:true,turn:r()*TAU});}
  const m=new THREE.InstancedMesh(kind[0],new THREE.MeshPhongMaterial({color:kind[1],emissive:new THREE.Color(kind[1]).multiplyScalar(th.open?.08:.18),shininess:glass?120:12,transparent:glass,opacity:glass?.75:1}),Math.max(1,spots.length)),d=new THREE.Object3D();
  spots.forEach((s,i)=>{d.position.set(s.x,up,s.z);d.rotation.set(0,s.turn,0);d.updateMatrix();m.setMatrixAt(i,d.matrix);});m.count=spots.length;m.frustumCulled=false;m.castShadow=true;
@@ -419,24 +485,36 @@ function goArea(L,k,quiet){const a=build(L,L.areas[k]);S.area=k;S.idle=0;S.hint=
  // face down the longest open way
  const dirs=[[0,-1,0],[1,0,-Math.PI/2],[0,1,Math.PI],[-1,0,Math.PI/2]].map(([dx,dz,y])=>{let n=0;while(n<12&&a.rows[a.start[1]+dz*(n+1)]&&walk(a.rows[a.start[1]+dz*(n+1)][a.start[0]+dx*(n+1)]))n++;return[n,y];}).sort((p,q)=>q[0]-p[0]);if(!renderingVR)yaw=dirs[0][1];
  hunt.pos.set(lairs[0][0],0,lairs[0][1]);hunt.wait=14;hunt.safe=10;hunt.hold=0;
- if(!quiet)say(a.name.toUpperCase(),'Find '+a.count+' '+L.found,4);}
-function leave(){if(!S.on)return;const L=LEVELS[S.on];L.areas.forEach(a=>{if(a.g)a.g.visible=false;});S.on=0;S.area=-1;S.done=0;lamplighter.visible=false;flash.visible=false;effectsOff();}
+ S.bit=false;
+ // the last hallway: it is already behind you, and it does not slow down
+ hunt.chase=!!a.chase;if(a.chase){hunt.wait=2.5;hunt.safe=4;}
+ if(!quiet)say(a.name.toUpperCase(),a.chase?'Do not look back. Run!':'Find '+a.count+' '+L.found,4);}
+// the hum of the lights, drips, and your own feet in the water
+let hum=null,drip=2,walked=0,was=null;
+function humOn(on){if(on&&!hum&&audio){const gain=audio.createGain(),low=audio.createBiquadFilter();gain.gain.value=.012;low.type='lowpass';low.frequency.value=520;low.connect(gain);gain.connect(audio.destination);
+  hum={gain,o:[120,121.3,240].map((f,i)=>{const o=audio.createOscillator();o.type=i<2?'sawtooth':'sine';o.frequency.value=f;o.connect(low);o.start();return o;})};}
+ if(!on&&hum){hum.o.forEach(o=>o.stop());hum.gain.disconnect();hum=null;}}
+function wet(dt,me){const q=sounds();if(!q)return;drip-=dt;if(drip<=0){drip=1.5+Math.random()*4;const f=900+Math.random()*900;q.hit('sine',f,f*.45,.14,.05);}
+ const d=was?Math.hypot(me.x-was.x,me.z-was.z):0;was={x:me.x,z:me.z};if(d<1)walked+=d;if(walked>1.25){walked=0;q.hit('noise',0,0,.11,.08);}}
+function leave(){hunt.chase=false;humOn(false);if(!S.on)return;const L=LEVELS[S.on];L.areas.forEach(a=>{if(a.g)a.g.visible=false;});S.on=0;S.area=-1;S.done=0;lamplighter.visible=false;flash.visible=false;effectsOff();}
 function step(dt,t){const L=playing?LEVELS[level]:null;
  if(!L){leave();return;}
+ // the tiled hall you go through first has its own walls
+ if(L.id===11&&window.L37&&L37.on){leave();return;}
  if(S.on!==L.id){leave();S.on=L.id;S.wait=0;S.count=NET.got.length;let kept=[];try{kept=JSON.parse(localStorage.getItem(key(L.id)))||[];}catch(e){}S.kept=Array.isArray(kept)?kept:[];goArea(L,stageOf(L),true);}
  let a=L.areas[S.area];
  const where=rig.position.x+head.x;if(where<a.ox-8||where>a.ox+a.W+8){goArea(L,stageOf(L),true);a=L.areas[S.area];}
  a.g.visible=!(hunt.caught>0);
  if(boxes[0]!==a.boxes[0]){boxes.length=0;boxes.push(...a.boxes);cells=null;}
  // hide the old versions of these levels
- mallG.visible=egyptG.visible=dreamG.visible=sunG.visible=backG.visible=false;items.visible=false;
+ mallG.visible=egyptG.visible=dreamG.visible=sunG.visible=backG.visible=poolG.visible=false;items.visible=false;
  lamplighter.visible=L.id===12;
  // pick a long game up where you left it
  S.wait+=dt;if(S.wait>2.5&&!NET.got.length&&S.kept.length){if(NET.online)NET.resume=S.kept;else NET.got=S.kept.slice();S.kept=[];toast('Picking up where you left off');S.jump=true;}
  if(S.jump&&NET.got.length){S.jump=false;goArea(L,stageOf(L));a=L.areas[S.area];}
  const th=T[a.theme];
  if(hunt.caught<=0){scene.background.setHex(th.fog[0]);scene.fog.color.setHex(th.fog[0]);scene.fog.near=th.fog[1];scene.fog.far=th.fog[2];}
- FLICK.value=th.fire?1+Math.sin(t*.013)*.07+Math.sin(t*.031)*.05:(a.theme==='red'||a.theme==='garage'||a.theme==='station')&&Math.sin(t*.0017)>.93&&Math.sin(t*.06)>0?.25:1;
+ FLICK.value=th.fire?1+Math.sin(t*.013)*.07+Math.sin(t*.031)*.05:(a.theme==='pool3'||a.theme==='pool4'||a.theme==='red'||a.theme==='garage'||a.theme==='station')&&Math.sin(t*.0017)>.93&&Math.sin(t*.06)>0?.25:1;
  const me=head.clone().add(rig.position);
  // the neighbourhood has no edge: walk off one side and you come in at the other
  if(a.wrap){const x=me.x-a.ox,z=me.z-a.oz;if(x<0||x>a.W||z<0||z>a.W){rig.position.x+=x<0?a.W:x>a.W?-a.W:0;rig.position.z+=z<0?a.W:z>a.W?-a.W:0;hands.forEach(h=>{h.anchor=null;});hunt.path=null;}}
@@ -447,7 +525,7 @@ function step(dt,t){const L=playing?LEVELS[level]:null;
  S.idle+=dt;if(S.idle>150){S.hint-=dt;if(S.hint<=0){S.hint=45;const left=a.things.filter((o,n)=>!has(a.first+n)).map(o=>o.position);const target=left.length?left.reduce((p,q)=>p.distanceTo(me)<q.distanceTo(me)?p:q):V(at(a,a.door)[0],1,at(a,a.door)[1]);
    const dx=target.x-me.x,dz=target.z-me.z,v=V(0,0,-1).applyQuaternion(renderingVR?headQ:cam.quaternion),side=v.x*dz-v.z*dx,front=v.x*dx+v.z*dz,dir=Math.abs(side)>Math.abs(front)?(side>0?'to your right':'to your left'):front>0?'ahead of you':'behind you';
    toast((left.length?'Something is ':'The way on is ')+Math.round(Math.hypot(dx,dz))+' m away, '+dir);}}
- const open=got===a.count;if(a.shown!==got+'|'+open){a.shown=got+'|'+open;a.sign.draw(open,got);if(open&&got===a.count&&S.idle<1)say(a.k===L.areas.length-1?'THE EXIT IS OPEN':'THE WAY IS OPEN','Find the green light',4);}
+ const open=got===a.count;if(a.shown!==got+'|'+open){a.shown=got+'|'+open;a.sign.draw(open,got);if(open&&got===a.count&&S.idle<1&&!a.chase)say(a.k===L.areas.length-1?'THE EXIT IS OPEN':'THE WAY IS OPEN','Find the green light',4);}
  const [dx,dz]=at(a,a.door);
  if(open&&hunt.caught<=0&&Math.hypot(me.x-dx,me.z-dz)<1.4){if(a.k<L.areas.length-1){goArea(L,a.k+1);chime();return;}if(!S.done)take(L.total-1);}
  // out
@@ -459,16 +537,22 @@ function step(dt,t){const L=playing?LEVELS[level]:null;
  // skip whatever the fog has swallowed
  if(a.far)for(const [o,c] of a.far){const m=o.userData.mid;o.visible=Math.hypot(m.x+(c?c.position.x:0)-me.x,m.z+(c?c.position.z:0)-me.z)<T[a.theme].fog[2]+22;}
  if(a.tank)swim(a.tank,t,dt);
+ if(a.ripple){a.ripple[0].offset.set(t*.000014,t*.00001);a.ripple[1].offset.set(-t*.000011,t*.000017);}
+ if(L.id===11){humOn(hunt.caught<=0);wet(dt,me);}
+ // caught in the last hallway: it goes back behind you, not between you and the way out
+ if(a.chase){if(hunt.caught>0)S.bit=true;else if(S.bit){S.bit=false;const [hx,hz]=at(a,a.lairs[0]);hunt.pos.set(hx,0,hz);hunt.wait=2.5;hunt.path=null;}}
  if(a.sky)a.sky.position.set(me.x,0,me.z);if(a.water)a.water.position.y=.14+Math.sin(t*.0016)*.03;if(a.swings)a.swings.forEach((s,i)=>s.position.z+=Math.cos(t*.0019+i)*dt*.25);
  effects(dt,t,L,a,me);
  // your flashlight in the endless street
  if(L.id===6){loadTorch();flash.visible=torchProp.visible=true;const q=renderingVR?headQ:cam.quaternion,dir=V(0,0,-1).applyQuaternion(q),from=me.clone().add(V(.2,-.17,-.42).applyQuaternion(q));torchProp.position.copy(from);torchProp.lookAt(from.clone().sub(dir));flash.position.copy(from);flash.target.position.copy(from).add(dir);flash.target.updateMatrixWorld();flash.intensity=1.6;}
  if(L.id===12)moveLamp(t,dt,me);}
 window.EPIC={levels:LEVELS,state:S,step,has:n=>!!LEVELS[n],at,build,
- bounds(){const L=LEVELS[level];if(!L||S.area<0)return null;const a=L.areas[S.area],e=a.wrap?3:0;return[a.ox-e,a.ox+a.W+e,a.oz-e,a.oz+a.W+e];},
- ceiling(){const L=LEVELS[level];if(!L||S.area<0)return 0;return T[L.areas[S.area].theme].open?6:T[L.areas[S.area].theme].H-.3;}};
+ bounds(){const L=LEVELS[level];if(!L||S.area<0||window.L37&&L37.on)return null;const a=L.areas[S.area],e=a.wrap?3:0;return[a.ox-e,a.ox+a.W+e,a.oz-e,a.oz+a.W+e];},
+ ceiling(){const L=LEVELS[level];if(!L||S.area<0||window.L37&&L37.on)return 0;return T[L.areas[S.area].theme].open?6:T[L.areas[S.area].theme].H-.3;}};
 for(const L of Object.values(LEVELS)){CHAPTERS[L.id]=L.chapter;const a=L.areas[0];AREAS[L.id]=[a.ox+2,a.oz+2,a.W-4,a.W-4];
  NAVS[L.id]={x:a.ox,z:a.oz,w:1,d:1,s:1,boxes:[],start:[a.ox+5,0],lairs:[[a.ox+5,0]]};}
 window.epicStep=step;
+// (called after the monster has moved) keeps it out of the entrance hall
+window.poolStep=()=>{if(playing&&level===11&&window.L37&&L37.on){hunt.safe=6;hunt.wait=8;L37.step();}};
 const coins=(n,why)=>{STYLE.coins+=n;save_('aeroCoins',STYLE.coins);drawStyle();toast('+'+n+' coins: '+why);};
 })();

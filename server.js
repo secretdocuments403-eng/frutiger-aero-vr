@@ -73,10 +73,10 @@ const LEVELS=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14],rooms=new Map();
 const fresh=()=>({start:0,it:0,cool:0,got:[],seed:1+Math.floor(Math.random()*1e6),mon:null,empty:0,done:0});
 function roomFor(code,n){const k=code+':'+n;let r=rooms.get(k);if(!r){r=Object.assign(fresh(),{code,n});rooms.set(k,r);}return r;}
 const codeOf=v=>String(v||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,8);
-// the Poolrooms: four balls, the eye lock, four valves, the plate lock, the big slide, the way out
-const things={11:['the blue ball','the green ball','the yellow ball','the purple ball','the Eye Gallery lock','a pump valve','a pump valve','a pump valve','a pump valve','the plate lock','the big slide','the way out',...Array.from({length:60},(_,i)=>i%6===5?'the way down from floor '+(Math.floor(i/6)+1):'a clue on floor '+(Math.floor(i/6)+1))],3:[...Array(15).fill('a golden key'),'the way out'],5:[...Array(10).fill('an artifact'),'the way out'],6:[...Array(15).fill('one of their things'),'the way out'],8:[...Array(18).fill('a battery'),'the way up'],12:[...Array(15).fill('a radio part'),'the signal']};
+// what there is to find in each horror level, in order; the last is the way out
+const things={11:[...Array(15).fill('a bottle of almond water'),'the way out'],3:[...Array(15).fill('a golden key'),'the way out'],5:[...Array(10).fill('an artifact'),'the way out'],6:[...Array(15).fill('one of their things'),'the way out'],8:[...Array(18).fill('a battery'),'the way up'],12:[...Array(15).fill('a radio part'),'the signal']};
 // the horror chapters: collect everything, and only then can the last step (the way out) be taken
-const chapter=r=>r===3||r===5||r===6||r===8||r===12;
+const chapter=r=>r===11||r===3||r===5||r===6||r===8||r===12;
 const events=[];let eventId=0;
 // room 0 means everyone
 function announce(room,text,code){events.push({n:++eventId,room,text,code,at:Date.now()});}
@@ -111,14 +111,13 @@ function onText(c,text){let m;try{m=JSON.parse(text);}catch{return;}
   for(const piece of ['queen','king'])if(Array.isArray(m.pieces)&&m.pieces.includes(piece)&&!c.pieces.has(piece)){c.pieces.add(piece);announce(0,nameOf(c)+' found the secret '+piece+'!',c.code);}
   if(Array.isArray(m.mon)&&(m.mon.length===3||m.mon.length===4)&&m.mon.every(num)&&hostOf(c.code,m.room)===c.id)room.mon=m.mon;
   const i=m.take;
-  // a long game can be picked up again: an empty Poolrooms takes back the place saved on a player's device
-  if(m.room===11&&!room.got.length&&Array.isArray(m.resume))room.got=[...new Set(m.resume.filter(k=>Number.isInteger(k)&&k>=0&&k<72&&k!==11))];
+  // a long game can be picked up again: an empty level takes back the place saved on a player's device
   if(chapter(m.room)&&!room.got.length&&Array.isArray(m.resume))room.got=[...new Set(m.resume.filter(k=>Number.isInteger(k)&&k>=0&&k<things[m.room].length-1))];
   const total=things[m.room]?things[m.room].length:0;
   // the dream is played in order: a later place stays shut until the one before it is done
-  if(total&&Number.isInteger(i)&&i>=0&&i<total&&!room.got.includes(i)&&(m.room!==11||(i!==4||[0,1,2,3].every(k=>room.got.includes(k)))&&(i!==10||[4,5,6,7,8,9].every(k=>room.got.includes(k)))&&(i!==11||room.got.includes(71))&&(i<12||room.got.includes(10)&&(i<18||room.got.includes(11+Math.floor((i-12)/6)*6))&&((i-12)%6!==5||[1,2,3,4,5].every(k=>room.got.includes(i-k)))))&&(!chapter(m.room)||i<total-1||room.got.length===total-1)){room.got.push(i);
+  if(total&&Number.isInteger(i)&&i>=0&&i<total&&!room.got.includes(i)&&(!chapter(m.room)||i<total-1||room.got.length===total-1)){room.got.push(i);
     announce(0,nameOf(c)+' found '+things[m.room][i]+' ('+room.got.length+'/'+total+')',c.code);
-    if(i===total-1&&(chapter(m.room)||m.room===11)){announce(0,nameOf(c)+(m.room===11?' got out of the Poolrooms!':' made it out of a horror chapter!'),c.code);room.done=Date.now();}}}
+    if(i===total-1&&chapter(m.room)){announce(0,nameOf(c)+(m.room===11?' got out of the Poolrooms!':' made it out of a horror chapter!'),c.code);room.done=Date.now();}}}
 const inRoom=(code,n)=>[...clients].filter(c=>c.state&&!c.state.away&&c.code===code&&c.state.room===n&&Date.now()-c.seen<3000);
 function hostOf(code,n){const list=inRoom(code,n);return list.length?Math.min(...list.map(c=>c.id)):0;}
 // tag: a touch by body or hand passes "it" on
