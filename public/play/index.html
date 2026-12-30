@@ -503,7 +503,7 @@ function egSolid(x0,x1,y0,y1,z0,z1){egBoxes.push(new THREE.Box3(V(x0,y0,z0),V(x1
   const b=new THREE.Box3().setFromObject(t),c=b.getCenter(V());t.position.set(-c.x,-b.min.y-.15,-c.z);t.updateMatrixWorld(true);
   t.traverse(o=>{if(!o.isMesh)return;const bb=new THREE.Box3().setFromObject(o),s=bb.getSize(V());if(Math.max(s.x,s.y,s.z)>.4&&bb.max.y>.2)egBoxes.push(bb);});
   const simple=new Map();t.traverse(o=>{if(!o.isMesh)return;const m=o.material;if(!simple.has(m))simple.set(m,new THREE.MeshLambertMaterial({map:m.map,color:m.color,side:m.side,transparent:m.transparent,alphaTest:m.alphaTest,opacity:m.opacity}));o.material=simple.get(m);});
-  squash(t,true);egyptG.add(t);if(playing&&level===5){cells=null;boxes.length=0;boxes.push(...egBoxes);}low=tall=null;},undefined,e=>console.error('Temple failed to load',e));}
+  squash(t,true);egyptG.add(t);if(playing&&level===5&&!window.EPIC){cells=null;boxes.length=0;boxes.push(...egBoxes);}low=tall=null;},undefined,e=>console.error('Temple failed to load',e));}
 function animateEgypt(t,me){flames.forEach((f,i)=>{const k=1+Math.sin(t*.02+i*3)*.12+Math.sin(t*.047+i)*.08;f.scale.set(.4*k,.6*k,.4*k);f.rotation.y=t*.004+i;});
  // only the three torches nearest to you cast light
  const near=flames.map(f=>[f.position.distanceToSquared(me),f]).sort((a,b)=>a[0]-b[0]);
@@ -621,7 +621,7 @@ const BACK_START=[0,-7];let backPlace=0,storyTime=0,speaking=null,speakId=0;cons
 const sunG=new THREE.Group(),sunBoxes=[];sunG.visible=false;scene.add(sunG);
 // level 9: the Backrooms, built in back.js (two maps joined together)
 const backG=new THREE.Group(),backBoxes=[new THREE.Box3(V(-100,-2,-170),V(100,0,6))],BACK_EXITS=[];backG.visible=false;scene.add(backG);
-function loadBack(){}function backLook(){}function backGrade(){return 1;}
+function loadBack(){}function backLook(){}function epicStep(){}function backGrade(){return 1;}
 // level 11, the Poolrooms, after the Backrooms: built in pool.js, which fills these in
 const poolG=new THREE.Group(),poolBoxes=[new THREE.Box3(V(-72,-2,-127),V(145,0,29))],POOL_START=[0,20];poolG.visible=false;scene.add(poolG);
 function poolStep(){}function poolReset(){}
@@ -861,9 +861,9 @@ const close=()=>{panel.visible=false;};
 function start(n){level=n;score=0;best=0;it=0;cool=3;show(false);}
 const singleMenu=()=>openPanel('Choose a level',[['Level 1: Waiting room',()=>start(1)],['Level 2: Pizzeria',()=>start(2)],['Back',close]]);
 function press(){const u=ray.intersectObject(panel)[0];if(!u)return false;const x=u.uv.x*pc2.width,y=(1-u.uv.y)*pc2.height,b=btns.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);if(b)b.fn();return true;}
-const horrorMenu=()=>openPanel('Horror',[['1. Escape the mall',()=>start(3)],
- [reached>1?'2. Egypt pyramids':'2. LOCKED: escape the mall',()=>reached>1?start(5):horrorMenu()],
- [reached>2?'3. Dream neighbourhood':'3. LOCKED: beat Egypt',()=>reached>2?start(6):horrorMenu()],['4. The Sunny Line',()=>start(8)],['Back',close]]);
+const horrorMenu=()=>openPanel('Horror',[['1. The Endless Mall',()=>start(3)],
+ [reached>1?'2. The Great Pyramid':'2. LOCKED: finish 1',()=>reached>1?start(5):horrorMenu()],
+ [reached>2?'3. The Endless Street':'3. LOCKED: finish 2',()=>reached>2?start(6):horrorMenu()],['4. The Sunny Tower',()=>start(8)],['5. The Red Signal',()=>start(12)],['Back',close]]);
 function pick(){if(panel.visible){panel.updateMatrixWorld();if(press())return;}if(stylePick())return;
  keypad.updateMatrixWorld();const k=ray.intersectObject(keypad)[0];if(k)return padAt(k.uv.x,k.uv.y);
  nameBtn.updateMatrixWorld();if(!playing&&ray.intersectObject(nameBtn).length)return namePanel('');
@@ -1138,8 +1138,8 @@ drawStyle();WALL.then.push(drawStyle);
 // hard limits so the head can never pass a wall, however fast or far it moves
 function keepInside(){
  // highest the head may go in each place
- const top=!playing?3.5:level===10?9:level===9?2.9:level===11?(window.poolTop?poolTop(rig.position.x+head.x,rig.position.z+head.z):4):level===8?(rig.position.z+head.z>0?14:rig.position.z+head.z>-200?7.6:5.2):level===7?19:level===6?(rig.position.z+head.z<-80&&rig.position.z+head.z>-250?9:12):level===5?(PYRAMIDS.some(([x,z])=>Math.abs(rig.position.x+head.x-x)<21&&Math.abs(rig.position.z+head.z-z)<21)?3.7:9):level===4?24:level===1?10.5:level===2?8:Math.abs(rig.position.x+head.x)<8?7.5:4.6,over=rig.position.y+head.y-top;
- if(over>0){rig.position.y-=over;if(vel.y>0)vel.y=0;hands.forEach(h=>{h.anchor=null;});hist=[];}const [x0,x1,z0,z1]=playing?(level===10?[-17.5,23,-23,20]:level===9?[-97,98,-166,3.2]:level===11?[-71.6,289.6,-125.6,25.6]:level===8?[-44.6,44.6,-244.6,59.6]:level===7?[-chessHalf+.4,chessHalf-.4,-chessHalf+.4,chessHalf-.4]:level===6?[-31.4,31.4,-317.5,22.2]:level===5?[-85,85,-85,85]:level===4?[-96,96,-96,96]:level===3?[-29.6,29.6,-153.6,5.6]:level===2?[-38,37,-30,30]:[-44.3,44.3,-44.3,44.3]):[-8.15,4.5,-1.25,2.55];
+ const top=(playing&&window.EPIC&&EPIC.ceiling())||(!playing?3.5:level===10?9:level===9?2.9:level===11?(window.poolTop?poolTop(rig.position.x+head.x,rig.position.z+head.z):4):level===8?(rig.position.z+head.z>0?14:rig.position.z+head.z>-200?7.6:5.2):level===7?19:level===6?(rig.position.z+head.z<-80&&rig.position.z+head.z>-250?9:12):level===5?(PYRAMIDS.some(([x,z])=>Math.abs(rig.position.x+head.x-x)<21&&Math.abs(rig.position.z+head.z-z)<21)?3.7:9):level===4?24:level===1?10.5:level===2?8:Math.abs(rig.position.x+head.x)<8?7.5:4.6),over=rig.position.y+head.y-top;
+ if(over>0){rig.position.y-=over;if(vel.y>0)vel.y=0;hands.forEach(h=>{h.anchor=null;});hist=[];}const [x0,x1,z0,z1]=playing?(window.EPIC&&EPIC.bounds()||(level===10?[-17.5,23,-23,20]:level===9?[-97,98,-166,3.2]:level===11?[-71.6,289.6,-125.6,25.6]:level===8?[-44.6,44.6,-244.6,59.6]:level===7?[-chessHalf+.4,chessHalf-.4,-chessHalf+.4,chessHalf-.4]:level===6?[-31.4,31.4,-317.5,22.2]:level===5?[-85,85,-85,85]:level===4?[-96,96,-96,96]:level===3?[-29.6,29.6,-153.6,5.6]:level===2?[-38,37,-30,30]:[-44.3,44.3,-44.3,44.3])):[-8.15,4.5,-1.25,2.55];
  for(const [a,lo,hi] of [['x',x0,x1],['z',z0,z1]]){const p=rig.position[a]+head[a],c=Math.max(lo,Math.min(hi,p));
   if(c!==p){rig.position[a]+=c-p;vel[a]=0;dropHands();}}}
 const others=new Map();let ws;
@@ -1263,7 +1263,7 @@ show(true);
 let held=false;
 function menuButton(){const down=hands.some(h=>{const b=h.on&&h.src&&h.src.gamepad&&h.src.gamepad.buttons;return b&&((b[4]&&b[4].pressed)||(b[5]&&b[5].pressed));});if(down&&!held&&playing)show(true);held=down;}
 let last=0;R.setAnimationLoop((t,frame)=>{const dt=Math.min(.033,(t-last)/1000)||.016,real=Math.min(.12,(t-last)/1000)||.016;last=t;
-try{renderingVR=!!frame;if(frame){const l=frame.session.renderState.baseLayer;if(l&&l.fixedFoveation<1)l.fixedFoveation=1;}if(frame)moveVR(dt,frame);else{for(let left=real;left>.001;left-=.033)moveFlat(Math.min(.033,left));autoFast(real);}huntStep(dt);scenerySync(t);pokePad();if(parkG.visible)animatePark(t,rig.position);keepInside();if(frame)menuButton();tagHud();gfxStep(t);itemsStep(t,dt);dreamStep(t,dt);dreamLights();sunStep(t,dt);storyStep(dt);polishStep(dt);chessStep(t,dt);backStep();poolStep(dt);styleStep();modStep(dt);hudStep(dt);nameBtn.visible=micBtn.visible=!playing;if(egyptG.visible)animateEgypt(t,head.clone().add(rig.position));touchUI();aim(!!frame);}catch(e){console.error(e);trouble(e.message);}R.render(scene,cam);blackCheck(t);});
+try{renderingVR=!!frame;if(frame){const l=frame.session.renderState.baseLayer;if(l&&l.fixedFoveation<1)l.fixedFoveation=1;}if(frame)moveVR(dt,frame);else{for(let left=real;left>.001;left-=.033)moveFlat(Math.min(.033,left));autoFast(real);}epicStep(dt,t);huntStep(dt);scenerySync(t);pokePad();if(parkG.visible)animatePark(t,rig.position);keepInside();if(frame)menuButton();tagHud();gfxStep(t);itemsStep(t,dt);dreamStep(t,dt);dreamLights();sunStep(t,dt);storyStep(dt);polishStep(dt);chessStep(t,dt);backStep();poolStep(dt);styleStep();modStep(dt);hudStep(dt);nameBtn.visible=micBtn.visible=!playing;if(egyptG.visible)animateEgypt(t,head.clone().add(rig.position));touchUI();aim(!!frame);}catch(e){console.error(e);trouble(e.message);}R.render(scene,cam);blackCheck(t);});
 // on a computer too slow for HIGH, switch to FAST by itself (only if you never picked one)
 let slow=0,seen=0,chosen=null;try{chosen=localStorage.getItem('aeroGfx');}catch(e){}
 function autoFast(s){if(chosen!==null||!high||document.hidden)return;seen+=s;if(seen<6)return;slow=s>.045?slow+s:Math.max(0,slow-s);if(slow>3){setQuality(false);chosen='fast';toast('Switched to FAST graphics');}}
@@ -1442,12 +1442,12 @@ const note=board(1.4,.7,512,256),notice=note.m;
 const hunt={wait:0,caught:0,alive:0,path:null,next:0,shown:0,safe:0,hold:0,pos:V(),yaw:0,level:0};
 function say(big,small,time){const c=note.c;c.clearRect(0,0,512,256);c.fillStyle='rgba(8,0,6,.82)';c.fillRect(0,0,512,256);c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle='#ff3355';c.font='bold 56px Game,system-ui';c.fillText(big,256,110,480);c.fillStyle='#fff';c.font='30px Game,system-ui';c.fillText(small,256,180,480);note.t.needsUpdate=true;hunt.shown=time;}
 NAVS[9]={x:-99,z:-168,w:264,d:232,s:.75,pad:.15,boxes:backBoxes,start:BACK_START,lairs:[[-78,-42],[78,-9]]};
-const isHorror=n=>n===3||n===5||n===6||n===8||n===9||n===11,clarky=n=>n===9,hunter=n=>n===9||n===11;
+const roams=n=>n===3||n===5||n===6||n===8||n===9||n===11||n===12,isHorror=n=>n===3||n===5||n===6||n===8||n===9||n===11||n===12,clarky=n=>n===9,hunter=n=>n===9||n===11;
 NAVS[11]={x:-1,z:-63,w:20,d:130,s:.5,pad:.1,boxes:poolBoxes,start:POOL_START,lairs:[[4,-55],[1.5,-33],[6.5,-22],[4,-45]]};
 function resetHunt(){if(!isHorror(level))return;
  // you may have left in the middle of a jump scare: bring the level back
  mallG.visible=level===3;egyptG.visible=level===5;dreamG.visible=level===6;sunG.visible=level===8;backG.visible=level===9;poolG.visible=level===11;scene.background.copy(scene.fog.color);const [x,z]=NAVS[level].lairs[0];hunt.pos.set(x,0,z);hunt.wait=12;hunt.safe=8;hunt.hold=0;hunt.caught=0;hunt.alive=0;hunt.path=null;hunt.jump=undefined;hunt.beat=0;
- hunt.shown=0;story(...CHAPTERS[level]);if(level!==11)speak(level);}
+ hunt.shown=0;story(...CHAPTERS[level]);if(level===9)speak(level);}
 // horror mood: darkness, a small lantern, and sounds made in code
 const skyLights=scene.children.filter(o=>o.isHemisphereLight||o.isDirectionalLight),brightness=skyLights.map(l=>l.intensity);
 const lantern=new THREE.PointLight(0xffd9b0,0,11,2);scene.add(lantern);
@@ -1488,7 +1488,7 @@ function monsterSounds(a,lv,dt,gap,watched){const p=hunt.pos,near=Math.max(0,1-g
 // a deep dry roar for the mummy
 function groan(){const a=sounds();if(!a)return;[[150,48],[163,41],[97,33],[310,70]].forEach(([f0,f1])=>a.hit('sawtooth',f0,f1,2.1,.26));a.hit('noise',0,0,1.6,.3);a.hit('sine',80,24,2,.8);}
 function hush(){if(sfx){sfx.drone.gain.value=0;sfx.fuzz.gain.value=0;}}
-function mood(lv){skyLights.forEach((l,i)=>l.intensity=brightness[i]*(lv===3?.38:lv===5?.22:lv===9?.7:1));lantern.intensity=lv===3?.85:lv===5?.7:lv===9?.6:0;if(!lv)hush();}
+function mood(lv){skyLights.forEach((l,i)=>l.intensity=brightness[i]*(lv===3?.38:lv===5?.22:lv===9?.7:1));lantern.intensity=lv===12?.8:lv===3?.85:lv===5?.7:lv===9?.6:0;if(!lv)hush();}
 // only one player's game (the host) moves the monster; everyone else follows it, so all see the same one
 // warn = how long it gives you to get away before the trick happens
 const TRICKS={5:{every:9,warn:.9,run:1.1,speed:7.5},6:{every:7,warn:.6,run:2,speed:4.8,stare:2.4},9:{every:12,warn:1,run:2.2,speed:5.6},11:{every:12,warn:1,run:2.2,speed:5.6}};
@@ -1501,9 +1501,9 @@ function prowl(dt,me,view){const p=hunt.pos;
  // after catching someone he waits, then goes away to another spot
  if(hunt.hold>0){calm();hunt.hold-=dt;if(hunt.hold<=0){const far=NAV.lairs.map(([x,z])=>[Math.min(...players.map(q=>Math.hypot(q.x-x,q.z-z))),x,z]).sort((a,b)=>b[0]-a[0])[0];p.set(far[1],0,far[2]);hunt.wait=3;hunt.path=null;}return;}
  const prey=players.reduce((a,b)=>gapTo(b)<gapTo(a)?b:a),gap=gapTo(prey);
- const watched=players.some(q=>sees(p,q)&&q.view.dot(V(p.x-q.x,(hunter(level)?1.6:2.7)-q.y,p.z-q.z).normalize())>.6);
+ const watched=players.some(q=>sees(p,q)&&q.view.dot(V(p.x-q.x,(roams(level)?1.6:2.7)-q.y,p.z-q.z).normalize())>.6);
  // Sunny stands perfectly still while anyone at all is looking, unless the lights have blinked
- if(level===8&&!blinking()&&players.some(q=>sees(p,q)&&q.view.dot(V(p.x-q.x,0,p.z-q.z).normalize())>.5))return;
+ 
  if(gap<1.1&&sees(p,prey)){hunt.hold=2.6;return;}
  // the Mummy lunges, the Watcher cannot bear being stared at, Captain Clark roars and charges
  const trick=TRICKS[level];
@@ -1519,24 +1519,24 @@ function prowl(dt,me,view){const p=hunt.pos;
  if(level===3&&hunt.jump<=0&&!watched&&gap>16&&hunt.path){const d=hunt.path,spots=[];for(let i=0;i<d.length;i++)if(d[i]>=10/(NAV.s||1)&&d[i]<=15/(NAV.s||1)){const q=V(cellX(i),0,cellZ(i));if(!players.some(o=>sees(q,o)&&o.view.dot(V(q.x-o.x,0,q.z-o.z).normalize())>.3))spots.push(q);}
   if(spots.length){p.copy(spots[Math.floor(Math.random()*spots.length)]);hunt.jump=10+Math.random()*8;return;}hunt.jump=3;}
  // the hunters never wade into something they cannot cross, and never just stand there
- if(hunter(level)&&low[cell(p.x,p.z)]){let best=-1,far=1e9;for(let i=0;i<low.length;i++)if(!low[i]){const g=Math.hypot(cellX(i)-p.x,cellZ(i)-p.z);if(g<far){far=g;best=i;}}if(best>=0)p.set(cellX(best),0,cellZ(best));}
+ if(roams(level)&&low[cell(p.x,p.z)]){let best=-1,far=1e9;for(let i=0;i<low.length;i++)if(!low[i]){const g=Math.hypot(cellX(i)-p.x,cellZ(i)-p.z);if(g<far){far=g;best=i;}}if(best>=0)p.set(cellX(best),0,cellZ(best));}
  hunt.next-=dt;if(hunt.next<=0||!hunt.path){hunt.next=.5;hunt.path=flood(cell(prey.x,prey.z));hunt.lost=false;
   // no way to reach anyone: walk the rounds instead
-  if(hunter(level)&&hunt.path[cell(p.x,p.z)]<0){hunt.lost=true;for(let k=0;k<NAV.lairs.length;k++){hunt.round=hunt.round||0;const [lx,lz]=NAV.lairs[hunt.round%NAV.lairs.length];hunt.path=flood(cell(lx,lz));if(hunt.path[cell(p.x,p.z)]>3)break;hunt.round++;}}}
- const blocked=hunter(level)&&NAV.boxes.some(w=>w.max.y>1&&w.min.y<2&&crosses(w,p.x,p.z,prey.x,prey.z,.3));
- const speed=hunt.act===2?trick.speed:(level===8?3.7:level===6?(watched?.5+.6*DREAM.dark:2.2+2.1*DREAM.dark):watched?(level===11?2.4:.9):3.8)*(1+Math.min(.3,hunt.alive/400));
+  if(roams(level)&&hunt.path[cell(p.x,p.z)]<0){hunt.lost=true;for(let k=0;k<NAV.lairs.length;k++){hunt.round=hunt.round||0;const [lx,lz]=NAV.lairs[hunt.round%NAV.lairs.length];hunt.path=flood(cell(lx,lz));if(hunt.path[cell(p.x,p.z)]>3)break;hunt.round++;}}}
+ const blocked=roams(level)&&NAV.boxes.some(w=>w.max.y>1&&w.min.y<2&&crosses(w,p.x,p.z,prey.x,prey.z,.3));
+ const speed=hunt.act===2?trick.speed:(level===8?(watched?1.3:3.9):level===12?(watched?2.2:3.9):level===6?(watched?.5+.6*DREAM.dark:2.2+2.1*DREAM.dark):watched?(level===11?2.4:.9):3.8)*(1+Math.min(.3,hunt.alive/400));
  let tx=prey.x,tz=prey.z;
  if(hunt.lost||blocked||!sees(p,prey)||gap>6){const c=cell(p.x,p.z),x=c%NAV.w,d=hunt.path;let best=c,score=d[c]<0?1e9:d[c];
   for(const n of [x>0?c-1:-1,x<NAV.w-1?c+1:-1,c-NAV.w,c+NAV.w])if(n>=0&&n<d.length&&d[n]>=0&&d[n]<score&&!walled(c,n)){score=d[n];best=n;}
   tx=cellX(best);tz=cellZ(best);
   // in the Backrooms, head for the farthest point along the way that is in a clear line, not square by square
-  if(hunter(level)){let at=best;for(let k=0;k<14;k++){const col=at%NAV.w;let next=at;for(const n of [col>0?at-1:-1,col<NAV.w-1?at+1:-1,at-NAV.w,at+NAV.w])if(n>=0&&n<d.length&&d[n]>=0&&d[n]<d[next]&&!walled(at,n))next=n;
+  if(roams(level)){let at=best;for(let k=0;k<14;k++){const col=at%NAV.w;let next=at;for(const n of [col>0?at-1:-1,col<NAV.w-1?at+1:-1,at-NAV.w,at+NAV.w])if(n>=0&&n<d.length&&d[n]>=0&&d[n]<d[next]&&!walled(at,n))next=n;
     if(next===at||NAV.boxes.some(w=>w.max.y>1&&crosses(w,p.x,p.z,cellX(next),cellZ(next),.3)))break;at=next;}tx=cellX(at);tz=cellZ(at);}
   // never cut a corner through a wall: go to the middle of this square first
   if(tall.some(w=>crosses(w,p.x,p.z,tx,tz,.05))){tx=cellX(c);tz=cellZ(c);}}
  const mx=tx-p.x,mz=tz-p.z,len=Math.hypot(mx,mz);if(len>.01){const step=Math.min(len,speed*dt);p.x+=mx/len*step;p.z+=mz/len*step;}
- const face=hunter(level)&&len>.05&&(hunt.lost||blocked||!sees(p,prey))?Math.atan2(mx,mz):Math.atan2(prey.x-p.x,prey.z-p.z),turn=Math.atan2(Math.sin(face-hunt.yaw),Math.cos(face-hunt.yaw));
- hunt.yaw=hunter(level)?hunt.yaw+turn*Math.min(1,dt*9):face;}
+ const face=roams(level)&&len>.05&&(hunt.lost||blocked||!sees(p,prey))?Math.atan2(mx,mz):Math.atan2(prey.x-p.x,prey.z-p.z),turn=Math.atan2(Math.sin(face-hunt.yaw),Math.cos(face-hunt.yaw));
+ hunt.yaw=roams(level)?hunt.yaw+turn*Math.min(1,dt*9):face;}
 // each horror level has its own song: it starts when you go in and cuts out when you are caught
 const TUNES={3:{url:'music/mall.mp3',loud:.55},5:{url:'music/egypt.mp3',loud:1.3},6:{url:'music/dream.mp3',loud:.5}};
 let tune=null;
@@ -1566,9 +1566,9 @@ function huntStep(dt){const lv=playing&&isHorror(level)?level:0;monster.visible=
  hunt.shown-=dt;notice.visible=hunt.shown>0;const flat=view.clone();flat.y=0;flat.normalize();notice.position.set(me.x+flat.x*1.2,me.y-.15,me.z+flat.z*1.2);notice.lookAt(me);
  if(NET.host)prowl(dt,me,view);
  else if(NET.mon){const [x,z,yw,act]=NET.mon;hunt.act=act||0;const k=Math.hypot(x-p.x,z-p.z)>4?1:Math.min(1,dt*12);p.x+=(x-p.x)*k;p.z+=(z-p.z)*k;hunt.yaw=yw;hunt.wait=0;}
- if(hunt.caught>0){hunt.caught-=dt;const t=2.4-hunt.caught,size=1.3,far=Math.max(.5,1.8-t*7)+(lv===5?.5:lv===6?.42:lv===8?.75:lv===11?-.15:hunter(lv)?.45:0),shake=t<1.3?.025:0;
+ if(hunt.caught>0){hunt.caught-=dt;const t=2.4-hunt.caught,size=1.3,far=Math.max(.5,1.8-t*7)+(lv===5?.5:lv===6?.42:lv===8?.75:lv===11?-.15:lv===12?.45:hunter(lv)?.45:0),shake=t<1.3?.025:0;
   group.visible=false;scene.background.set(lv===8?0xffffff:0x000000);if(lv===8)moveSunny(performance.now(),false,true);lantern.intensity=1;hush();
-  monster.position.set(me.x+flat.x*far+(Math.random()-.5)*shake,me.y-(clarky(lv)?1.92:lv===11?1.66:2.28*size)+(Math.random()-.5)*shake,me.z+flat.z*far+(Math.random()-.5)*shake);
+  monster.position.set(me.x+flat.x*far+(Math.random()-.5)*shake,me.y-(clarky(lv)?1.92:lv===12?3.55:lv===11?1.66:2.28*size)+(Math.random()-.5)*shake,me.z+flat.z*far+(Math.random()-.5)*shake);
   monster.rotation.set(0,Math.atan2(-flat.x,-flat.z),0);
   if(clarky(lv))clarkStep(dt,'grab');if(lv===11&&window.poolMonster)poolMonster(performance.now(),dt,true,1);if(lv===3)moveSlender(performance.now(),dt,true,1);
   // the words wait until you have seen his face
@@ -1580,8 +1580,8 @@ function huntStep(dt){const lv=playing&&isHorror(level)?level:0;monster.visible=
  if(clarky(lv))clarkStep(dt,hunt.wait>0?'idle':hunt.act===1?'roar':watched&&hunt.act!==2?'stare':'stalk');
  if(lv===11&&window.poolMonster)poolMonster(performance.now(),dt,false,Math.max(0,Math.min(1,(7-Math.hypot(me.x-p.x,me.z-p.z))/4)));
  if(lv===3)moveSlender(performance.now(),dt,false,Math.max(0,Math.min(1,(7-gap)/4)));
- if(lv===8){monster.visible=monster.visible&&has(0)&&hunt.wait<=0&&!has(6);moveSunny(performance.now(),watched&&!blinking(),false);}
- if(monster.visible&&!MOD.god&&hunt.safe<=0&&hunt.wait<=0&&gap<1.25&&clear&&!(lv===8&&(!has(0)||has(6)||watched&&!blinking()))){hunt.caught=2.4;say(clarky(lv)?'WALK THE PLANK':lv===11?'PULLED UNDER':lv===3?'HE GOT YOU':lv===5?'THE CURSE TOOK YOU':lv===8?'STAY FOREVER :)':'GOTCHA',lv===6?'Back to the last gate':lv===8?'Back to the last checkpoint':'Back to the start',3.4);(lv===5?groan:scream)();hands.forEach(h=>buzz(h,1));return;}
+ if(lv===8)moveSunny(performance.now(),false,false);
+ if(monster.visible&&!MOD.god&&hunt.safe<=0&&hunt.wait<=0&&gap<1.25&&clear){hunt.caught=2.4;say(clarky(lv)?'WALK THE PLANK':lv===11?'PULLED UNDER':lv===3?'HE GOT YOU':lv===5?'THE CURSE TOOK YOU':lv===8?'STAY FOREVER :)':'GOTCHA',lv===6?'Back to the last gate':lv===8?'Back to the start of this floor':'Back to the start',3.4);(lv===5?groan:scream)();hands.forEach(h=>buzz(h,1));return;}
  const a=sounds();
  if(a)monsterSounds(a,lv,dt,gap,watched);
  if(a){a.drone.gain.value=.04;a.fuzz.gain.value=watched&&lv!==8?Math.max(0,.2*(1-gap/22)):0;
@@ -1615,7 +1615,7 @@ const doors=[-1,1].map(s=>{const d=new THREE.Mesh(new THREE.BoxGeometry(3.4,3.1,
  put(new THREE.CylinderGeometry(.045,.045,.8,10),brass,-s*1.45,-.05,.2);for(const y of [-.4,.3])put(new THREE.BoxGeometry(.06,.06,.16),brass,-s*1.45,y,.12);return d;});
 const portal=new THREE.Mesh(new THREE.PlaneGeometry(6.8,3.1),new THREE.MeshBasicMaterial({color:0xc8ffd8,fog:false}));portal.position.set(0,1.56,-153.9);scene.add(portal);
 let wonTime=0;
-function itemsStep(t,dt){const lv=playing?level:0,got=NET.got,spots=lv===3?mallKeys:lv===5?artifacts:null;
+function itemsStep(t,dt){const lv=playing&&!(window.EPIC&&EPIC.has(level))?level:0,got=NET.got,spots=lv===3?mallKeys:lv===5?artifacts:null;
  mallKeys.forEach(m=>m.visible=false);artifacts.forEach(m=>m.visible=false);items.visible=!(hunt.caught>0);
  doors.forEach(d=>d.visible=lv===3&&got.length<5);portal.visible=exitSign.m.visible=lv===3;portal.visible=lv===3&&got.length===5;
  if(!spots){wonTime=0;return;}
@@ -1754,7 +1754,7 @@ function setQuality(hi){high=hi;try{localStorage.setItem('aeroGfx',hi?'high':'fa
  fancy.forEach(o=>o.visible=hi);pbr.forEach(([o,m])=>o.material=hi?m.hi:m.lo);instanced.forEach(([m,n])=>m.count=hi?n:Math.ceil(n*.25));
  const c=gfxBoard.c;c.fillStyle='#eafaff';c.fillRect(0,0,360,130);c.fillStyle=hi?'#7a3ab0':'#1a8a50';c.fillRect(8,8,344,114);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.font='24px Game,system-ui';c.fillText('GRAPHICS (tap)',180,36);c.font='bold 40px Game,system-ui';c.fillText(hi?'HIGH':'FAST',180,88);gfxBoard.t.needsUpdate=true;}
 setQuality(high);
-function gfxStep(t){beamTime.value=t*.001;WATER.t.value=t*.001;gfxBtn.visible=!playing;R.toneMappingExposure=!playing?1:level===6?4+DREAM.dark:level===3?2:level===5?3:level===9?backGrade():level===8?1.2+.2*Math.max(0,Math.min(1,(16-Math.hypot(rig.position.x+head.x-hunt.pos.x,rig.position.z+head.z-hunt.pos.z))/11))*(monster.visible?1:0):1;}
+function gfxStep(t){beamTime.value=t*.001;WATER.t.value=t*.001;gfxBtn.visible=!playing;R.toneMappingExposure=!playing?1:window.EPIC&&EPIC.has(level)?1:level===6?4+DREAM.dark:level===3?2:level===5?3:level===9?backGrade():level===8?1.2+.2*Math.max(0,Math.min(1,(16-Math.hypot(rig.position.x+head.x-hunt.pos.x,rig.position.z+head.z-hunt.pos.z))/11))*(monster.visible?1:0):1;}
 // ---- level 6: finding things, night and day, the flashlight, and the Watcher ----
 const DREAM={day:300,night:120,clock:0,dark:0,warned:false,was:false,flash:true,won:0};
 const ZONES=[{start:[0,16],lairs:[[0,-70],[-26,-50],[26,-30]],name:'a street fuse',spots:[[-27,-1],[27,-19],[-27,-37],[24,-55],[-24,-72],[27,8]]},
@@ -1815,7 +1815,7 @@ lasers.forEach(l=>l.c.addEventListener('selectstart',toggleFlash));
 // the way night sounds
 function nightfall(){const a=sounds();if(!a)return;[0,.9,1.8].forEach(d=>{a.hit('sine',520,500,.8,.22,d);a.hit('sine',390,370,.8,.18,d);});a.hit('sawtooth',70,38,3,.25);}
 let dreamStage=-1;
-function dreamStep(t,dt){const on=playing&&level===6,got=NET.got;
+function dreamStep(t,dt){if(window.EPIC&&playing&&level===6)return;const on=false,got=NET.got;
  flash.visible=torchProp.visible=on;if(on)loadTorch();relics.forEach(r=>r.visible=false);
  if(!on){dreamStage=-1;DREAM.dark=0;DREAM.clock=0;DREAM.won=0;DREAM.warned=DREAM.was=false;return;}
  // everyone's sky follows the server's clock
@@ -2130,7 +2130,7 @@ NAVS[8]={x:-45,z:-245,w:90,d:305,boxes:sunBoxes,get start(){return[[0,52],[0,-4]
 const has=i=>NET.got.includes(i);
 const PUMPS=[2,3,4,5,6];
 const sunZone=()=>!has(0)?0:!has(1)?1:!PUMPS.every(has)?2:3;
-function sunWalls(){sunBoxes.length=0;sunBoxes.push(...sunStatic,...sunDoors.filter(d=>!d.open).map(d=>d.box));if(playing&&level===8){boxes.length=0;boxes.push(...sunBoxes);cells=null;low=null;}}
+function sunWalls(){sunBoxes.length=0;sunBoxes.push(...sunStatic,...sunDoors.filter(d=>!d.open).map(d=>d.box));if(playing&&level===8&&!window.EPIC){boxes.length=0;boxes.push(...sunBoxes);cells=null;low=null;}}
 const paint8=(w,h,draw,rx,ry)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=R.capabilities.getMaxAnisotropy();t.repeat.set(rx||1,ry||1);return t;};
 const sm=(o,more)=>new THREE.MeshPhongMaterial(Object.assign({shininess:70,specular:0x554433},o,more));
 const cream=sm({color:0xfbe9dc,emissive:0x5c4030}),roofM=new THREE.MeshBasicMaterial({color:0xffdcc4}),orange=sm({color:0xf5821f,emissive:0x4a2000}),deep=sm({color:0xd9600c,emissive:0x2a0e00}),goldy=sm({color:0xffb52e,emissive:0x5a3600,shininess:110}),
@@ -2254,9 +2254,9 @@ const blinking=()=>(Date.now()/1000)%17<.8;
 const shade8=new THREE.Mesh(new THREE.SphereGeometry(.4,12,8),new THREE.MeshBasicMaterial({color:0x000000,side:THREE.BackSide,transparent:true,opacity:.96,depthTest:false,depthWrite:false,fog:false}));shade8.renderOrder=29;shade8.visible=false;scene.add(shade8);
 let sunState='',rideLeft=0,sunWon=0,chimeWait=0;
 function takeStep(i){if(has(i))return;if(NET.online){NET.take=i;return;}NET.got.push(i);
- if(level===8)toast(['The keeper gave you the KEY','The signal is lit','Pump 1 is running','Pump 2 is running','Pump 3 is running','Pump 4 is running','Pump 5 is running','The train is moving!','You are home'][i]);}
+ if(level===8&&!window.EPIC)toast(['The keeper gave you the KEY','The signal is lit','Pump 1 is running','Pump 2 is running','Pump 3 is running','Pump 4 is running','Pump 5 is running','The train is moving!','You are home'][i]);}
 function sunReset(){sunState='';rideLeft=60;sunWon=0;typedCode=0;codeSeed=0;pumps.forEach(p=>{p.fill=0;p.shown=-1;});orbs.forEach(o=>o.in=false);sunDoors.forEach(d=>{d.open=false;d.m.position.y=2.25;});ride.m.visible=false;sunWalls();}
-function sunStep(t,dt){const on=playing&&level===8;shade8.visible=on&&blinking()&&has(0)&&!sunWon&&!(hunt.caught>0);if(!on)return;
+function sunStep(t,dt){const on=playing&&level===8&&!window.EPIC;shade8.visible=on&&blinking()&&has(0)&&!sunWon&&!(hunt.caught>0);if(!on)return;
  sunLights();const me=head.clone().add(rig.position);shade8.position.copy(me);
  const hand=(x,y,z,r)=>renderingVR&&hands.some(h=>h.on&&h.mesh.position.distanceTo(V(x,y,z))<r),near=(x,z,r)=>Math.hypot(me.x-x,me.z-z)<r;
  sunBubbles.forEach((b,i)=>b.o.position.y=b.y+Math.sin(t*.0008+i)*.5);
@@ -2498,7 +2498,8 @@ checkVR();
 onresize=()=>{cam.aspect=innerWidth/innerHeight;cam.fov=touch&&cam.aspect<1?95:75;cam.updateProjectionMatrix();if(!R.xr.isPresenting)R.setSize(innerWidth,innerHeight);};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script><script src="pool.js"></script>
-<script src="back.js"></script><script>
+<script src="back.js"></script>
+<script src="horror.js"></script><script>
 // multiplayer: players in the same level see each other, share the monster and get the same news
 (()=>{const SERVER='wss://frutiger-aero-vr-y3ir.onrender.com'; // used by the Android app
 const inApp=location.hostname==='appassets.androidplatform.net';

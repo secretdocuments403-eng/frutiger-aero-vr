@@ -58,14 +58,13 @@ function assign(dev,role){assigned.set(dev,role);
     if(o.role==='owner')tell(o,{saved:{dev,role}});}}
 const rooms={};for(const n of [0,1,2,3,4,5,6,7,8,9,10,11])rooms[n]={start:0,it:0,cool:0,got:[],seed:1+Math.floor(Math.random()*1e6),mon:null,empty:0,done:0};
 // the Poolrooms: four balls, the eye lock, four valves, the plate lock, the big slide, the way out
-const things={11:['the blue ball','the green ball','the yellow ball','the purple ball','the Eye Gallery lock','a pump valve','a pump valve','a pump valve','a pump valve','the plate lock','the big slide','the way out',...Array.from({length:60},(_,i)=>i%6===5?'the way down from floor '+(Math.floor(i/6)+1):'a clue on floor '+(Math.floor(i/6)+1))],8:['the key','the signal','pump 1','pump 2','pump 3','pump 4','pump 5','the lever','the way home'],3:Array(5).fill('a golden key'),5:['the Golden Ankh','the Eye of Horus','the Sacred Scarab'],
-  6:[...Array(4).fill('a street fuse'),...Array(4).fill('a tiny house key'),...Array(4).fill('a flower eye')]};
+const things={11:['the blue ball','the green ball','the yellow ball','the purple ball','the Eye Gallery lock','a pump valve','a pump valve','a pump valve','a pump valve','the plate lock','the big slide','the way out',...Array.from({length:60},(_,i)=>i%6===5?'the way down from floor '+(Math.floor(i/6)+1):'a clue on floor '+(Math.floor(i/6)+1))],3:[...Array(15).fill('a golden key'),'the way out'],5:[...Array(10).fill('an artifact'),'the way out'],6:[...Array(15).fill('one of their things'),'the way out'],8:[...Array(18).fill('a battery'),'the way up'],12:[...Array(15).fill('a radio part'),'the signal']};
+// the horror chapters: collect everything, and only then can the last step (the way out) be taken
+const chapter=r=>r===3||r===5||r===6||r===8||r===12;
 const events=[];let eventId=0;
 // room 0 means everyone
 function announce(room,text){events.push({n:++eventId,room,text,at:Date.now()});}
 const nameOf=c=>c.name||'Player'+c.id;
-// in chapter 4 each job needs the ones before it
-const needs=[[],[0],[1],[1],[1],[1],[1],[2,3,4,5,6],[7]];
 function onText(c,text){let m;try{m=JSON.parse(text);}catch{return;}
   if(m&&m.cmd&&typeof m.cmd==='object')return command(c,m.cmd);
   // voice for players a direct call cannot reach: passed on to others in the same level
@@ -96,18 +95,12 @@ function onText(c,text){let m;try{m=JSON.parse(text);}catch{return;}
   const i=m.take;
   // a long game can be picked up again: an empty Poolrooms takes back the place saved on a player's device
   if(m.room===11&&!room.got.length&&Array.isArray(m.resume))room.got=[...new Set(m.resume.filter(k=>Number.isInteger(k)&&k>=0&&k<72&&k!==11))];
-  if(m.win===true&&m.room===6&&room.got.length===12&&!c.won){c.won=true;announce(0,nameOf(c)+' woke up and escaped the dream!');}
-  if(m.room!==6)c.won=false;
+  if(chapter(m.room)&&!room.got.length&&Array.isArray(m.resume))room.got=[...new Set(m.resume.filter(k=>Number.isInteger(k)&&k>=0&&k<things[m.room].length-1))];
   const total=things[m.room]?things[m.room].length:0;
   // the dream is played in order: a later place stays shut until the one before it is done
-  if(total&&Number.isInteger(i)&&i>=0&&i<total&&!room.got.includes(i)&&(m.room!==11||(i!==4||[0,1,2,3].every(k=>room.got.includes(k)))&&(i!==10||[4,5,6,7,8,9].every(k=>room.got.includes(k)))&&(i!==11||room.got.includes(71))&&(i<12||room.got.includes(10)&&(i<18||room.got.includes(11+Math.floor((i-12)/6)*6))&&((i-12)%6!==5||[1,2,3,4,5].every(k=>room.got.includes(i-k)))))&&(m.room!==8||needs[i].every(k=>room.got.includes(k)))&&(m.room!==6||Math.floor(i/4)<=Math.floor(room.got.length/4))){room.got.push(i);
-    announce(m.room===8?8:0,m.room===8?nameOf(c)+[' got the key',' lit the signal',' started pump 1',' started pump 2',' started pump 3',' started pump 4',' started pump 5',' started the train',' got everyone home'][i]:nameOf(c)+' found '+things[m.room][i]+' ('+room.got.length+'/'+total+')');
-    if(m.room===11){if(i===11){announce(0,nameOf(c)+' got out of the Poolrooms!');room.done=Date.now();}}
-    else if(m.room===8){if(i===8){announce(0,nameOf(c)+' rode the Sunny Line home!');room.done=Date.now();}}
-    else if(m.room===6){if(room.got.length%4===0)announce(6,room.got.length<12?'A gate has opened!':'The pink house door is open!');}
-    else if(room.got.length===total){
-      if(m.room===3)announce(0,'The exit door in the mall is open!');
-      else{announce(0,'All artifacts found. You escaped the pyramids!');room.done=Date.now();}}}}
+  if(total&&Number.isInteger(i)&&i>=0&&i<total&&!room.got.includes(i)&&(m.room!==11||(i!==4||[0,1,2,3].every(k=>room.got.includes(k)))&&(i!==10||[4,5,6,7,8,9].every(k=>room.got.includes(k)))&&(i!==11||room.got.includes(71))&&(i<12||room.got.includes(10)&&(i<18||room.got.includes(11+Math.floor((i-12)/6)*6))&&((i-12)%6!==5||[1,2,3,4,5].every(k=>room.got.includes(i-k)))))&&(!chapter(m.room)||i<total-1||room.got.length===total-1)){room.got.push(i);
+    announce(0,nameOf(c)+' found '+things[m.room][i]+' ('+room.got.length+'/'+total+')');
+    if(i===total-1&&(chapter(m.room)||m.room===11)){announce(0,nameOf(c)+(m.room===11?' got out of the Poolrooms!':' made it out of a horror chapter!'));room.done=Date.now();}}}
 const inRoom=n=>[...clients].filter(c=>c.state&&!c.state.away&&c.state.room===n&&Date.now()-c.seen<3000);
 function hostOf(n){const list=inRoom(n);return list.length?Math.min(...list.map(c=>c.id)):0;}
 // tag: a touch by body or hand passes "it" on
