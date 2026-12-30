@@ -1,0 +1,276 @@
++ npm install -g @meta-quest/bubblewrap-cli
+npm warn deprecated phin@3.7.1: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+npm warn deprecated google-p12-pem@3.1.4: Package is no longer maintained
+npm warn deprecated @types/gapi.client.androidpublisher@3.0.2: use @types/gapi.client.androidpublisher-v3 instead; see https://github.com/Maxim-Mazurok/google-api-typings-generator/issues/652 for details
+npm warn deprecated uuid@8.3.2: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+
+added 284 packages in 8s
+
+40 packages are looking for funding
+  run `npm fund` for details
++ bubblewrap --version
+,-----.        ,--.  ,--.  ,--.
+|  |) /_,--.,--|  |-.|  |-.|  |,---.,--.   ,--,--.--.,--,--.,---.
+|  .-.  |  ||  | .-. | .-. |  | .-. |  |.'.|  |  .--' ,-.  | .-. |
+|  '--' '  ''  | `-' | `-' |  \   --|   .'.   |  |  \ '-'  | '-' '
+`------' `----' `---' `---'`--'`----'--'   '--`--'   `--`--|  |-'
+                                                           `--'    
+? Do you want Bubblewrap to install the JDK (recommended)?
+  (Enter "No" to use your own JDK 17 installation) (Y/n) [57D[57C+ true
++ SDK=/usr/local/lib/android/sdk
++ yes
++ /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager 'build-tools;34.0.0' 'build-tools;35.0.0'
+yes: standard output: Broken pipe
++ '[' -e /usr/local/lib/android/sdk/bin ']'
++ '[' -e /usr/local/lib/android/sdk/tools ']'
++ ln -s /usr/local/lib/android/sdk/cmdline-tools/latest/bin /usr/local/lib/android/sdk/bin
++ mkdir -p /home/runner/.bubblewrap
++ printf '{"jdkPath":"%s","androidSdkPath":"%s"}' /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64 /usr/local/lib/android/sdk
++ mkdir -p quest/work quest/out
++ cp quest/twa-manifest.json quest/work/
++ cd quest/work
++ bubblewrap update --skipVersionUpgrade
+,-----.        ,--.  ,--.  ,--.
+|  |) /_,--.,--|  |-.|  |-.|  |,---.,--.   ,--,--.--.,--,--.,---.
+|  .-.  |  ||  | .-. | .-. |  | .-. |  |.'.|  |  .--' ,-.  | .-. |
+|  '--' '  ''  | `-' | `-' |  \   --|   .'.   |  |  \ '-'  | '-' '
+`------' `----' `---' `---'`--'`----'--'   '--`--'   `--`--|  |-'
+                                                           `--'    
+Generating Android Project.
+
+Project updated successfully.
+Build it by running bubblewrap build
++ timeout 900 bubblewrap build --skipSigning --skipPwaValidation
+,-----.        ,--.  ,--.  ,--.
+|  |) /_,--.,--|  |-.|  |-.|  |,---.,--.   ,--,--.--.,--,--.,---.
+|  .-.  |  ||  | .-. | .-. |  | .-. |  |.'.|  |  .--' ,-.  | .-. |
+|  '--' '  ''  | `-' | `-' |  \   --|   .'.   |  |  \ '-'  | '-' '
+`------' `----' `---' `---'`--'`----'--'   '--`--'   `--`--|  |-'
+                                                           `--'    
+
+Building the Android App...
+	- Generated Android APK at ./app-release-unsigned-aligned.apk
+	- Generated Android App Bundle at ./app/build/outputs/bundle/release/app-release.aab
++ ls -la . app/build/outputs/apk/release
+.:
+total 400
+drwxr-xr-x 6 runner runner   4096 Dec 30 23:29 .
+drwxr-xr-x 4 runner runner   4096 Dec 30 23:28 ..
+drwxr-xr-x 5 runner runner   4096 Dec 30 23:29 .gradle
+drwxr-xr-x 4 runner runner   4096 Dec 30 23:29 app
+-rw-r--r-- 1 runner runner 330636 Dec 30 23:29 app-release-unsigned-aligned.apk
+drwxr-xr-x 3 runner runner   4096 Dec 30 23:29 build
+-rw-rw-rw- 1 runner runner   1211 Dec 30 23:28 build.gradle
+drwxr-xr-x 3 runner runner   4096 Dec 30 23:28 gradle
+-rw-rw-rw- 1 runner runner    753 Dec 30 23:28 gradle.properties
+-rwxr-xr-x 1 runner runner   8706 Dec 30 23:28 gradlew
+-rw-rw-rw- 1 runner runner   2918 Dec 30 23:28 gradlew.bat
+-rw-r--r-- 1 runner runner     40 Dec 30 23:28 manifest-checksum.txt
+-rw-rw-rw- 1 runner runner     15 Dec 30 23:28 settings.gradle
+-rw-r--r-- 1 runner runner  16242 Dec 30 23:28 store_icon.png
+-rw-r--r-- 1 runner runner   1321 Dec 30 23:28 twa-manifest.json
+
+app/build/outputs/apk/release:
+total 336
+drwxr-xr-x 2 runner runner   4096 Dec 30 23:29 .
+drwxr-xr-x 3 runner runner   4096 Dec 30 23:29 ..
+-rw-r--r-- 1 runner runner 330636 Dec 30 23:29 app-release-unsigned.apk
+-rw-r--r-- 1 runner runner    414 Dec 30 23:29 output-metadata.json
+++ ls app-release-unsigned-aligned.apk app/build/outputs/apk/release/app-release-unsigned.apk
+++ head -1
++ APK=app-release-unsigned-aligned.apk
++ cp app-release-unsigned-aligned.apk ../out/app.apk
++ /usr/local/lib/android/sdk/build-tools/35.0.0/aapt dump badging ../out/app.apk
++ head -40
+package: name='com.frutigeraero.vr' versionCode='4' versionName='4.0' platformBuildVersionName='12' platformBuildVersionCode='32' compileSdkVersion='32' compileSdkVersionCodename='12'
+sdkVersion:'23'
+targetSdkVersion:'32'
+uses-permission: name='com.oculus.permission.HAND_TRACKING'
+application-label:'Frutiger Aero VR'
+application-label-af:'Frutiger Aero VR'
+application-label-am:'Frutiger Aero VR'
+application-label-ar:'Frutiger Aero VR'
+application-label-as:'Frutiger Aero VR'
+application-label-az:'Frutiger Aero VR'
+application-label-be:'Frutiger Aero VR'
+application-label-bg:'Frutiger Aero VR'
+application-label-bn:'Frutiger Aero VR'
+application-label-bs:'Frutiger Aero VR'
+application-label-ca:'Frutiger Aero VR'
+application-label-cs:'Frutiger Aero VR'
+application-label-da:'Frutiger Aero VR'
+application-label-de:'Frutiger Aero VR'
+application-label-el:'Frutiger Aero VR'
+application-label-en-AU:'Frutiger Aero VR'
+application-label-en-CA:'Frutiger Aero VR'
+application-label-en-GB:'Frutiger Aero VR'
+application-label-en-IN:'Frutiger Aero VR'
+application-label-en-XC:'Frutiger Aero VR'
+application-label-es:'Frutiger Aero VR'
+application-label-es-US:'Frutiger Aero VR'
+application-label-et:'Frutiger Aero VR'
+application-label-eu:'Frutiger Aero VR'
+application-label-fa:'Frutiger Aero VR'
+application-label-fi:'Frutiger Aero VR'
+application-label-fr:'Frutiger Aero VR'
+application-label-fr-CA:'Frutiger Aero VR'
+application-label-gl:'Frutiger Aero VR'
+application-label-gu:'Frutiger Aero VR'
+application-label-hi:'Frutiger Aero VR'
+application-label-hr:'Frutiger Aero VR'
+application-label-hu:'Frutiger Aero VR'
+application-label-hy:'Frutiger Aero VR'
+application-label-in:'Frutiger Aero VR'
+application-label-is:'Frutiger Aero VR'
++ /usr/local/lib/android/sdk/build-tools/35.0.0/aapt dump xmltree ../out/app.apk AndroidManifest.xml
++ head -150
+N: android=http://schemas.android.com/apk/res/android
+  E: manifest (line=25)
+    A: android:versionCode(0x0101021b)=(type 0x10)0x4
+    A: android:versionName(0x0101021c)="4.0" (Raw: "4.0")
+    A: android:compileSdkVersion(0x01010572)=(type 0x10)0x20
+    A: android:compileSdkVersionCodename(0x01010573)="12" (Raw: "12")
+    A: package="com.frutigeraero.vr" (Raw: "com.frutigeraero.vr")
+    A: platformBuildVersionCode=(type 0x10)0x20
+    A: platformBuildVersionName=(type 0x10)0xc
+    E: uses-sdk (line=30)
+      A: android:minSdkVersion(0x0101020c)=(type 0x10)0x17
+      A: android:targetSdkVersion(0x01010270)=(type 0x10)0x20
+    E: uses-permission (line=34)
+      A: android:name(0x01010003)="com.oculus.permission.HAND_TRACKING" (Raw: "com.oculus.permission.HAND_TRACKING")
+    E: uses-feature (line=36)
+      A: android:name(0x01010003)="android.hardware.vr.headtracking" (Raw: "android.hardware.vr.headtracking")
+      A: android:required(0x0101028e)=(type 0x12)0x0
+      A: android:version(0x01010519)=(type 0x10)0x1
+    E: uses-feature (line=40)
+      A: android:name(0x01010003)="oculus.software.handtracking" (Raw: "oculus.software.handtracking")
+      A: android:required(0x0101028e)=(type 0x12)0x0
+    E: queries (line=44)
+      E: intent (line=45)
+        E: action (line=46)
+          A: android:name(0x01010003)="android.intent.action.VIEW" (Raw: "android.intent.action.VIEW")
+        E: category (line=48)
+          A: android:name(0x01010003)="android.intent.category.BROWSABLE" (Raw: "android.intent.category.BROWSABLE")
+        E: data (line=50)
+          A: android:scheme(0x01010027)="https" (Raw: "https")
+    E: application (line=54)
+      A: android:theme(0x01010000)=@0x01030010
+      A: android:label(0x01010001)=@0x7f0b0000
+      A: android:icon(0x01010002)=@0x7f090000
+      A: android:name(0x01010003)="com.frutigeraero.vr.Application" (Raw: "com.frutigeraero.vr.Application")
+      A: android:manageSpaceActivity(0x01010004)="com.meta.androidbrowserhelper.trusted.ManageDataLauncherActivity" (Raw: "com.meta.androidbrowserhelper.trusted.ManageDataLauncherActivity")
+      A: android:allowBackup(0x01010280)=(type 0x12)0xffffffff
+      A: android:supportsRtl(0x010103af)=(type 0x12)0xffffffff
+      A: android:extractNativeLibs(0x010104ea)=(type 0x12)0x0
+      A: android:appComponentFactory(0x0101057a)="androidx.core.app.CoreComponentFactory" (Raw: "androidx.core.app.CoreComponentFactory")
+      E: meta-data (line=64)
+        A: android:name(0x01010003)="asset_statements" (Raw: "asset_statements")
+        A: android:resource(0x01010025)=@0x7f0b0002
+      E: meta-data (line=70)
+        A: android:name(0x01010003)="twa_generator" (Raw: "twa_generator")
+        A: android:value(0x01010024)=@0x7f0b0009
+      E: meta-data (line=76)
+        A: android:name(0x01010003)="com.oculus.ossplash.background" (Raw: "com.oculus.ossplash.background")
+        A: android:value(0x01010024)="passthrough-contextual" (Raw: "passthrough-contextual")
+      E: activity (line=80)
+        A: android:name(0x01010003)="com.meta.androidbrowserhelper.trusted.ManageDataLauncherActivity" (Raw: "com.meta.androidbrowserhelper.trusted.ManageDataLauncherActivity")
+        A: android:enabled(0x0101000e)=(type 0x12)0xffffffff
+        A: android:exported(0x01010010)=(type 0x12)0x0
+        A: android:excludeFromRecents(0x01010017)=(type 0x12)0xffffffff
+        E: meta-data (line=85)
+          A: android:name(0x01010003)="android.support.customtabs.trusted.MANAGE_SPACE_URL" (Raw: "android.support.customtabs.trusted.MANAGE_SPACE_URL")
+          A: android:value(0x01010024)=@0x7f0b000c
+        E: intent-filter (line=89)
+          E: action (line=90)
+            A: android:name(0x01010003)="android.intent.action.APPLICATION_PREFERENCES" (Raw: "android.intent.action.APPLICATION_PREFERENCES")
+          E: category (line=92)
+            A: android:name(0x01010003)="android.intent.category.DEFAULT" (Raw: "android.intent.category.DEFAULT")
+      E: activity (line=95)
+        A: android:label(0x01010001)=@0x7f0b000d
+        A: android:name(0x01010003)="com.frutigeraero.vr.LauncherActivity" (Raw: "com.frutigeraero.vr.LauncherActivity")
+        A: android:exported(0x01010010)=(type 0x12)0xffffffff
+        A: android:screenOrientation(0x0101001e)=(type 0x10)0x0
+        A: android:alwaysRetainTaskState(0x01010203)=(type 0x12)0xffffffff
+        E: meta-data (line=101)
+          A: android:name(0x01010003)="android.support.customtabs.trusted.DEFAULT_URL" (Raw: "android.support.customtabs.trusted.DEFAULT_URL")
+          A: android:value(0x01010024)=@0x7f0b000c
+        E: meta-data (line=104)
+          A: android:name(0x01010003)="android.support.customtabs.trusted.STATUS_BAR_COLOR" (Raw: "android.support.customtabs.trusted.STATUS_BAR_COLOR")
+          A: android:resource(0x01010025)=@0x7f030005
+        E: meta-data (line=107)
+          A: android:name(0x01010003)="android.support.customtabs.trusted.STATUS_BAR_COLOR_DARK" (Raw: "android.support.customtabs.trusted.STATUS_BAR_COLOR_DARK")
+          A: android:resource(0x01010025)=@0x7f030006
+        E: meta-data (line=110)
+          A: android:name(0x01010003)="android.support.customtabs.trusted.NAVIGATION_BAR_COLOR" (Raw: "android.support.customtabs.trusted.NAVIGATION_BAR_COLOR")
+          A: android:resource(0x01010025)=@0x7f030007
+        E: meta-data (line=113)
+          A: android:name(0x01010003)="android.support.customtabs.trusted.NAVIGATION_BAR_COLOR_DARK" (Raw: "android.support.customtabs.trusted.NAVIGATION_BAR_COLOR_DARK")
+          A: android:resource(0x01010025)=@0x7f030008
+        E: meta-data (line=116)
+          A: android:name(0x01010003)="androix.browser.trusted.NAVIGATION_BAR_DIVIDER_COLOR" (Raw: "androix.browser.trusted.NAVIGATION_BAR_DIVIDER_COLOR")
+          A: android:resource(0x01010025)=@0x7f030009
+        E: meta-data (line=119)
+          A: android:name(0x01010003)="androix.browser.trusted.NAVIGATION_BAR_DIVIDER_COLOR_DARK" (Raw: "androix.browser.trusted.NAVIGATION_BAR_DIVIDER_COLOR_DARK")
+          A: android:resource(0x01010025)=@0x7f03000a
+        E: meta-data (line=122)
+          A: android:name(0x01010003)="android.support.customtabs.trusted.SPLASH_IMAGE_DRAWABLE" (Raw: "android.support.customtabs.trusted.SPLASH_IMAGE_DRAWABLE")
+          A: android:resource(0x01010025)=@0x7f05000f
+        E: meta-data (line=125)
+          A: android:name(0x01010003)="android.support.customtabs.trusted.SPLASH_SCREEN_BACKGROUND_COLOR" (Raw: "android.support.customtabs.trusted.SPLASH_SCREEN_BACKGROUND_COLOR")
+          A: android:resource(0x01010025)=@0x7f030000
+        E: meta-data (line=128)
+          A: android:name(0x01010003)="android.support.customtabs.trusted.SPLASH_SCREEN_FADE_OUT_DURATION" (Raw: "android.support.customtabs.trusted.SPLASH_SCREEN_FADE_OUT_DURATION")
+          A: android:value(0x01010024)=@0x7f070000
+        E: meta-data (line=131)
+          A: android:name(0x01010003)="android.support.customtabs.trusted.FILE_PROVIDER_AUTHORITY" (Raw: "android.support.customtabs.trusted.FILE_PROVIDER_AUTHORITY")
+          A: android:value(0x01010024)=@0x7f0b0012
+        E: meta-data (line=134)
+          A: android:name(0x01010003)="android.app.shortcuts" (Raw: "android.app.shortcuts")
+          A: android:resource(0x01010025)=@0x7f0e0002
+        E: meta-data (line=137)
+          A: android:name(0x01010003)="android.support.customtabs.trusted.FALLBACK_STRATEGY" (Raw: "android.support.customtabs.trusted.FALLBACK_STRATEGY")
+          A: android:value(0x01010024)=@0x7f0b0004
+        E: meta-data (line=140)
+          A: android:name(0x01010003)="horizonos.pwa.APP_MODE" (Raw: "horizonos.pwa.APP_MODE")
+          A: android:value(0x01010024)=@0x7f0b000a
+        E: meta-data (line=143)
+          A: android:name(0x01010003)="android.support.customtabs.trusted.SCREEN_ORIENTATION" (Raw: "android.support.customtabs.trusted.SCREEN_ORIENTATION")
+          A: android:value(0x01010024)=@0x7f0b0011
+        E: intent-filter (line=147)
+          E: action (line=148)
+            A: android:name(0x01010003)="android.intent.action.MAIN" (Raw: "android.intent.action.MAIN")
+          E: category (line=150)
+            A: android:name(0x01010003)="android.intent.category.LAUNCHER" (Raw: "android.intent.category.LAUNCHER")
+          E: category (line=151)
+            A: android:name(0x01010003)="com.oculus.intent.category.VR" (Raw: "com.oculus.intent.category.VR")
+        E: intent-filter (line=153)
+          A: android:autoVerify(0x010104ee)=(type 0x12)0xffffffff
+          E: action (line=154)
+            A: android:name(0x01010003)="android.intent.action.VIEW" (Raw: "android.intent.action.VIEW")
+          E: category (line=156)
+            A: android:name(0x01010003)="android.intent.category.DEFAULT" (Raw: "android.intent.category.DEFAULT")
+          E: category (line=157)
+            A: android:name(0x01010003)="android.intent.category.BROWSABLE" (Raw: "android.intent.category.BROWSABLE")
+          E: data (line=159)
+            A: android:scheme(0x01010027)="https" (Raw: "https")
+            A: android:host(0x01010028)=@0x7f0b000b
+            A: android:pathPrefix(0x0101002b)="/play/" (Raw: "/play/")
+      E: activity (line=165)
+        A: android:name(0x01010003)="com.meta.androidbrowserhelper.trusted.FocusActivity" (Raw: "com.meta.androidbrowserhelper.trusted.FocusActivity")
+      E: activity (line=166)
+        A: android:name(0x01010003)="com.meta.androidbrowserhelper.trusted.WebViewFallbackActivity" (Raw: "com.meta.androidbrowserhelper.trusted.WebViewFallbackActivity")
+        A: android:configChanges(0x0101001f)=(type 0x11)0x480
+      E: provider (line=170)
+        A: android:name(0x01010003)="androidx.core.content.FileProvider" (Raw: "androidx.core.content.FileProvider")
+        A: android:exported(0x01010010)=(type 0x12)0x0
+        A: android:authorities(0x01010018)=@0x7f0b0012
+        A: android:grantUriPermissions(0x0101001b)=(type 0x12)0xffffffff
+        E: meta-data (line=175)
+          A: android:name(0x01010003)="android.support.FILE_PROVIDER_PATHS" (Raw: "android.support.FILE_PROVIDER_PATHS")
+          A: android:resource(0x01010025)=@0x7f0e0000
+      E: service (line=180)
+        A: android:name(0x01010003)="com.frutigeraero.vr.DelegationService" (Raw: "com.frutigeraero.vr.DelegationService")
+        A: android:enabled(0x0101000e)=@0x7f020000
+        A: android:exported(0x01010010)=@0x7f020000
+        E: intent-filter (line=184)
+          E: action (line=185)
