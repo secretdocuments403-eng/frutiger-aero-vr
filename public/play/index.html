@@ -803,9 +803,10 @@ function buildPC(){
   const screens={},keys=[];m.traverse(o=>{if(!o.isMesh)return;const nm=o.name;const s=o.material;o.material=new THREE.MeshPhongMaterial({color:/screen/i.test(nm)?0x0a1a2a:/Keybored/.test(nm)?0x2a5ae0:/base/i.test(nm)?0x2c3440:0x101418,specular:0x8899aa,shininess:60,side:s.side});
    const sm=/^(Left|Middle|Right).?screen/.exec(nm);if(sm)screens[sm[1]]=o;else if(/^(Keybored|[A-Z]_|DELETE|ENTER)/.test(nm))keys.push(o);});
   // the keyboard sits a little closer to the screens than in the original, and gets its letters painted on
-  m.updateMatrixWorld(true);for(const o of keys){const at=o.getWorldPosition(V());at.z-=.7*PC.k;o.parent.worldToLocal(at);o.position.copy(at);o.updateMatrixWorld(true);
+  m.updateMatrixWorld(true);for(const o of keys){o.userData.key=(/^([A-Z]|DELETE|ENTER)_/.exec(o.name)||[])[1];const at=o.getWorldPosition(V());at.z-=.7*PC.k;o.parent.worldToLocal(at);o.position.copy(at);o.updateMatrixWorld(true);
    const name=/^([A-Z]|DELETE|ENTER)_/.exec(o.name);if(!name)continue;const box=new THREE.Box3().setFromObject(o),size=box.getSize(V()),cv=document.createElement('canvas');cv.width=name[1].length>1?128:64;cv.height=64;const c=cv.getContext('2d');c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.font='bold '+(name[1].length>1?28:46)+'px Game,system-ui';c.fillText(name[1],cv.width/2,34);
-   const l=new THREE.Mesh(new THREE.PlaneGeometry(size.x,size.z),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true,toneMapped:false}));l.rotation.x=-Math.PI/2;const c0=box.getCenter(V());l.position.set(c0.x,box.max.y+.004,c0.z);roomG.add(l);}
+   const l=new THREE.Mesh(new THREE.PlaneGeometry(size.x,size.z),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true,toneMapped:false}));l.rotation.x=-Math.PI/2;const c0=box.getCenter(V());l.position.set(c0.x,box.max.y+.004,c0.z);roomG.add(l);l.userData.key=name[1];(window.PRIVKEYS=window.PRIVKEYS||[]).push({key:name[1],o:l,box:box.clone(),down:false});}
+  window.PRIVSCREEN=screens.Middle;
   m.updateMatrixWorld(true);
   // after turning the model round, the screen it calls Right is on your left
   const put=(mesh,s)=>{const k=onScreen(mesh,s);mesh.scale.setScalar(k);mesh.updateMatrixWorld(true);return k;};
@@ -865,7 +866,7 @@ const horrorMenu=()=>openPanel('Horror',[['1. The Endless Mall',()=>start(3)],
  [reached>1?'2. The Great Pyramid':'2. LOCKED: finish 1',()=>reached>1?start(5):horrorMenu()],
  [reached>2?'3. The Endless Street':'3. LOCKED: finish 2',()=>reached>2?start(6):horrorMenu()],['4. The Sunny Tower',()=>start(8)],['5. The Red Signal',()=>start(12)],['Back',close]]);
 function pick(){if(panel.visible){panel.updateMatrixWorld();if(press())return;}if(stylePick())return;
- keypad.updateMatrixWorld();const k=ray.intersectObject(keypad)[0];if(k)return padAt(k.uv.x,k.uv.y);
+ if(window.PRIV&&PRIV.click(ray))return;  keypad.updateMatrixWorld();const k=ray.intersectObject(keypad)[0];if(k)return padAt(k.uv.x,k.uv.y);
  nameBtn.updateMatrixWorld();if(!playing&&ray.intersectObject(nameBtn).length)return namePanel('');
  gfxBtn.updateMatrixWorld();if(!playing&&ray.intersectObject(gfxBtn).length)return setQuality(!high);
  micBtn.updateMatrixWorld();if(!playing&&ray.intersectObject(micBtn).length)return toggleMic();
@@ -1263,7 +1264,7 @@ show(true);
 let held=false;
 function menuButton(){const down=hands.some(h=>{const b=h.on&&h.src&&h.src.gamepad&&h.src.gamepad.buttons;return b&&((b[4]&&b[4].pressed)||(b[5]&&b[5].pressed));});if(down&&!held&&playing)show(true);held=down;}
 let last=0;R.setAnimationLoop((t,frame)=>{const dt=Math.min(.033,(t-last)/1000)||.016,real=Math.min(.12,(t-last)/1000)||.016;last=t;
-try{renderingVR=!!frame;if(frame){const l=frame.session.renderState.baseLayer;if(l&&l.fixedFoveation<1)l.fixedFoveation=1;}if(frame)moveVR(dt,frame);else{for(let left=real;left>.001;left-=.033)moveFlat(Math.min(.033,left));autoFast(real);}epicStep(dt,t);huntStep(dt);scenerySync(t);pokePad();if(parkG.visible)animatePark(t,rig.position);keepInside();if(frame)menuButton();tagHud();gfxStep(t);itemsStep(t,dt);dreamStep(t,dt);dreamLights();sunStep(t,dt);storyStep(dt);polishStep(dt);chessStep(t,dt);backStep();poolStep(dt);styleStep();modStep(dt);hudStep(dt);nameBtn.visible=micBtn.visible=!playing;if(egyptG.visible)animateEgypt(t,head.clone().add(rig.position));touchUI();aim(!!frame);}catch(e){console.error(e);trouble(e.message);}R.render(scene,cam);blackCheck(t);});
+try{renderingVR=!!frame;if(frame){const l=frame.session.renderState.baseLayer;if(l&&l.fixedFoveation<1)l.fixedFoveation=1;}if(frame)moveVR(dt,frame);else{for(let left=real;left>.001;left-=.033)moveFlat(Math.min(.033,left));autoFast(real);}epicStep(dt,t);huntStep(dt);scenerySync(t);pokePad();if(parkG.visible)animatePark(t,rig.position);keepInside();if(frame)menuButton();tagHud();if(window.PRIV)PRIV.step();gfxStep(t);itemsStep(t,dt);dreamStep(t,dt);dreamLights();sunStep(t,dt);storyStep(dt);polishStep(dt);chessStep(t,dt);backStep();poolStep(dt);styleStep();modStep(dt);hudStep(dt);nameBtn.visible=micBtn.visible=!playing;if(egyptG.visible)animateEgypt(t,head.clone().add(rig.position));touchUI();aim(!!frame);}catch(e){console.error(e);trouble(e.message);}R.render(scene,cam);blackCheck(t);});
 // on a computer too slow for HIGH, switch to FAST by itself (only if you never picked one)
 let slow=0,seen=0,chosen=null;try{chosen=localStorage.getItem('aeroGfx');}catch(e){}
 function autoFast(s){if(chosen!==null||!high||document.hidden)return;seen+=s;if(seen<6)return;slow=s>.045?slow+s:Math.max(0,slow-s);if(slow>3){setQuality(false);chosen='fast';toast('Switched to FAST graphics');}}
@@ -2506,6 +2507,27 @@ const inApp=location.hostname==='appassets.androidplatform.net';
 let online=0;
 const tagEl=document.createElement('div');tagEl.style.cssText='position:fixed;right:12px;bottom:4px;font:12px Game,system-ui;opacity:.8;pointer-events:none';document.body.appendChild(tagEl);
 const here=()=>playing?level:0;
+// ---- private rooms: type a code on the lobby computer's keyboard; friends who type the same one are together ----
+window.PRIV=(()=>{let code='';try{code=(localStorage.getItem('aeroRoom')||'').replace(/[^A-Z]/g,'').slice(0,8);}catch(e){}
+ const cv=document.createElement('canvas');cv.width=1024;cv.height=256;const tex=new THREE.CanvasTexture(cv),sign=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.3),new THREE.MeshBasicMaterial({map:tex,transparent:true,toneMapped:false,fog:false}));sign.visible=false;scene.add(sign);
+ const p={code,typed:'',keys:window.PRIVKEYS=window.PRIVKEYS||[],sign,placed:false,
+  draw(){const c=cv.getContext('2d');c.clearRect(0,0,1024,256);c.fillStyle='rgba(5,25,45,.9)';c.fillRect(0,0,1024,256);c.strokeStyle=p.code?'#ffd23f':'#7ae0ff';c.lineWidth=10;c.strokeRect(5,5,1014,246);c.textAlign='center';c.textBaseline='middle';
+   c.fillStyle=p.code?'#ffd23f':'#fff';c.font='bold 60px Game,system-ui';c.fillText(p.typed?'CODE: '+p.typed+'_':p.code?'PRIVATE ROOM: '+p.code:'PUBLIC ROOM',512,80,980);
+   c.fillStyle='#bfe8ff';c.font='38px Game,system-ui';c.fillText(p.typed?'Press ENTER to join':p.code?'Friends type '+p.code+'  -  ENTER to leave':'Type a word on the keyboard, or ENTER for a new code',512,180,980);tex.needsUpdate=true;},
+  place(screen){const b=new THREE.Box3().setFromObject(screen),m=b.getCenter(new THREE.Vector3());sign.position.set(m.x,b.max.y+.2,m.z);p.draw();},
+  press(k){if(playing)return;
+   if(k==='DELETE')p.typed=p.typed.slice(0,-1);
+   else if(k==='ENTER'){if(p.typed){join(p.typed);}else join(p.code?'':Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join(''));}
+   else if(p.typed.length<8)p.typed+=k;
+   const a=sounds();if(a)a.hit('square',k==='ENTER'?880:520,k==='ENTER'?1320:420,.07,.12);p.draw();},
+  click(ray){if(playing||!sign.visible)return false;const u=ray.intersectObjects(p.keys.map(k=>k.o))[0];if(!u)return false;p.press(u.object.userData.key);return true;},
+  // in the headset the keys can be pushed with a finger
+  step(){if(!p.placed&&window.PRIVSCREEN){p.placed=true;p.place(window.PRIVSCREEN);}sign.visible=!playing&&p.placed;if(playing)return;
+   for(const k of p.keys){const touch=renderingVR&&hands.some(h=>{if(!h.on)return false;const q=h.mesh.position;return q.x>k.box.min.x&&q.x<k.box.max.x&&q.z>k.box.min.z&&q.z<k.box.max.z&&q.y<k.box.max.y+.035&&q.y>k.box.min.y-.05;});
+    if(touch&&!k.down){hands.forEach(h=>buzz(h,.3));p.press(k.key);}k.down=touch;}}};
+ function join(next){p.code=next;p.typed='';try{localStorage.setItem('aeroRoom',next);}catch(e){}NET.others=[];NET.got=[];NET.it=0;NET.mon=null;NET.take=null;clear();
+  toast(next?'Private room '+next+'. Tell your friends to type it':'Back in the public room');}
+ return p;})();
 // voice chat: sound goes straight from player to player; the server only introduces them
 const peers=new Map();
 const signal=(to,data)=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify({sig:{to,data}}));};
@@ -2571,7 +2593,7 @@ function clear(){for(const a of others.values()){scene.remove(a.g,a.ape.g);if(a.
 function connect(){ws=new WebSocket(SERVER&&inApp?SERVER:(location.protocol==='https:'?'wss://':'ws://')+location.host);
  ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.sig){hear(m.sig.from,m.sig.data);return;}if(m.say){relayHear(m.say.from,m.say.d);return;}if(m.mod){modNews(m.mod);return;}online=m.online;NET.online=true;NET.id=m.you;MOD.banned=m.banned||0;if(m.banned){clear();NET.others=[];return;}(m.ev||[]).forEach(toast);setRole(m.role||'');
   const who_=JSON.stringify(m.people||[]);if(who_!==JSON.stringify(MOD.people)){MOD.people=m.people||[];if(MOD.open)drawPhone();}
-  if(m.room!==here())return; // still the news from the level you just left
+  if(m.room!==here()||(m.code||'')!==PRIV.code)return; // still the news from the level or room you just left
   NET.it=m.it;NET.host=m.host===m.you;NET.mon=m.mon;NET.got=m.got;NET.seed=m.seed;NET.clock=m.clock;NET.others=m.players;
   if(NET.take!==null&&m.got.includes(NET.take))NET.take=null;
   voiceSync(m.players);
@@ -2589,7 +2611,7 @@ let lastInput=Date.now();for(const n of ['pointermove','pointerdown','keydown','
 setInterval(()=>{if(!ws||ws.readyState!==1)return;
  const e=new THREE.Euler().setFromQuaternion(R.xr.isPresenting?headQ:cam.quaternion,'YXZ');
  const hand=i=>R.xr.isPresenting&&hands[i].on?arr(hands[i].mesh.position):null;
- const msg={away:!R.xr.isPresenting&&(document.hidden||Date.now()-lastInput>180000),kind:KIND,dev:MOD.dev,pass:MOD.pass,ticket:MOD.ticket,unban:MOD.unban,god:MOD.god,hammer:MOD.hammer,col:STYLE.col,wear:STYLE.wear,pieces:NET.pieces||[],voice:!!VOICE.track,room:here(),name:NET.name,h:arr(rig.position.clone().add(head)),e:+(head.y-(R.xr.isPresenting?drop:0)).toFixed(2),yaw:+e.y.toFixed(2),l:hand(0),r:hand(1)};
+ const msg={away:!R.xr.isPresenting&&(document.hidden||Date.now()-lastInput>180000),kind:KIND,dev:MOD.dev,pass:MOD.pass,ticket:MOD.ticket,unban:MOD.unban,god:MOD.god,hammer:MOD.hammer,col:STYLE.col,wear:STYLE.wear,pieces:NET.pieces||[],voice:!!VOICE.track,room:here(),code:PRIV.code,name:NET.name,h:arr(rig.position.clone().add(head)),e:+(head.y-(R.xr.isPresenting?drop:0)).toFixed(2),yaw:+e.y.toFixed(2),l:hand(0),r:hand(1)};
  if(NET.host&&playing&&isHorror(level))msg.mon=[+hunt.pos.x.toFixed(2),+hunt.pos.z.toFixed(2),+hunt.yaw.toFixed(2),hunt.act||0];
  if(NET.take!==null)msg.take=NET.take;
  if(NET.resume){msg.resume=NET.resume;NET.resume=null;}
@@ -2605,6 +2627,6 @@ setInterval(()=>{for(const a of others.values()){const p=a.to,k=a.fresh?1:.4;a.f
    const col=p.id===NET.it?0xff2d55:p.col===undefined?-1:p.col;if(a.ape.col!==col)apeColor(a.ape,col);dress(a.ape,p.wear||[]);
    poseApe(a.ape,a.g.position.clone().add(V(0,p.e,0)),p.e,p.yaw,0,a.hands[0].visible?a.hands[0].position:null,a.hands[1].visible?a.hands[1].position:null);
    if(p.hammer){if(!a.ham){a.ham=makeHammer();a.ham.fill();scene.add(a.ham);}if(a.hands[1].visible)a.ham.position.copy(a.hands[1].position);else a.ham.position.set(.34,p.e*.35,-.12).applyAxisAngle(UP,p.yaw).add(a.g.position);a.ham.rotation.set(0,p.yaw,0);}else if(a.ham){scene.remove(a.ham);a.ham=null;}}
- tagEl.textContent=online?'Players online: '+online:'Connecting to other players…';},33);
+ tagEl.textContent=online?(PRIV.code?'In room '+PRIV.code+': ':'Players online: ')+online:'Connecting to other players…';},33);
 connect();})();
 </script></body></html>
