@@ -2660,6 +2660,10 @@ async function enterVR(){if(starting||R.xr.isPresenting)return;starting=true;let
  catch(e){console.error(e);gate.remove();if(session)session.end().catch(()=>{});vrText('VR failed ('+e.name+'). Tap to retry');}
  finally{starting=false;}}
 btn.onclick=enterVR;
+// opened from the Quest app: go straight into VR, as tapping the app's icon counts as the tap. If it is refused, the big button is still there
+if(/[?&]app=quest\b/.test(location.search)&&navigator.xr)addEventListener('load',async()=>{try{
+  if(starting||!await navigator.xr.isSessionSupported('immersive-vr'))return;starting=true;await useSession(await navigator.xr.requestSession('immersive-vr',opts));}
+  catch(e){console.error(e);}finally{starting=false;}});
 // browsers require one click or trigger pull before VR may start, so the whole page is that button
 const gate=document.createElement('button');gate.textContent='Tap anywhere to play in VR';
 gate.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:10;font-size:36px';gate.onclick=enterVR;

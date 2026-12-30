@@ -9,6 +9,9 @@ const listing=(()=>{const out={},dir=path.join(root,'play');(function walk(d){fo
 const server=http.createServer((req,res)=>{
   let p;try{p=decodeURIComponent(req.url.split('?')[0]);}catch{res.writeHead(400);return res.end();}
   if(p==='/play'){res.writeHead(301,{Location:'/play/'});return res.end();}
+  // lets the Quest app open this site full screen, without a browser bar (the fingerprint of the app's signing key, which is public)
+  if(p==='/.well-known/assetlinks.json'){res.writeHead(200,{'Content-Type':'application/json'});return res.end(JSON.stringify([{relation:['delegate_permission/common.handle_all_urls'],
+    target:{namespace:'android_app',package_name:'com.frutigeraero.vr',sha256_cert_fingerprints:['03:C5:0F:93:69:05:97:A1:53:90:20:10:69:65:21:6B:63:5E:E9:BA:87:5C:90:A5:4C:74:16:7B:1F:B1:B0:0E']}}]));}
   if(p==='/play/files.json'){res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});return res.end(listing);}
   if(p.endsWith('/'))p+='index.html';
   const file=path.join(root,p);
