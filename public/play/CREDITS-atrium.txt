@@ -2,3 +2,9 @@ Tag level 2: "The Fnaf Security Breach Atrium" by skylajade69
 https://sketchfab.com/3d-models/the-fnaf-security-breach-atrium-443377111ef54fbb872d0bccd190c80a
 Licensed CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 Changed for this game: smaller textures, fewer triangles, floor levelled.
+
+Band and round stage (public/play/models/stage.glb):
+"Fnaf SB Stage Showtime" by skylajade69 (https://sketchfab.com/skylajade69)
+https://sketchfab.com/3d-models/fnaf-sb-stage-showtime-09f4ef41a91e455f8ec0ebdab6249871
+CC-BY 4.0 (http://creativecommons.org/licenses/by/4.0/)
+Changes: walls, curtain and floor removed, simplified and compressed, scaled down.

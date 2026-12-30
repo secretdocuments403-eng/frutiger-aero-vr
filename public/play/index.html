@@ -831,14 +831,21 @@ function show(on){if(!on&&MOD.banned)on=true;if(MOD.open)openPhone(false);playin
 function dressBots(){bots.forEach(b=>{if(b.ape||!APE.src)return;const A=b.ape=ape();poseApe(A,V(0,1.47,0),1.47,Math.PI,0,null,null);apeColor(A,b.c);b.g.remove(...b.g.children);b.g.add(A.g);});}
 // level 2: the atrium. Its walls (COL) were worked out from the model, with the floor levelled
 const pizG=new THREE.Group();scene.add(pizG);pizG.add(new THREE.AmbientLight(0xffffff,.3));
-const pizBoxes=[new THREE.Box3(V(-45,-2,-45),V(45,0,45)),...COL.b.map(([x0,x1,y,z0,z1])=>new THREE.Box3(V(x0,0,z0),V(x1,y,z1)))];
+const pizBoxes=[new THREE.Box3(V(-45,-2,-45),V(45,0,45)),...COL.b.filter(([x0,x1,y,z0,z1])=>!(x0>=-3&&x1<=3&&z0>=-33&&z1<=-28)).map(([x0,x1,y,z0,z1])=>new THREE.Box3(V(x0,0,z0),V(x1,y,z1))),
+ new THREE.Box3(V(-3.8,0,-32.6),V(3.8,.55,-29.2)),new THREE.Box3(V(-2.4,0,-34.4),V(2.4,.55,-27.4))];
 let atriumAsked=false;
+// the textures as they were painted, with a little shade by which way each face points
+function painted(o){const m=o.material,map=m.map||m.emissiveMap||null,n=o.geometry.attributes.normal,c=new Float32Array(n.count*3),k=n.normalized?1/(n.array instanceof Int8Array?127:32767):1;
+ for(let i=0;i<n.count;i++){const s=.82+.14*n.getY(i)*k+.05*Math.abs(n.getX(i)*k);c.set([s,s,s],i*3);}o.geometry.setAttribute('color',new THREE.BufferAttribute(c,3));
+ if(map){map.anisotropy=4;map.encoding=THREE.LinearEncoding;map.needsUpdate=true;} // this game draws without sRGB conversion
+ o.material=new THREE.MeshBasicMaterial({map,color:(!map&&m.emissive&&m.emissive.getHex()?m.emissive:m.color).clone().convertLinearToSRGB(),vertexColors:true,side:THREE.DoubleSide,alphaTest:m.alphaTest||(m.transparent?0:.3),transparent:m.transparent,opacity:m.opacity,skinning:!!o.isSkinnedMesh});}
+// the band playing on the stage under the arch
+let band=null,bandT=0;
 function loadAtrium(){if(atriumAsked)return;atriumAsked=true;const l=new THREE.GLTFLoader();l.setMeshoptDecoder(MeshoptDecoder);
- l.load('models/atrium.glb',g=>{g.scene.traverse(o=>{if(!o.isMesh)return;const m=o.material,map=m.map||m.emissiveMap||null;
-  // the textures as they were painted, with a little shade by which way each face points
-  const n=o.geometry.attributes.normal,c=new Float32Array(n.count*3);for(let i=0;i<n.count;i++){const k=n.normalized?1/(n.array instanceof Int8Array?127:32767):1,s=.82+.14*n.getY(i)*k+.05*Math.abs(n.getX(i)*k);c.set([s,s,s],i*3);}o.geometry.setAttribute('color',new THREE.BufferAttribute(c,3));
-  if(map){map.anisotropy=4;map.encoding=THREE.LinearEncoding;map.needsUpdate=true;} // this game draws without sRGB conversion
-  o.material=new THREE.MeshBasicMaterial({map,color:(!map&&m.emissive&&m.emissive.getHex()?m.emissive:m.color).clone().convertLinearToSRGB(),vertexColors:true,side:THREE.DoubleSide,alphaTest:m.alphaTest||(m.transparent?0:.3),transparent:m.transparent,opacity:m.opacity});});pizG.add(g.scene);},
+ l.load('models/atrium.glb',g=>{g.scene.traverse(o=>{if(o.isMesh)painted(o);});pizG.add(g.scene);
+  l.load('models/stage.glb',s=>{s.scene.traverse(o=>{if(o.isMesh){painted(o);o.frustumCulled=false;}});
+   s.scene.scale.setScalar(.32);s.scene.rotation.y=Math.PI;s.scene.position.set(0,.096,-30.9);pizG.add(s.scene);
+   band=new THREE.AnimationMixer(s.scene);s.animations.forEach(a=>band.clipAction(a).play());},undefined,e=>console.error(e));},
   undefined,e=>{atriumAsked=false;document.getElementById('s').textContent='Level 2 failed to load.';console.error(e);});}
 function goLevel(n){level=n;it=0;cool=3;score=0;best=0;show(false);}
 addEventListener('keydown',e=>{if(!playing)return;if(e.code==='Digit2')goLevel(2);if(e.code==='Digit1')goLevel(1);});
@@ -1757,7 +1764,7 @@ function setQuality(hi){high=hi;try{localStorage.setItem('aeroGfx',hi?'high':'fa
  fancy.forEach(o=>o.visible=hi);pbr.forEach(([o,m])=>o.material=hi?m.hi:m.lo);instanced.forEach(([m,n])=>m.count=hi?n:Math.ceil(n*.25));
  const c=gfxBoard.c;c.fillStyle='#eafaff';c.fillRect(0,0,360,130);c.fillStyle=hi?'#7a3ab0':'#1a8a50';c.fillRect(8,8,344,114);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.font='24px Game,system-ui';c.fillText('GRAPHICS (tap)',180,36);c.font='bold 40px Game,system-ui';c.fillText(hi?'HIGH':'FAST',180,88);gfxBoard.t.needsUpdate=true;}
 setQuality(high);
-function gfxStep(t){beamTime.value=t*.001;WATER.t.value=t*.001;gfxBtn.visible=!playing;R.toneMappingExposure=!playing?1:window.EPIC&&EPIC.has(level)?1:level===6?4+DREAM.dark:level===3?2:level===5?3:level===9?backGrade():level===8?1.2+.2*Math.max(0,Math.min(1,(16-Math.hypot(rig.position.x+head.x-hunt.pos.x,rig.position.z+head.z-hunt.pos.z))/11))*(monster.visible?1:0):1;}
+function gfxStep(t){if(band&&pizG.visible)band.update(Math.min(.05,(t-bandT)*.001));bandT=t;beamTime.value=t*.001;WATER.t.value=t*.001;gfxBtn.visible=!playing;R.toneMappingExposure=!playing?1:window.EPIC&&EPIC.has(level)?1:level===6?4+DREAM.dark:level===3?2:level===5?3:level===9?backGrade():level===8?1.2+.2*Math.max(0,Math.min(1,(16-Math.hypot(rig.position.x+head.x-hunt.pos.x,rig.position.z+head.z-hunt.pos.z))/11))*(monster.visible?1:0):1;}
 // ---- level 6: finding things, night and day, the flashlight, and the Watcher ----
 const DREAM={day:300,night:120,clock:0,dark:0,warned:false,was:false,flash:true,won:0};
 const ZONES=[{start:[0,16],lairs:[[0,-70],[-26,-50],[26,-30]],name:'a street fuse',spots:[[-27,-1],[27,-19],[-27,-37],[24,-55],[-24,-72],[27,8]]},
