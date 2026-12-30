@@ -242,7 +242,7 @@ function playModel(use){if(!playAsked)playAsked=new Promise((ok,no)=>{const l=ne
  playAsked.then(use).catch(e=>{playAsked=null;console.error(e);});}
 
 // ---------- chapter 5's monster: tall, thin, carrying the red light ----------
-const lamplighter=new THREE.Group();lamplighter.visible=false;monster.add(lamplighter);
+const lamplighter=new THREE.Group();lamplighter.visible=false;monster.add(lamplighter);monster.userData.lamp=lamplighter;
 const LL=(()=>{const skin=new THREE.MeshPhongMaterial({color:0x0c0808,emissive:0x140202,shininess:30}),glow=new THREE.MeshBasicMaterial({color:0xff2020,toneMapped:false}),bone=new THREE.MeshPhongMaterial({color:0xcfc4b8,emissive:0x221111});
  const add=(to,geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);to.add(o);return o;},limb=(len,r)=>{const g=new THREE.CylinderGeometry(r*.55,r,len,8);g.translate(0,-len/2,0);return g;};
  const legs=[-1,1].map(s=>{const hip=new THREE.Group();hip.position.set(s*.14,1.45,0);lamplighter.add(hip);add(hip,limb(.75,.07),skin,0,0,0);const knee=new THREE.Group();knee.position.y=-.73;hip.add(knee);add(knee,limb(.74,.05),skin,0,0,0);add(knee,new THREE.BoxGeometry(.12,.06,.3),skin,0,-.72,.08);return{hip,knee};});
