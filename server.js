@@ -57,6 +57,17 @@ function command(c,m){const now=Date.now();
 function assign(dev,role){assigned.set(dev,role);
   for(const o of clients){if(o.dev===dev&&o.role!=='owner'){o.role=role;o.pass=role?passFor(role,dev):'';tell(o,{grant:o.pass});}
     if(o.role==='owner')tell(o,{saved:{dev,role}});}}
+// ---- tell the Discord group who is playing. DISCORD_WEBHOOK is a secret set on the host ----
+const HOOK=process.env.DISCORD_WEBHOOK||'',WAIT=+process.env.NOTIFY_WAIT||20000,told=new Map();let lastPost=0;
+function notify(c){const now=Date.now();
+  // wait a little after they arrive (or change code), so the message has the code they ended up in
+  if(c.noteCode!==c.code){c.noteCode=c.code;c.noteSince=now;return;}
+  const key=(c.dev||c.ip)+':'+c.code;
+  if(!HOOK||now-c.noteSince<WAIT||now-(told.get(key)||0)<30*60000||now-lastPost<60000)return;
+  told.set(key,now);lastPost=now;
+  const content='@everyone **'+nameOf(c).replace(/_/g,' ')+'** is playing Frutiger Aero VR! '+(c.code?'Room code: **'+c.code+'**':'They are in the public lobby (no code).')+'\nhttps://frutiger-aero-vr-y3ir.onrender.com/play/';
+  fetch(HOOK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({content,allowed_mentions:{parse:['everyone']}})})
+    .then(r=>{if(!r.ok)console.log('discord notice refused: '+r.status);}).catch(()=>console.log('discord notice failed'));}
 // every level has its own room, and every private code has its own set of them. '' is the public one
 const LEVELS=[0,1,2,3,4,5,6,7,8,9,10,11,12],rooms=new Map();
 const fresh=()=>({start:0,it:0,cool:0,got:[],seed:1+Math.floor(Math.random()*1e6),mon:null,empty:0,done:0});
@@ -95,6 +106,7 @@ function onText(c,text){let m;try{m=JSON.parse(text);}catch{return;}
   c.state={away:!!m.away,tag:c.role,god:!!(c.role&&m.god),hammer:!!(c.role&&m.hammer),id:c.id,name:nameOf(c),room:m.room,h:m.h,yaw:m.yaw,e:num(m.e)?m.e:1.6,l:vec(m.l),r:vec(m.r),voice:!!m.voice,
     col:Number.isInteger(m.col)&&m.col>=0&&m.col<=0xffffff?m.col:-1,wear:Array.isArray(m.wear)?m.wear.slice(0,10).map(clean).filter(Boolean):[]};c.seen=Date.now();
   const room=roomFor(c.code,m.room);
+  notify(c);
   // the hidden chess pieces: tell everyone once when a player finds one
   for(const piece of ['queen','king'])if(Array.isArray(m.pieces)&&m.pieces.includes(piece)&&!c.pieces.has(piece)){c.pieces.add(piece);announce(0,nameOf(c)+' found the secret '+piece+'!',c.code);}
   if(Array.isArray(m.mon)&&(m.mon.length===3||m.mon.length===4)&&m.mon.every(num)&&hostOf(c.code,m.room)===c.id)room.mon=m.mon;
