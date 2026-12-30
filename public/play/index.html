@@ -617,15 +617,14 @@ const dreamG=new THREE.Group(),dreamBoxes=[],dreamGates=[],dreamEyes=[],dreamDim
  parts.forEach(p=>squash(p));}
 // level 7, the secret chess board
 const chessG=new THREE.Group(),chessBoxes=[new THREE.Box3(new THREE.Vector3(-26,-3,-26),new THREE.Vector3(26,0,26))];chessG.visible=false;scene.add(chessG);
-const BACK_START=[5,4.9];let backPlace=0,storyTime=0,speaking=null,speakId=0;const voices={};
+const BACK_START=[0,-7];let backPlace=0,storyTime=0,speaking=null,speakId=0;const voices={};
 const sunG=new THREE.Group(),sunBoxes=[];sunG.visible=false;scene.add(sunG);
-// level 9: the Backrooms ("Backrooms VR" by carlcapu9). Each wall block is [x0,z0,x1,z1], traced from the model
-const BACK_WALLS=[[-68.8,-4.6,6.8,-4.4],[-68.8,-4.4,-50.6,-4.2],[-48.8,-4.4,6.8,-4.2],[-68.8,-4.2,-68.6,15.4],[-45.8,-4.2,-45.4,-0.4],[-41.2,-4.2,-40.8,-0.8],[-38.2,-4.2,-36.6,10.6],[-20.8,-4.2,-20.6,4.8],[-17.0,-4.2,6.8,-1.8],[-55.4,-3.4,-54.6,15.4],[-17.0,-1.8,-1.0,-0.8],[2.2,-1.8,6.8,3.6],[-17.0,-0.8,-1.2,-0.6],[-17.0,-0.6,-1.4,-0.4],[-17.0,-0.4,-1.6,-0.2],[-17.0,-0.2,-2.6,3.6],[-2.6,1.4,-2.0,2.4],[-60.0,2.8,-59.4,3.4],[-2.6,3.0,-1.2,3.6],[1.0,3.0,2.2,3.6],[-17.0,3.6,-16.4,4.0],[6.6,3.6,6.8,15.4],[-54.6,3.8,-51.8,4.2],[-46.8,3.8,-40.8,5.8],[-20.6,4.0,-20.4,4.2],[-60.0,5.2,-59.4,6.0],[-46.8,5.8,-44.4,6.2],[-42.4,5.8,-40.8,8.2],[-30.8,5.8,-30.4,11.0],[-46.8,6.2,-46.2,7.0],[-45.0,6.2,-44.4,9.8],[-20.8,6.2,-20.6,15.4],[-17.0,6.6,-16.4,15.4],[-34.6,6.8,-34.2,11.0],[-16.4,7.0,6.6,15.4],[-60.0,7.6,-59.4,8.4],[-42.4,8.2,-42.0,9.2],[-32.2,8.8,-30.8,11.0],[-36.6,9.0,-34.6,11.0],[-34.2,9.0,-32.2,11.0],[-30.4,9.0,-27.4,11.0],[-68.6,9.4,-67.8,10.0],[-60.0,10.0,-59.4,10.8],[-37.2,10.6,-36.6,12.0],[-68.6,10.8,-68.4,11.8],[-68.4,11.0,-68.0,11.8],[-68.0,11.2,-67.8,11.8],[-66.2,11.8,-65.8,12.6],[-65.8,12.0,-65.2,12.6],[-37.0,12.0,-36.6,12.2],[-65.2,12.2,-65.0,12.4],[-60.0,12.4,-59.4,13.2],[-68.6,12.6,-67.4,13.2],[-66.2,12.6,-66.0,14.6],[-66.6,12.8,-66.2,14.6],[-68.6,13.2,-67.6,15.4],[-66.0,13.2,-65.4,13.4],[-66.0,13.4,-65.6,13.8],[-67.6,13.8,-67.4,15.4],[-66.8,13.8,-66.6,15.4],[-66.0,13.8,-65.8,14.6],[-37.0,13.8,-36.6,15.4],[-67.4,14.0,-66.8,15.4],[-42.4,14.0,-42.0,15.4],[-37.2,14.0,-37.0,15.4],[-66.6,14.6,-66.4,15.4],[-60.0,14.8,-59.4,15.4],[-36.6,15.0,-20.8,15.4],[-20.6,15.0,-17.0,15.4],[-66.4,15.2,-60.0,15.4],[-59.4,15.2,-55.4,15.4],[-54.6,15.2,-42.4,15.4],[-42.0,15.2,-37.2,15.4]];
+// level 9: the Backrooms, built in back.js (two maps joined together)
+const backG=new THREE.Group(),backBoxes=[new THREE.Box3(V(-100,-2,-170),V(100,0,6))],BACK_EXITS=[];backG.visible=false;scene.add(backG);
+function loadBack(){}function backLook(){}function backGrade(){return 1;}
 // level 11, the Poolrooms, after the Backrooms: built in pool.js, which fills these in
 const poolG=new THREE.Group(),poolBoxes=[new THREE.Box3(V(-72,-2,-127),V(145,0,29))],POOL_START=[0,20];poolG.visible=false;scene.add(poolG);
 function poolStep(){}function poolReset(){}
-const backG=new THREE.Group(),backBoxes=[new THREE.Box3(V(-69,-2,-5),V(7,0,16))];backG.visible=false;scene.add(backG);
-for(const [x0,z0,x1,z1] of BACK_WALLS)backBoxes.push(new THREE.Box3(V(x0,0,z0),V(x1,3,z1)));
 // spawn room: the model is scaled to 1/4 and turned so the computer faces the spawn point
 const arenaBoxes=boxes.slice(),roomG=new THREE.Group();scene.add(roomG);
 const B=(x0,x1,y0,y1,z0,z1)=>new THREE.Box3(V(z0*.25-1.83,y0*.25-.022,5.75-x1*.25),V(z1*.25-1.83,y1*.25-.022,5.75-x0*.25));
@@ -1139,8 +1138,8 @@ drawStyle();WALL.then.push(drawStyle);
 // hard limits so the head can never pass a wall, however fast or far it moves
 function keepInside(){
  // highest the head may go in each place
- const top=!playing?3.5:level===10?9:level===9?2.5:level===11?(window.poolTop?poolTop(rig.position.x+head.x,rig.position.z+head.z):4):level===8?(rig.position.z+head.z>0?14:rig.position.z+head.z>-200?7.6:5.2):level===7?19:level===6?(rig.position.z+head.z<-80&&rig.position.z+head.z>-250?9:12):level===5?(PYRAMIDS.some(([x,z])=>Math.abs(rig.position.x+head.x-x)<21&&Math.abs(rig.position.z+head.z-z)<21)?3.7:9):level===4?24:level===1?10.5:level===2?8:Math.abs(rig.position.x+head.x)<8?7.5:4.6,over=rig.position.y+head.y-top;
- if(over>0){rig.position.y-=over;if(vel.y>0)vel.y=0;hands.forEach(h=>{h.anchor=null;});hist=[];}const [x0,x1,z0,z1]=playing?(level===10?[-17.5,23,-23,20]:level===9?[-68.6,6.6,-4.45,15.2]:level===11?[-71.6,289.6,-125.6,25.6]:level===8?[-44.6,44.6,-244.6,59.6]:level===7?[-chessHalf+.4,chessHalf-.4,-chessHalf+.4,chessHalf-.4]:level===6?[-31.4,31.4,-317.5,22.2]:level===5?[-85,85,-85,85]:level===4?[-96,96,-96,96]:level===3?[-29.6,29.6,-153.6,5.6]:level===2?[-38,37,-30,30]:[-44.3,44.3,-44.3,44.3]):[-8.15,4.5,-1.25,2.55];
+ const top=!playing?3.5:level===10?9:level===9?2.9:level===11?(window.poolTop?poolTop(rig.position.x+head.x,rig.position.z+head.z):4):level===8?(rig.position.z+head.z>0?14:rig.position.z+head.z>-200?7.6:5.2):level===7?19:level===6?(rig.position.z+head.z<-80&&rig.position.z+head.z>-250?9:12):level===5?(PYRAMIDS.some(([x,z])=>Math.abs(rig.position.x+head.x-x)<21&&Math.abs(rig.position.z+head.z-z)<21)?3.7:9):level===4?24:level===1?10.5:level===2?8:Math.abs(rig.position.x+head.x)<8?7.5:4.6,over=rig.position.y+head.y-top;
+ if(over>0){rig.position.y-=over;if(vel.y>0)vel.y=0;hands.forEach(h=>{h.anchor=null;});hist=[];}const [x0,x1,z0,z1]=playing?(level===10?[-17.5,23,-23,20]:level===9?[-97,98,-166,3.2]:level===11?[-71.6,289.6,-125.6,25.6]:level===8?[-44.6,44.6,-244.6,59.6]:level===7?[-chessHalf+.4,chessHalf-.4,-chessHalf+.4,chessHalf-.4]:level===6?[-31.4,31.4,-317.5,22.2]:level===5?[-85,85,-85,85]:level===4?[-96,96,-96,96]:level===3?[-29.6,29.6,-153.6,5.6]:level===2?[-38,37,-30,30]:[-44.3,44.3,-44.3,44.3]):[-8.15,4.5,-1.25,2.55];
  for(const [a,lo,hi] of [['x',x0,x1],['z',z0,z1]]){const p=rig.position[a]+head[a],c=Math.max(lo,Math.min(hi,p));
   if(c!==p){rig.position[a]+=c-p;vel[a]=0;dropHands();}}}
 const others=new Map();let ws;
@@ -1442,7 +1441,7 @@ function board(w,h,cw,ch){const c=document.createElement('canvas');c.width=cw;c.
 const note=board(1.4,.7,512,256),notice=note.m;
 const hunt={wait:0,caught:0,alive:0,path:null,next:0,shown:0,safe:0,hold:0,pos:V(),yaw:0,level:0};
 function say(big,small,time){const c=note.c;c.clearRect(0,0,512,256);c.fillStyle='rgba(8,0,6,.82)';c.fillRect(0,0,512,256);c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle='#ff3355';c.font='bold 56px Game,system-ui';c.fillText(big,256,110,480);c.fillStyle='#fff';c.font='30px Game,system-ui';c.fillText(small,256,180,480);note.t.needsUpdate=true;hunt.shown=time;}
-NAVS[9]={x:-69,z:-5,w:152,d:42,s:.5,pad:.1,boxes:backBoxes,start:BACK_START,lairs:[[-63,5],[-45,0],[-30,3],[-53,13]]};
+NAVS[9]={x:-99,z:-168,w:264,d:232,s:.75,pad:.15,boxes:backBoxes,start:BACK_START,lairs:[[-78,-42],[78,-9]]};
 const isHorror=n=>n===3||n===5||n===6||n===8||n===9||n===11,clarky=n=>n===9,hunter=n=>n===9||n===11;
 NAVS[11]={x:-1,z:-63,w:20,d:130,s:.5,pad:.1,boxes:poolBoxes,start:POOL_START,lairs:[[4,-55],[1.5,-33],[6.5,-22],[4,-45]]};
 function resetHunt(){if(!isHorror(level))return;
@@ -1662,6 +1661,7 @@ THREE.ShaderChunk.tonemapping_pars_fragment=THREE.ShaderChunk.tonemapping_pars_f
  vec3 c = saturate( color );
  float l = dot( c, vec3( 0.299, 0.587, 0.114 ) );
  if ( toneMappingExposure > 3.5 ) { float n = clamp( toneMappingExposure - 4.0, 0.0, 1.0 ); vec3 day = mix( vec3( l ), c, 0.86 ) * vec3( 0.93, 0.89, 0.91 ) + vec3( 0.065, 0.045, 0.06 ); return saturate( mix( day, c * vec3( 0.82, 0.93, 1.2 ), n ) ); }
+ if ( toneMappingExposure > 1.46 && toneMappingExposure < 1.48 ) { c = mix( vec3( l ), c, 1.14 ); c *= mix( vec3( 0.9, 0.95, 1.02 ), vec3( 1.1, 1.03, 0.82 ), smoothstep( 0.1, 0.7, l ) ); return saturate( mix( c, c * c * ( 3.0 - 2.0 * c ), 0.38 ) ); }
  if ( toneMappingExposure > 1.15 && toneMappingExposure < 1.45 ) { float d = clamp( ( toneMappingExposure - 1.2 ) / 0.2, 0.0, 1.0 ); vec3 warm = mix( vec3( l ), c * 0.93, 1.14 ) * mix( vec3( 0.95, 0.93, 1.05 ), vec3( 1.05, 1.0, 0.93 ), smoothstep( 0.2, 0.8, l ) ); warm = mix( warm, warm * warm * ( 3.0 - 2.0 * warm ), 0.25 ); vec3 dread = mix( vec3( l ), c, 0.45 ) * vec3( 0.72, 0.9, 0.82 ); return saturate( mix( warm, dread, d ) ); }
  if ( toneMappingExposure < 1.5 ) c = mix( vec3( l ), c, 1.12 );
  else if ( toneMappingExposure < 2.5 ) { c = mix( vec3( l ), c, 0.82 ); c *= mix( vec3( 0.86, 1.04, 1.02 ), vec3( 1.06, 1.0, 0.94 ), smoothstep( 0.1, 0.7, l ) ); }
@@ -1754,7 +1754,7 @@ function setQuality(hi){high=hi;try{localStorage.setItem('aeroGfx',hi?'high':'fa
  fancy.forEach(o=>o.visible=hi);pbr.forEach(([o,m])=>o.material=hi?m.hi:m.lo);instanced.forEach(([m,n])=>m.count=hi?n:Math.ceil(n*.25));
  const c=gfxBoard.c;c.fillStyle='#eafaff';c.fillRect(0,0,360,130);c.fillStyle=hi?'#7a3ab0':'#1a8a50';c.fillRect(8,8,344,114);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.font='24px Game,system-ui';c.fillText('GRAPHICS (tap)',180,36);c.font='bold 40px Game,system-ui';c.fillText(hi?'HIGH':'FAST',180,88);gfxBoard.t.needsUpdate=true;}
 setQuality(high);
-function gfxStep(t){beamTime.value=t*.001;WATER.t.value=t*.001;gfxBtn.visible=!playing;R.toneMappingExposure=!playing?1:level===6?4+DREAM.dark:level===3?2:level===5?3:level===8?1.2+.2*Math.max(0,Math.min(1,(16-Math.hypot(rig.position.x+head.x-hunt.pos.x,rig.position.z+head.z-hunt.pos.z))/11))*(monster.visible?1:0):1;}
+function gfxStep(t){beamTime.value=t*.001;WATER.t.value=t*.001;gfxBtn.visible=!playing;R.toneMappingExposure=!playing?1:level===6?4+DREAM.dark:level===3?2:level===5?3:level===9?backGrade():level===8?1.2+.2*Math.max(0,Math.min(1,(16-Math.hypot(rig.position.x+head.x-hunt.pos.x,rig.position.z+head.z-hunt.pos.z))/11))*(monster.visible?1:0):1;}
 // ---- level 6: finding things, night and day, the flashlight, and the Watcher ----
 const DREAM={day:300,night:120,clock:0,dark:0,warned:false,was:false,flash:true,won:0};
 const ZONES=[{start:[0,16],lairs:[[0,-70],[-26,-50],[26,-30]],name:'a street fuse',spots:[[-27,-1],[27,-19],[-27,-37],[24,-55],[-24,-72],[27,8]]},
@@ -2429,23 +2429,11 @@ const backDoor=new THREE.Mesh(new THREE.PlaneGeometry(1.25,2.2),new THREE.MeshBa
  g.fillStyle='#2a2208';g.fillRect(0,0,256,62);g.fillStyle='#ffe98a';g.textAlign='center';g.textBaseline='middle';g.font='bold 34px Game,system-ui';g.fillText('BACKROOMS',128,32);
  backDoor.material.map=new THREE.CanvasTexture(c);}
 backDoor.position.set(4.7,1.1,.26);backDoor.rotation.y=-Math.PI/2;roomG.add(backDoor);
-// the rooms are built here from the floor plan, so there are no gaps to see or walk through. The light is worked out once, into the corners of each square
 let backLoaded=false;
-function loadBack(){if(backLoaded)return;backLoaded=true;
- loader.load('models/backrooms.glb',g=>{g.scene.traverse(o=>{if(!o.isMesh)return;const m=o.material,map=m.map;if(map){map.encoding=THREE.LinearEncoding;map.anisotropy=4;map.needsUpdate=true;}
-   o.material=new THREE.MeshBasicMaterial({map,color:map?0xffffff:m.color.clone().convertLinearToSRGB(),side:THREE.DoubleSide});});
-   backG.add(g.scene);},undefined,e=>{backLoaded=false;console.error('The Backrooms failed to load.',e);toast('The Backrooms failed to load');});}
-// the two ways out: [x, z, the way the door faces]
-const BACK_EXITS=[[-50,-4.55,0],[-68.7,4,Math.PI/2]];
-{const c=document.createElement('canvas');c.width=256;c.height=384;const g=c.getContext('2d');g.fillStyle='#3a1210';g.fillRect(0,0,256,384);g.fillStyle='#150606';g.fillRect(16,90,108,294);g.fillRect(132,90,108,294);g.fillStyle='#8a8f96';g.fillRect(30,240,80,10);g.fillRect(146,240,80,10);
- g.fillStyle='#ff2a2a';g.fillRect(48,14,160,60);g.fillStyle='#fff';g.font='bold 48px Game,system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('EXIT',128,46);
- const m=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),fog:false});
- // the first one is a door in the model; the far one is painted on
- for(const [x,z,r] of BACK_EXITS.slice(1)){const d=new THREE.Mesh(new THREE.PlaneGeometry(1.7,2.4),m);d.position.set(x,1.2,z);d.rotation.y=r;backG.add(d);const f=frame(d,1.7,2.4,.07,0x8a6a3a,backG);f.children.pop();const knob=new THREE.Mesh(new THREE.SphereGeometry(.06,12,10),f.children[0].material);knob.position.set(.6,-.1,.09);f.add(knob);}}
-function backStep(){const x=rig.position.x+head.x,z=rig.position.z+head.z;
+function backStep(){backLook();const x=rig.position.x+head.x,z=rig.position.z+head.z;
  if(!playing){if(x>4.15&&Math.abs(z-.26)<.75)start(9);return;}
  // in a headset you may be standing away from the middle of your room: put your head, not your room, at the start
- if(level===9&&backPlace>0&&!--backPlace){rig.position.x=BACK_START[0]-head.x;rig.position.z=BACK_START[1]-head.z;vel.set(0,0,0);dropHands();return;}
+ if(level===9&&backPlace>0&&!--backPlace){const [sx,sz]=NAVS[9].start;rig.position.x=sx-head.x;rig.position.z=sz-head.z;vel.set(0,0,0);dropHands();return;}
  if(level===9&&hunt.caught<=0&&BACK_EXITS.some(([ex,ez])=>Math.hypot(x-ex,z-ez)<1.3)){poolReset();start(11);}}
 function scenerySync(t){if(mallG.visible)for(const f of flickers){const k=Math.sin(t*.013+f.seed)*Math.sin(t*.0037*f.seed)>.55&&Math.sin(t*.09)>0?.2:1;f.m.color.copy(f.base).multiplyScalar(k);}
  bubbles.forEach((b,i)=>{b.position.y=.5+((t*.00025*(1+i%3*.4)+i*1.9)%10);});
@@ -2509,7 +2497,8 @@ if(navigator.xr){navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(!o
 checkVR();
 onresize=()=>{cam.aspect=innerWidth/innerHeight;cam.fov=touch&&cam.aspect<1?95:75;cam.updateProjectionMatrix();if(!R.xr.isPresenting)R.setSize(innerWidth,innerHeight);};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-</script><script src="pool.js"></script><script>
+</script><script src="pool.js"></script>
+<script src="back.js"></script><script>
 // multiplayer: players in the same level see each other, share the monster and get the same news
 (()=>{const SERVER='wss://frutiger-aero-vr-y3ir.onrender.com'; // used by the Android app
 const inApp=location.hostname==='appassets.androidplatform.net';
