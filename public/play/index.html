@@ -1967,7 +1967,7 @@ const blurSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');blurS
 blurSvg.innerHTML='<filter id="mblur" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="0 0" edgeMode="duplicate"/></filter>';document.body.appendChild(blurSvg);
 const blurNode=blurSvg.querySelector('feGaussianBlur');let lastYaw=0,lastPitch=0,smearX=0,smearY=0;
 function blurStep(dt){const turn=Math.atan2(Math.sin(yaw-lastYaw),Math.cos(yaw-lastYaw))/dt,tip=(pitch-lastPitch)/dt;lastYaw=yaw;lastPitch=pitch;
- const can=false,aim_=v=>can?Math.min(9,Math.max(0,Math.abs(v)-.7)*2.6):0;
+ const can=playing&&!!window.EPIC&&EPIC.has(level)&&!renderingVR,aim_=v=>can?Math.min(9,Math.max(0,Math.abs(v)-.7)*2.6):0;
  smearX+=(aim_(turn)-smearX)*.45;smearY+=(aim_(tip)-smearY)*.45;
  if(smearX>.4||smearY>.4){blurNode.setAttribute('stdDeviation',smearX.toFixed(1)+' '+smearY.toFixed(1));R.domElement.style.filter='url(#mblur)';}else if(R.domElement.style.filter)R.domElement.style.filter='';}
 // in the headset (and on screen) a monster that moves fast leaves a faint smear of itself behind
