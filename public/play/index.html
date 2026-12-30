@@ -715,7 +715,7 @@ snapTurn();
 if(MOD.fly){flyVR(dt);wrist.visible=false;return;}
 const start=rig.position.clone(),move=V();let planted=0;
  if(!playing)lobbyWalk(dt);
-for(const h of hands){h.mesh.visible=h.on;if(!h.on){h.anchor=h.last=null;continue;}
+for(const h of hands){h.mesh.visible=h.on&&!selfApe.ready;if(!h.on){h.anchor=h.last=null;continue;}
  h.mesh.quaternion.copy(rig.quaternion).multiply(h.grip.quaternion);
  const want=h.grip.position.clone().applyQuaternion(rig.quaternion).sub(head).multiplyScalar(GT.reach).add(head).add(rig.position);
  if(h.anchor){const d=h.anchor.clone().sub(want);
@@ -833,7 +833,7 @@ function show(on){if(!on&&MOD.banned)on=true;if(MOD.open)openPhone(false);playin
  scene.background.set(woods?0x8fa0a8:on?0x14102b:two?0x17131f:three?0x4a2c38:four?0xcfeeff:five?0x0d0a14:six?0x9ea8d1:seven?0x0b0d1a:eight?0xffd9b8:nine?0x14110a:!on&&level===10?0xbfe9ff:0xd6efe9);scene.fog.color.copy(scene.background);scene.fog.near=on?20:three?8:five?6:four?80:45;scene.fog.far=on?55:three?42:five?75:four?330:130;if(!on&&level===10){scene.fog.near=50;scene.fog.far=160;}if(woods){scene.fog.near=12;scene.fog.far=70;}
  cells=null;boxes.length=0;boxes.push(...(fun?FUN.boxes:woods?forBoxes:on?roomBoxes:two?pizBoxes:three?mallBoxes:four?parkBoxes:five?egBoxes:six?dreamBoxes.concat(dreamGates.map(g=>g.box)):seven?chessBoxes:eight?sunBoxes:nine?backBoxes:eleven?poolBoxes:!on&&level===10?cityBoxes:arenaBoxes));if(seven){scene.fog.near=80;scene.fog.far=330;}if(eight){scene.fog.near=60;scene.fog.far=380;sunReset();}if(nine){scene.fog.near=40;scene.fog.far=100;}if(eleven){scene.background.set(0x9fdcdc);scene.fog.color.copy(scene.background);scene.fog.near=18;scene.fog.far=70;}if(six){dreamGates.forEach(g=>g.door.visible=true);}storyTime=0;hushVoice();if(three||five||six||eight||eleven)setTimeout(resetHunt,0);
  rig.position.set(two?COL.s[0]:on?-1.8:level===10?2:0,0,two?COL.s[1]:on?1.2:three?3:four?8:five?40:six?16:seven?12:eight?52:nine?BACK_START[1]:level===10&&!on?-10:4);if(seven)pitch=.35;rig.rotation.set(0,0,0);vel.set(0,0,0);yaw=0;pitch=on?-.45:0;if(woods)rig.position.set(FOR.s[0],0,FOR.s[1]);if(fun)rig.position.set(FUN.start[0],0,FUN.start[1]);if(eleven){if(!NET.online)NET.got=[];rig.position.set(POOL_START[0],0,POOL_START[1]);poolReset();L37.enter();}if(nine){rig.position.set(BACK_START[0],rig.position.y,BACK_START[1]);yaw=Math.PI/2;backPlace=2;}dropHands();}
-// the bots are the same chimp as the players, each in its own colour (dressBots runs once it has loaded)
+// the bots are the same gorilla as the players, each in its own colour (dressBots runs once it has loaded)
 function dressBots(){bots.forEach(b=>{if(b.ape||!APE.src)return;const A=b.ape=ape();poseApe(A,V(0,1.47,0),1.47,Math.PI,0,null,null);apeColor(A,b.c);b.g.remove(...b.g.children);b.g.add(A.g);});}
 // level 13: tag level 3, the forest. The model's hills were pressed flat so you can run on it
 const FOR={"b":[[11.5,12.0,20.5,21.0],[11.0,11.5,20.5,21.0],[10.5,11.0,20.5,21.0],[10.0,10.5,20.5,21.0],[9.5,10.0,20.5,21.0],[9.0,9.5,20.5,21.0],[8.5,9.0,20.5,21.0],[8.0,8.5,20.5,21.0],[7.5,8.0,20.5,21.0],[7.0,7.5,20.5,21.0],[6.5,7.0,20.5,21.0],[6.5,7.0,21.0,21.5],[6.0,6.5,21.0,21.5],[5.5,6.0,21.0,21.5],[5.0,5.5,21.0,21.5],[4.5,5.0,21.0,21.5],[4.0,4.5,21.0,21.5],[3.5,4.0,21.0,21.5],[3.5,4.0,21.5,22.0],[3.0,3.5,21.5,22.0],[2.5,3.0,21.5,22.0],[2.0,2.5,21.5,22.0],[12.0,12.5,20.5,21.0],[12.5,13.0,20.5,21.0],[14.0,15.5,21.0,21.5],[16.0,17.0,22.0,22.5],[0.5,2.0,22.0,22.5],[-1.5,0.5,22.5,23.5],[-2.0,-1.5,23.5,24.0],[-2.5,-2.0,23.5,24.0],[-2.5,-2.0,24.0,24.5],[-3.0,-2.5,24.0,24.5],[-3.5,-3.0,24.0,24.5],[-3.5,-3.0,24.5,25.0],[-4.0,-3.5,24.5,25.0],[-4.0,-3.5,25.0,25.5],[-4.5,-4.0,25.0,25.5],[-5.0,-4.5,25.0,25.5],[-5.0,-4.5,25.5,26.0],[-5.5,-5.0,25.5,26.0],[-6.0,-5.5,25.5,26.0],[-6.0,-5.5,26.0,26.5],[-6.5,-6.0,26.0,26.5],[-6.5,-6.0,26.5,27.0],[-7.0,-6.5,26.5,27.0],[-8.0,-7.5,27.0,27.5],[-8.0,-7.5,27.5,28.0],[-8.5,-8.0,27.5,28.0],[-9.0,-8.5,27.5,28.0],[-9.0,-8.5,28.0,28.5],[-9.5,-9.0,28.0,28.5],[-9.5,-9.0,28.5,29.0],[-10.0,-9.5,28.5,29.0],[-10.0,-9.5,29.0,29.5],[-10.5,-10.0,29.0,29.5],[-10.5,-10.0,28.5,29.0],[-7.5,-7.0,27.0,27.5],[-12.5,-10.5,29.5,31.0],[-17.5,-16.0,34.0,35.5],[-15.0,-12.5,31.5,33.0],[24.5,25.5,-24.5,-23.5],[25.5,27.5,-22.0,-21.0],[18.5,19.5,-30.0,-29.0],[27.0,28.5,-19.5,-18.0],[34.0,35.0,11.5,12.5],[31.5,33.0,10.0,11.0],[31.5,32.5,5.0,6.0],[29.0,30.0,10.5,11.5],[35.5,36.5,19.0,19.5],[35.5,36.5,22.0,22.5],[34.5,35.0,15.0,16.0],[30.5,32.0,17.0,20.0],[33.0,34.0,25.5,26.5],[36.0,37.0,24.0,25.0],[19.0,20.0,10.5,11.5],[27.5,28.5,5.0,6.0],[20.0,20.5,12.5,13.5],[18.0,18.5,14.0,15.0],[26.5,27.0,16.0,17.0],[20.0,21.0,22.5,23.0],[39.5,40.5,33.0,34.0],[33.0,34.5,28.0,29.0],[12.0,14.0,-34.0,-31.5],[8.5,10.0,-33.5,-32.0],[6.5,7.5,-32.0,-31.0],[13.5,15.0,-31.5,-30.0],[4.5,5.0,-29.5,-28.5],[3.5,4.0,-33.0,-32.0],[1.5,2.5,-31.0,-30.5],[0.0,0.5,-29.0,-28.0],[-42.0,-41.0,-34.5,-33.5],[9.5,10.0,-27.0,-26.0],[6.0,7.0,-26.0,-25.0],[10.5,11.5,-25.0,-24.5],[5.5,7.0,-28.0,-27.0],[8.0,8.5,-24.5,-23.5],[3.0,3.5,-27.5,-26.5],[2.5,3.0,-26.5,-25.5],[3.5,4.0,-24.5,-23.5],[9.0,10.0,-2.5,-2.0],[6.5,7.5,0.5,1.0],[8.5,9.0,1.0,2.0],[10.0,12.0,14.5,16.0],[10.0,10.5,12.5,13.5],[13.0,13.5,5.0,6.0],[2.0,3.0,3.0,4.0],[1.0,2.0,0.5,1.0],[-30.5,-30.0,-18.5,-17.5],[-20.0,-19.5,-7.0,-6.0],[-27.0,-25.5,-17.5,-16.0],[-22.0,-21.5,-6.0,-5.0],[13.0,14.0,16.5,17.0],[-26.0,-24.5,23.0,24.0],[-23.5,-22.0,23.5,25.0],[-25.5,-24.5,25.0,25.5],[-30.0,-29.5,17.0,18.0],[-28.0,-27.0,22.0,23.0],[-20.5,-19.5,19.0,20.5],[-28.5,-27.5,24.0,24.5],[-27.5,-26.5,31.0,32.0],[-27.5,-26.5,28.0,29.0],[-31.0,-30.5,-12.0,-11.0],[-37.5,-36.5,-13.5,-11.5],[-38.5,-37.0,-16.5,-15.5],[-42.0,-41.0,10.5,11.5],[-38.5,-38.0,6.5,8.0],[-34.0,-32.5,8.0,9.0],[-38.5,-37.5,4.0,5.0],[-37.0,-36.0,-7.0,-6.5],[-41.0,-39.5,0.5,1.5],[-35.5,-35.0,10.5,11.5],[-35.0,-34.0,30.5,31.5],[-42.0,-41.5,14.0,15.0],[-39.5,-38.5,14.5,15.5],[-32.0,-31.5,31.5,32.5],[-38.5,-37.5,18.0,19.0],[-37.5,-37.0,12.5,13.5],[-32.5,-31.5,11.5,12.0],[-33.0,-32.0,30.0,30.5],[-32.0,-31.0,27.0,28.0],[-38.0,-37.5,32.5,33.5],[-36.5,-35.5,27.0,28.0],[-31.5,-30.5,23.0,23.5],[21.0,21.5,-24.5,-23.5],[25.0,25.5,-27.0,-26.0],[22.0,22.5,-27.0,-25.5],[26.5,27.0,-24.5,-23.5],[23.0,24.0,-26.0,-25.0],[35.0,36.0,-1.0,0.0],[28.5,30.0,-16.0,-13.5],[29.5,31.5,-9.5,-8.5],[30.5,31.5,2.5,3.5],[32.0,32.5,1.5,2.5],[29.0,30.0,2.5,3.0],[32.0,32.5,-5.5,-4.5],[33.0,33.5,1.0,2.0],[32.5,33.0,-3.5,-2.5],[30.0,31.0,-2.0,-1.0],[28.0,31.0,-12.5,-11.5],[30.0,31.0,-10.5,-10.0],[29.5,30.5,0.5,1.5],[30.5,31.5,-13.5,-12.5],[29.0,30.0,-4.5,-4.0],[27.5,28.5,-9.5,-8.5],[20.0,21.5,-11.5,-11.0],[19.0,20.0,-12.5,-11.5],[23.0,24.0,-9.0,-8.5],[23.5,24.5,-19.5,-19.0],[22.0,23.0,-16.0,-15.5],[22.0,23.0,-11.5,-11.0],[23.5,24.0,-15.5,-14.5],[18.0,19.0,-15.5,-14.5],[20.5,21.5,-19.5,-18.0],[18.0,20.5,-14.5,-12.5],[17.5,18.5,-17.5,-17.0],[18.0,19.0,-11.0,-10.0],[21.0,22.0,-10.0,-9.0],[21.0,21.5,-13.5,-12.5],[19.5,20.5,-10.5,-9.5],[26.0,27.0,-14.5,-13.5],[23.5,24.5,-17.5,-17.0],[28.0,29.0,-11.0,-10.0],[23.0,23.5,-7.0,-6.0],[25.0,26.0,-3.5,-2.5],[18.5,19.5,-5.5,-4.5],[18.5,19.5,-1.5,-1.0],[24.0,25.0,-0.5,0.5],[27.0,28.0,-7.0,-6.5],[22.5,23.5,-2.0,-1.0],[27.0,28.0,-5.0,-4.0],[20.0,21.0,-6.0,-5.0],[22.0,23.0,-7.5,-6.5],[23.5,24.5,-8.0,-7.5],[17.5,18.5,-8.5,-7.5],[21.0,22.0,-8.5,-8.0],[21.5,22.5,-5.0,-4.0],[23.0,24.0,-3.5,-2.5],[18.5,19.5,-7.5,-7.0],[22.5,23.0,-0.5,0.5],[20.5,21.0,-1.0,0.0],[20.0,21.0,-7.5,-7.0],[25.5,26.5,1.0,2.0],[35.5,36.5,7.5,8.0],[36.0,36.5,10.0,11.0],[39.0,39.5,11.0,12.0],[29.5,30.5,8.5,9.5],[36.0,37.0,12.0,12.5],[35.5,36.5,14.0,15.0],[33.5,34.5,6.5,7.5],[35.5,36.5,6.0,7.0],[37.0,38.0,10.0,10.5],[30.5,31.5,14.5,15.0],[32.0,33.0,14.0,15.0],[34.5,35.5,4.0,4.5],[36.0,37.0,17.0,18.0],[30.0,31.0,16.0,16.5],[29.5,30.0,16.5,17.5],[34.0,35.0,19.0,19.5],[32.0,33.0,17.5,19.0],[36.0,37.0,20.5,21.5],[29.0,30.5,22.0,23.0],[31.5,32.0,25.5,26.5],[32.0,32.5,19.0,20.0],[33.5,34.5,16.0,16.5],[37.5,38.5,17.5,18.5],[29.0,30.0,14.5,15.5],[32.0,33.0,26.5,27.0],[28.5,29.5,9.5,10.0],[29.0,30.0,13.0,14.0],[18.5,19.0,12.0,13.0],[24.5,25.5,8.5,9.5],[26.0,27.0,7.5,8.0],[26.0,26.5,10.5,11.5],[27.0,28.0,8.0,8.5],[25.0,25.5,5.5,6.5],[17.0,18.0,10.5,11.5],[20.0,21.0,24.0,24.5],[27.5,28.5,14.5,15.0],[18.0,19.0,23.0,25.0],[24.5,25.0,23.5,24.5],[27.0,28.0,19.0,19.5],[28.5,29.0,18.0,19.0],[20.0,20.5,26.0,27.0],[18.0,19.0,16.5,17.0],[19.5,20.0,15.0,16.0],[22.5,23.5,24.5,25.5],[30.5,31.0,33.0,35.0],[33.0,33.5,30.0,31.0],[29.5,30.5,27.5,29.0],[29.5,30.0,35.0,36.0],[32.0,32.5,34.0,35.0],[24.5,25.5,33.5,34.0],[26.0,27.0,31.5,32.0],[23.0,24.0,28.0,29.5],[27.0,27.5,32.5,33.5],[25.0,25.5,28.5,29.5],[28.5,29.5,30.0,30.5],[22.5,24.0,31.0,32.5],[17.0,18.0,27.5,28.0],[22.0,23.0,33.0,33.5],[25.0,26.0,27.5,28.0],[17.0,18.0,29.0,29.5],[21.0,21.5,35.0,36.0],[16.0,16.5,-31.5,-30.5],[7.5,8.5,-29.0,-28.5],[12.5,13.5,-30.0,-29.0],[10.0,11.0,-31.5,-31.0],[9.5,10.0,-30.5,-29.5],[-0.5,0.0,-31.5,-30.5],[5.0,6.0,-32.0,-31.0],[1.0,2.5,-34.0,-32.5],[4.5,5.5,-31.0,-30.0],[-5.5,-4.5,-33.0,-32.0],[-5.5,-4.5,-35.5,-34.5],[-5.5,-5.0,-31.5,-30.5],[-7.5,-7.0,-31.0,-30.0],[-11.0,-9.5,-36.0,-35.5],[-8.5,-7.5,-34.0,-33.5],[-13.5,-12.5,-36.0,-35.5],[-10.5,-9.5,-31.0,-30.0],[-10.0,-9.0,-35.0,-34.5],[-6.5,-5.5,-29.5,-29.0],[-12.0,-11.5,-34.5,-33.5],[-27.5,-27.0,-34.5,-33.5],[-29.0,-28.5,-29.5,-28.5],[-23.5,-23.0,-30.0,-29.0],[-27.0,-26.0,-31.5,-30.5],[-32.5,-31.5,-32.0,-30.5],[-32.5,-31.5,-28.5,-27.5],[-31.0,-30.0,-29.0,-28.0],[-35.5,-35.0,-31.5,-30.5],[-35.5,-34.5,-30.0,-29.0],[-38.5,-37.5,-30.5,-30.0],[-33.5,-32.5,-30.5,-29.5],[-30.0,-29.0,-35.5,-35.0],[-29.5,-28.5,-34.5,-33.5],[-37.0,-36.0,-33.5,-33.0],[-31.5,-30.5,-34.0,-33.0],[-42.0,-41.0,-30.0,-29.0],[11.0,13.0,-18.5,-16.0],[10.5,11.5,-28.5,-27.5],[15.5,16.5,-18.0,-17.0],[13.0,14.0,-15.5,-14.5],[10.0,12.0,-16.0,-13.5],[17.0,17.5,-11.5,-10.5],[15.0,16.0,-12.0,-11.0],[16.0,17.0,-13.0,-12.0],[12.5,13.0,-14.5,-13.5],[16.0,17.0,-15.5,-14.0],[7.0,8.0,-12.0,-11.0],[6.5,7.5,-17.5,-16.5],[11.5,12.0,-13.0,-12.0],[8.5,9.0,-14.5,-13.5],[9.5,10.5,-17.5,-16.5],[8.5,9.5,-16.0,-15.0],[9.5,10.5,-13.5,-12.5],[14.0,15.0,-12.5,-12.0],[-4.5,-3.5,-23.0,-22.0],[3.5,4.0,-26.5,-25.5],[-5.0,-4.0,-21.0,-20.5],[-3.5,-3.0,-19.0,-18.0],[-4.5,-3.5,-25.5,-25.0],[-2.5,-1.5,-27.5,-27.0],[-7.0,-6.0,-22.0,-21.5],[0.5,1.5,-28.0,-27.5],[1.0,2.5,-9.5,-8.5],[-6.0,-4.0,-8.0,-6.5],[-3.0,-2.0,-8.0,-7.0],[4.0,4.5,-17.5,-16.5],[3.5,4.5,-12.5,-12.0],[-3.5,-3.0,-7.0,-6.5],[-3.5,-3.0,-6.5,-6.0],[-3.5,-3.0,-6.0,-5.5],[-3.5,-3.0,-5.5,-5.0],[-4.0,-3.5,-5.5,-5.0],[-4.5,-4.0,-5.5,-5.0],[-4.5,-4.0,-6.0,-5.5],[-5.0,-4.5,-5.5,-5.0],[-5.5,-5.0,-5.5,-5.0],[-4.0,-3.5,-6.0,-5.5],[-3.0,-2.5,-6.0,-5.5],[-2.5,-2.0,-6.0,-5.5],[-2.5,-2.0,-6.5,-6.0],[-4.0,-3.5,-6.5,-6.0],[-3.0,-2.5,-6.5,-6.0],[-4.0,-3.5,-7.0,-6.5],[-5.0,-4.0,-10.0,-9.0],[1.0,1.5,-12.0,-11.0],[-7.0,-6.0,-6.5,-6.0],[10.0,11.0,-4.0,-2.5],[11.0,12.0,2.5,3.0],[14.5,15.5,0.0,0.5],[6.5,8.0,-6.5,-5.5],[8.0,9.5,-5.5,-4.0],[12.0,13.5,-4.5,-4.0],[12.5,13.5,0.5,1.0],[14.0,15.0,3.5,4.5],[11.0,12.0,1.0,1.5],[6.5,7.5,-5.0,-3.5],[12.5,13.5,3.0,4.0],[5.5,6.5,2.5,3.5],[16.0,17.0,14.5,15.0],[14.0,14.5,12.0,13.0],[6.5,8.5,8.0,10.0],[14.0,15.0,14.5,15.5],[12.0,14.0,12.5,15.0],[8.0,9.0,13.5,14.5],[15.0,16.0,10.5,11.5],[16.5,17.5,6.5,7.0],[5.5,6.0,15.0,16.0],[15.5,16.0,5.5,7.0],[11.5,12.0,10.5,11.5],[6.5,7.0,6.0,7.0],[10.0,11.0,9.0,11.0],[8.5,9.5,11.0,12.0],[5.0,6.0,8.0,8.5],[10.5,11.5,13.5,14.5],[4.0,4.5,1.0,2.0],[5.0,5.5,0.5,1.5],[2.5,3.0,15.0,16.0],[4.0,5.0,9.0,10.0],[-0.5,1.0,9.0,11.0],[1.5,2.0,10.0,11.0],[-0.5,0.5,7.0,7.5],[0.5,1.5,15.0,16.0],[4.0,5.5,10.5,11.5],[-1.5,-0.5,14.0,15.5],[-5.0,-4.0,14.5,15.0],[-3.0,-2.0,14.0,15.0],[-6.5,-6.0,10.5,11.5],[-2.0,-1.5,5.5,6.5],[-2.0,-1.5,9.0,10.0],[3.5,4.5,-4.0,-3.5],[-4.5,-3.5,-4.0,-3.0],[-7.5,-6.5,-20.0,-19.5],[-8.0,-7.5,-26.0,-25.0],[-14.0,-13.0,-19.0,-18.0],[-15.5,-14.5,-18.0,-17.0],[-12.5,-12.0,-22.5,-21.5],[-8.5,-7.5,-17.5,-17.0],[-10.5,-9.0,-21.5,-20.5],[-10.5,-10.0,-23.0,-22.0],[-18.5,-17.5,-20.0,-19.0],[-19.0,-18.0,-25.0,-24.0],[-14.5,-13.5,-13.5,-12.5],[-15.5,-15.0,-16.5,-15.5],[-12.5,-11.5,-17.0,-16.0],[-9.0,-8.0,-16.0,-15.5],[-8.0,-7.0,-16.5,-16.0],[-7.0,-6.5,-8.5,-7.5],[-11.5,-10.5,-11.5,-10.5],[-7.5,-7.0,-7.5,-6.5],[-12.5,-11.0,-14.5,-13.5],[-11.0,-10.0,-9.5,-9.0],[-10.0,-9.0,-7.5,-5.5],[-9.5,-8.5,-8.5,-7.5],[-17.0,-16.0,-8.0,-7.0],[-22.0,-21.5,-25.0,-23.0],[-24.0,-23.5,-26.5,-25.5],[-27.0,-25.5,-26.0,-24.5],[-20.0,-19.0,-23.5,-23.0],[-25.5,-25.0,-28.5,-27.5],[-29.0,-28.0,-26.5,-25.5],[-25.5,-25.0,-26.5,-25.5],[-28.5,-27.5,-25.0,-24.0],[-30.0,-29.0,-27.5,-26.5],[-21.5,-20.5,-26.5,-26.0],[-28.5,-27.5,-28.0,-27.5],[-28.0,-26.5,-14.0,-12.5],[-25.5,-24.5,-8.0,-7.5],[-25.0,-24.0,-16.5,-16.0],[-23.0,-22.0,-7.5,-7.0],[-28.5,-28.0,-15.0,-14.5],[-29.0,-28.5,-15.0,-14.5],[-29.0,-28.5,-14.5,-14.0],[-29.5,-29.0,-14.5,-14.0],[-29.5,-29.0,-14.0,-13.5],[-30.0,-29.5,-14.0,-13.5],[-30.0,-29.5,-14.5,-14.0],[-30.0,-29.5,-15.0,-14.5],[-30.5,-30.0,-15.0,-14.5],[-30.5,-30.0,-15.5,-15.0],[-31.0,-30.5,-15.5,-15.0],[-31.0,-30.5,-15.0,-14.5],[-31.5,-31.0,-15.0,-14.5],[-32.0,-31.5,-15.0,-14.5],[-32.0,-31.5,-15.5,-15.0],[-32.5,-32.0,-15.5,-15.0],[-29.5,-29.0,-15.0,-14.5],[-29.5,-29.0,-15.5,-15.0],[-29.5,-29.0,-16.0,-15.5],[-25.5,-24.5,-6.5,-6.0],[-27.5,-26.5,-15.5,-14.5],[-28.5,-27.5,-16.5,-15.5],[-29.5,-28.5,-17.5,-16.5],[-19.0,-18.0,-3.0,-2.5],[-15.5,-14.5,0.5,2.0],[-16.5,-16.0,1.5,2.0],[-16.5,-16.0,1.0,1.5],[-17.0,-16.5,1.0,1.5],[-17.5,-17.0,1.0,1.5],[-17.5,-17.0,1.5,2.0],[-18.0,-17.5,1.5,2.0],[-18.5,-18.0,1.5,2.0],[-18.5,-18.0,2.0,2.5],[-19.0,-18.5,1.5,2.0],[-19.5,-19.0,1.5,2.0],[-19.5,-19.0,1.0,1.5],[-19.5,-19.0,0.5,1.0],[-20.0,-19.5,0.5,1.0],[-19.5,-19.0,2.0,2.5],[-18.0,-17.5,1.0,1.5],[-17.0,-16.5,1.5,2.0],[-15.5,-14.5,2.5,3.5],[-15.5,-14.5,4.5,6.0],[-16.5,-15.5,4.0,4.5],[-9.5,-9.0,13.0,14.0],[-17.0,-15.5,6.5,8.0],[-14.0,-13.0,12.0,13.0],[-19.0,-18.0,10.5,11.0],[-7.0,-6.5,12.5,13.5],[-11.0,-10.5,13.5,14.5],[-9.5,-9.0,15.0,16.0],[-17.0,-16.0,9.0,9.5],[-8.0,-7.0,11.5,12.5],[-18.0,-17.0,8.0,9.0],[-12.5,-11.5,12.0,13.0],[-13.5,-12.5,15.5,16.5],[-26.0,-24.5,0.0,1.0],[-22.5,-21.5,2.0,2.5],[-28.0,-26.5,0.0,1.0],[-22.0,-21.0,-1.0,0.0],[-23.5,-22.5,-0.5,0.5],[-20.5,-19.5,-2.5,-1.5],[-21.0,-20.5,-4.0,-3.0],[-26.5,-25.5,-2.0,-1.0],[-30.5,-29.5,-2.5,-2.0],[-23.5,-23.0,1.0,2.0],[-22.5,-21.5,4.0,4.5],[-23.5,-23.0,-5.5,-4.5],[-24.0,-23.5,4.0,5.0],[-29.0,-28.0,3.5,4.5],[-28.0,-27.0,14.5,15.5],[-27.0,-26.0,7.0,8.0],[-20.5,-19.5,15.0,15.5],[-27.0,-26.0,10.5,11.5],[-30.0,-29.0,11.5,12.0],[-27.0,-26.0,12.0,12.5],[-20.5,-19.0,13.0,14.5],[-21.0,-20.0,10.0,11.0],[-20.0,-18.5,11.5,12.5],[-26.0,-25.0,13.0,14.0],[-23.0,-22.0,8.5,9.5],[-23.5,-22.5,11.5,12.5],[6.0,6.5,25.0,26.0],[6.5,7.5,17.0,18.0],[5.0,6.5,26.0,27.5],[5.0,6.0,17.0,17.5],[8.5,9.5,16.0,17.0],[8.0,9.0,25.0,25.5],[14.0,14.5,32.0,33.0],[9.5,11.0,28.0,29.5],[10.0,10.5,35.0,36.0],[6.5,8.0,30.0,31.0],[12.0,13.0,33.0,33.5],[9.0,10.0,27.5,28.5],[5.5,6.0,28.5,29.5],[7.0,8.0,29.0,29.5],[14.0,14.5,28.5,29.5],[11.5,12.0,34.0,35.0],[7.5,8.5,34.5,35.5],[8.5,9.0,32.5,33.5],[11.0,11.5,29.5,30.5],[15.0,15.5,29.0,30.0],[3.0,4.5,26.0,27.0],[1.5,2.5,26.0,26.5],[-4.0,-3.0,15.5,16.5],[-1.5,-1.0,25.5,26.5],[2.0,5.0,27.5,30.0],[-6.0,-5.0,34.0,35.0],[-5.0,-3.5,27.0,28.5],[2.0,3.0,31.5,32.0],[-4.0,-3.0,31.0,31.5],[1.0,2.0,29.0,30.0],[-3.0,-1.5,28.0,29.0],[-5.5,-4.5,33.0,33.5],[0.5,1.5,31.5,32.5],[3.0,3.5,35.0,36.0],[-2.0,-1.5,33.0,34.0],[4.0,4.5,34.0,35.0],[-7.0,-6.0,31.0,31.5],[-16.5,-15.5,17.5,18.0],[-17.0,-16.0,16.5,17.0],[-14.0,-13.5,17.0,18.0],[-16.0,-15.5,23.5,24.5],[-15.5,-14.5,22.5,23.0],[-11.5,-11.0,35.0,36.0],[-22.5,-21.5,19.5,20.5],[-28.0,-27.0,20.5,21.0],[-20.5,-20.0,22.5,23.5],[-23.5,-22.5,25.5,26.0],[-29.5,-29.0,21.0,22.0],[-21.5,-21.0,22.5,23.5],[-27.5,-26.5,19.5,20.0],[-26.0,-25.0,19.5,20.5],[-22.0,-21.0,27.0,27.5],[-25.0,-24.0,26.0,26.5],[-31.0,-30.0,-25.0,-24.0],[-33.0,-32.0,-27.0,-26.0],[-35.0,-34.0,-26.0,-25.0],[-37.5,-36.5,-24.5,-23.5],[-36.0,-35.0,-23.0,-22.0],[-39.0,-38.0,-25.0,-24.0],[-41.5,-41.0,-26.5,-25.5],[-41.0,-40.0,-27.5,-26.5],[-32.5,-31.5,-25.5,-24.5],[-41.5,-40.5,-21.5,-21.0],[-34.0,-33.0,-28.0,-27.0],[-36.0,-35.0,-28.5,-27.5],[-34.0,-32.5,-17.0,-16.0],[-42.0,-40.0,-15.5,-13.5],[-34.0,-33.5,-10.5,-9.5],[-39.5,-38.0,-12.5,-11.5],[-42.0,-41.0,-12.5,-11.5],[-37.0,-36.5,-16.0,-15.0],[-35.0,-34.0,-11.0,-10.5],[-42.0,-41.0,-16.5,-15.5],[-35.5,-35.0,-14.5,-13.5],[-33.5,-33.0,-14.5,-13.5],[-38.0,-36.0,-2.0,-0.5],[-36.0,-35.5,2.0,3.0],[-36.0,-35.0,9.0,9.5],[-39.0,-38.5,-3.0,-2.0],[-34.5,-33.5,-3.0,-2.5],[-40.5,-39.5,-1.5,-0.5],[-40.5,-40.0,-4.0,-3.0],[-34.0,-33.0,0.5,1.0],[-39.0,-38.0,8.5,9.5],[-35.5,-34.5,-5.5,-4.5],[-37.0,-35.5,-5.5,-3.5],[-36.0,-35.5,-3.0,-2.0],[-42.0,-41.5,-5.0,-4.0],[-41.5,-41.0,-2.5,-1.5],[-42.0,-41.0,0.0,1.0],[-32.0,-31.0,0.0,1.0],[-31.5,-30.5,3.0,4.0],[-32.0,-31.5,-3.5,-2.5],[-32.5,-31.5,-8.0,-7.0],[-39.5,-38.5,-4.5,-4.0],[-38.0,-37.0,-3.5,-2.5],[-40.5,-39.5,-7.5,-6.5],[-32.0,-31.0,12.0,14.0],[-33.5,-32.0,20.0,21.0],[-33.5,-33.0,13.5,14.5],[-34.0,-33.5,25.5,26.5],[-34.5,-34.0,20.5,21.5]],"s":[-2,0]};
@@ -957,7 +957,12 @@ for(const k in GT_ITEMS){const [shop,slot]=k.split(' ');for(const s of GT_ITEMS[
 let gtFile=null;
 function gtParts(id){gtFile=gtFile||new Promise((ok,no)=>loader.load('cosmetics/gt.glb',g=>{const all={},done=new Map();g.scene.traverse(o=>{if(!o.isMesh)return;const s=o.material;let n=done.get(s);
       if(!n){if(s.map){s.map.encoding=THREE.LinearEncoding;s.map.needsUpdate=true;}n=new THREE.MeshPhongMaterial({map:s.map,color:s.map?0xffffff:s.color,side:THREE.DoubleSide,shininess:20,alphaTest:s.map?.3:0});done.set(s,n);}o.material=n;
-      const [i,where]=o.name.split('__');(all[i]=all[i]||[]).push({where:where.split('_')[0],mesh:o});});ok(all);},undefined,no));
+      const [i,where]=o.name.split('__');(all[i]=all[i]||[]).push({where:where.split('_')[0],mesh:o});});
+      for(const [id,list] of Object.entries(all)){const c=COSMETICS.find(c=>c.id===id);if(!c)continue;
+        for(const x of list){x.mesh.updateMatrix();x.mesh.geometry=x.mesh.geometry.clone().applyMatrix4(x.mesh.matrix);x.mesh.position.set(0,0,0);x.mesh.quaternion.identity();x.mesh.scale.set(1,1,1);x.mesh.geometry.computeBoundingBox();}
+        const box=new THREE.Box3();for(const x of list)box.union(x.mesh.geometry.boundingBox);
+        for(const x of list)fitClothes({...c,box},x.where,x.mesh.geometry);}
+      ok(all);},undefined,no));
   return gtFile.then(all=>(all[id]||[]).map(x=>({where:x.where,mesh:x.mesh.clone()})),e=>{gtFile=null;console.error('Cosmetics failed to load.',e);return[];});}
 const HATS={};
 // our own wizard hat: one unit wide and tall, sitting on y=0
@@ -982,56 +987,104 @@ let finSky=null;
 function skyEnv(){if(finSky)return finSky;const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d'),s=g.createLinearGradient(0,0,0,128);
   [[0,'#2a7fd8'],[.44,'#d8f4ff'],[.52,'#ffffff'],[.56,'#3f6a3a'],[1,'#1c2a18']].forEach(([a,b])=>s.addColorStop(a,b));g.fillStyle=s;g.fillRect(0,0,256,128);g.fillStyle='#fff';for(const [x,y,w,h] of [[20,24,30,20],[92,40,14,22],[150,18,44,14],[216,36,18,26]])g.fillRect(x,y,w,h);
   finSky=new THREE.CanvasTexture(c);finSky.mapping=THREE.EquirectangularReflectionMapping;return finSky;}
-const APE={src:null,waiting:[],eye:2.5,arm:.65,off:[0,0]};
+const APE={src:null,waiting:[],fit:null,off:[0,0]};
 function cloneRig(src){const c=src.clone(true),a=[],b=[];src.traverse(o=>a.push(o));c.traverse(o=>b.push(o));
   const map=new Map(a.map((o,i)=>[o,b[i]]));a.forEach((o,i)=>{if(o.isSkinnedMesh)b[i].bind(new THREE.Skeleton(o.skeleton.bones.map(x=>map.get(x)),o.skeleton.boneInverses),b[i].bindMatrix);});return c;}
 function ape(){const A={g:new THREE.Group(),ready:false,col:-1,wear:'',fur:[],items:[]};scene.add(A.g);A.g.userData.noReal=A.g.userData.ape=true;
   if(APE.src)fillApe(A);else APE.waiting.push(A);return A;}
 function fillApe(A){const m=cloneRig(APE.src);m.position.set(APE.off[0],0,APE.off[1]);A.g.add(m);
   const bone=re=>{let f;m.traverse(o=>{if(!f&&o.isBone&&re.test(o.name))f=o;});return f;};
-  m.traverse(o=>{if(!o.isMesh)return;const s=o.material;o.material=new THREE.MeshPhongMaterial({map:s.map,color:s.map?0xffffff:s.color,skinning:true,shininess:12});o.frustumCulled=false;if(/00[246]/.test(s.name))A.fur.push(o.material);});
+  A.headParts=[];A.tufts=[];
+  m.traverse(o=>{if(!o.isMesh)return;const s=o.material,eyes=/005/.test(s.name),fur=/00[246]/.test(s.name);
+    o.material=new THREE.MeshPhongMaterial({map:s.map,color:0xffffff,skinning:true,vertexColors:true,shininess:eyes?90:fur?10:16,specular:eyes?0x888888:fur?0x0c0c0e:0x1c1612});o.frustumCulled=false;
+    if(fur)A.fur.push(o.material);if(/^Head_/.test(o.name)||/^Head_/.test(o.parent.name))A.headParts.push(o);if(/^Tufts/.test(o.name))A.tufts.push(o);});
   A.g.updateMatrixWorld(true);A.body=m;
-  A.head=bone(/^Head/);
+  A.head=bone(/^Head/);A.neck=bone(/^Neck/);A.legs=[bone(/^LegL/),bone(/^LegR/)].filter(Boolean);
   A.arms=['L','R'].map(k=>({up:bone(new RegExp('^UpperArm.?'+k)),low:bone(new RegExp('^LowerArm.?'+k)),hand:bone(new RegExp('^Hand.?'+k))}));
   const x=a=>A.g.worldToLocal(a.up.getWorldPosition(V())).x;if(x(A.arms[0])>x(A.arms[1]))A.arms.reverse();
-  for(const a of A.arms){a.rel=a.up.matrixWorld.clone().invert().multiply(A.g.matrixWorld);a.relLow=a.low.matrixWorld.clone().invert().multiply(A.g.matrixWorld);}
-  for(const a of A.arms){a.up.scale.multiplyScalar(APE.arm);a.hand.scale.multiplyScalar(1.3);a.rest=[a.up.quaternion.clone(),a.low.quaternion.clone()];}
-  A.headRest=A.head.quaternion.clone();A.headRel=A.head.matrixWorld.clone().invert().multiply(A.g.matrixWorld);A.ready=true;apeColor(A,A.col);const w=A.wear;A.wear='';dress(A,w?w.split(','):[]);}
-loader.load('models/chimp.glb',g=>{const s=g.scene;s.traverse(o=>{if(o.isMesh&&o.material.map){o.material.map.encoding=THREE.LinearEncoding;o.material.map.needsUpdate=true;}});
-  s.updateMatrixWorld(true);let head;s.traverse(o=>{if(!head&&o.isBone&&/^Head/.test(o.name))head=o;});const at=head.getWorldPosition(V());APE.off=[-at.x,-at.z];
+  for(const a of A.arms){a.rel=a.up.matrixWorld.clone().invert().multiply(A.g.matrixWorld);a.relLow=a.low.matrixWorld.clone().invert().multiply(A.g.matrixWorld);
+    a.rest=[a.up.quaternion.clone(),a.low.quaternion.clone()];a.len=[a.low.position.clone(),a.hand.position.clone()];}
+  A.headRest=A.head.quaternion.clone();A.headRel=A.head.matrixWorld.clone().invert().multiply(A.g.matrixWorld);A.ready=true;showHead(A,!A.noHead);apeColor(A,A.col);const w=A.wear;A.wear=null;dress(A,w?w.split(','):[]);}
+// your own gorilla is drawn without its head, or it would cover your eyes
+function showHead(A,on){A.noHead=!on;if(!A.ready)return;for(const o of A.headParts)o.visible=on;for(const o of A.items)if(o.userData.onHead)o.visible=on;}
+loader.load('models/gorilla.glb',g=>{const s=g.scene;s.traverse(o=>{if(o.isMesh&&o.material.map){o.material.map.encoding=THREE.LinearEncoding;o.material.map.needsUpdate=true;}});
+  s.updateMatrixWorld(true);let head;s.traverse(o=>{if(!head&&o.isBone&&/^Head/.test(o.name))head=o;});const at=head.getWorldPosition(V());APE.off=[-at.x,-at.z];APE.fit=s.userData;
   APE.src=s;APE.waiting.splice(0).forEach(fillApe);dressBots();},undefined,e=>console.error('Player model failed to load.',e));
 function apeColor(A,col){A.col=col;const f=FIN[col];for(const m of A.fur){if(m.userData.map===undefined)m.userData.map=m.map;
     if(f&&f.file&&!f.tex){f.tex=new THREE.TextureLoader().load(f.file);f.tex.wrapS=f.tex.wrapT=THREE.RepeatWrapping;f.tex.repeat.set(2,2);}
     m.map=f?f.tex||null:m.userData.map;m.envMap=f?skyEnv():null;if(f){m.combine=f.mul?THREE.MultiplyOperation:THREE.MixOperation;m.reflectivity=f.mix;m.color.setHex(f.color);}
-    else if(col===-1)m.color.setRGB(1,1,1);else m.color.setHex(col).multiplyScalar(1.6);
-    m.shininess=f?f.shine:12;m.specular.setHex(f?f.spec:0x111111);m.emissive.setHex(f&&f.glow||0);m.needsUpdate=true;}}
+    else if(col===-1)m.color.setHex(0x55555e);else m.color.setHex(col).multiplyScalar(1.15);
+    m.shininess=f?f.shine:10;m.specular.setHex(f?f.spec:0x0c0c0e);m.emissive.setHex(f&&f.glow||0);m.needsUpdate=true;}}
 // put the named cosmetics on the right bones
 function dress(A,ids){const key=ids.join(',');if(A.wear===key)return;A.wear=key;if(!A.ready)return;
   A.items.splice(0).forEach(o=>o.parent&&o.parent.remove(o));
+  const worn=ids.map(id=>COSMETICS.find(c=>c.id===id)).filter(Boolean);
+  // loose hair would poke through a shirt
+  for(const o of A.tufts)o.visible=!worn.some(c=>c.slot==='shirt');
   // a holder keeps things placed as they were on the resting gorilla, then carries them along with the bone
-  const holder=(parent,rel,at)=>{const hold=new THREE.Group(),m=at?at.clone():new THREE.Matrix4();if(rel)m.premultiply(rel);m.decompose(hold.position,hold.quaternion,hold.scale);parent.add(hold);A.items.push(hold);return hold;};
-  for(const id of ids){const c=COSMETICS.find(c=>c.id===id);if(!c)continue;
-    // the chimp's head is a bit taller than the old one, so hats sit higher
-    const lift=(c.slot||'hat')==='hat'&&c.id!=='doge'?.17:0;
-    if(c.gt){const on={head:holder(A.head,A.headRel,new THREE.Matrix4().makeTranslation(0,lift,0)),body:holder(A.g),armL:holder(A.arms[0].up,A.arms[0].rel),armR:holder(A.arms[1].up,A.arms[1].rel),lowL:holder(A.arms[0].low,A.arms[0].relLow),lowR:holder(A.arms[1].low,A.arms[1].relLow)};
-      gtParts(id).then(parts=>{for(const x of parts){x.mesh.frustumCulled=false;on[x.where].add(x.mesh);}});continue;}
-    const hold=holder(A.head,A.headRel,new THREE.Matrix4().compose(V(c.pos[0],c.pos[1]+lift,c.pos[2]),new THREE.Quaternion(),V(c.size,c.size,c.size)));hatModel(c,m=>hold.add(m));}}
+  const holder=(parent,rel,at,onHead)=>{const hold=new THREE.Group(),m=at?at.clone():new THREE.Matrix4();if(rel)m.premultiply(rel);m.decompose(hold.position,hold.quaternion,hold.scale);parent.add(hold);A.items.push(hold);
+    if(onHead){hold.userData.onHead=true;hold.visible=!A.noHead;}return hold;};
+  for(const c of worn){
+    if(c.gt){const on={head:holder(A.head,A.headRel,null,true),body:holder(A.g),armL:holder(A.arms[0].up,A.arms[0].rel),armR:holder(A.arms[1].up,A.arms[1].rel),lowL:holder(A.arms[0].low,A.arms[0].relLow),lowR:holder(A.arms[1].low,A.arms[1].relLow)};
+      gtParts(c.id).then(parts=>{for(const x of parts){x.mesh.frustumCulled=false;on[x.where].add(x.mesh);}});continue;}
+    // our own hats: how far each one is moved to sit on this head
+    const lift={santa:.08,wizard:.12}[c.id]||0;
+    const hold=holder(A.head,A.headRel,new THREE.Matrix4().compose(V(c.pos[0],c.pos[1]+lift,c.pos[2]),new THREE.Quaternion(),V(c.size,c.size,c.size)),true);hatModel(c,m=>hold.add(m));}}
+// ---- fitting the clothes: the gorilla file says how far out its body, arms and head reach, and each piece is moved out to there ----
+const around=(rows,i,a)=>{i=Math.max(0,Math.min(rows.length-1.001,i));const n=rows[0].length,j=(a/(Math.PI*2)%1+1)%1*n,i0=Math.floor(i),j0=Math.floor(j),fi=i-i0,fj=j-j0,g=(p,q)=>rows[p][q%n];
+  return(g(i0,j0)*(1-fj)+g(i0,j0+1)*fj)*(1-fi)+(g(i0+1,j0)*(1-fj)+g(i0+1,j0+1)*fj)*fi;};
+function fitClothes(c,where,geo){const F=APE.fit,p=geo.attributes.position,v=V();if(!F||!F.torso)return;
+  const each=f=>{for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);f(v);p.setXYZ(i,v.x,v.y,v.z);}p.needsUpdate=true;geo.computeBoundingBox();geo.computeBoundingSphere();};
+  const chest=(y,x,z)=>around(F.torso.r,(y-F.torso.y0)/F.torso.dy,Math.atan2(x,z));
+  if(where!=='head'&&where!=='body'){ // sleeves: shortened to these arms, then fitted round them
+    each(v=>{const side=Math.sign(v.x);let x=Math.abs(v.x);if(x>.41)x=.41+(x-.41)*(F.wrist+.06-.41)/(3.7-.41);v.x=side*x;
+      const dy=v.y-F.arm.y,r=Math.hypot(dy,v.z),t=Math.max(0,Math.min(F.arm.r.length-1.001,(x-F.arm.x0)/F.arm.dx)),i=Math.floor(t),R=F.arm.r[i]+(F.arm.r[i+1]-F.arm.r[i])*(t-i)+.05;
+      if(x>.55&&r<R&&r>.001){v.y=F.arm.y+dy*R/r;v.z*=R/r;}});return;}
+  if(where==='body'){
+    if(c.slot==='shirt'||c.slot==='neck'&&c.id!=='bowtie'){const gap=c.slot==='neck'?.085:.06;
+      each(v=>{if(v.y<.3||v.y>2.1||Math.abs(v.x)>1)return;const r=Math.hypot(v.x,v.z),R=chest(v.y,v.x,v.z)+gap;if(r<R&&r>.001){v.x*=R/r;v.z*=R/r;}});}
+    else if(c.slot==='pin'||c.id==='bowtie'){ // stiff things move forward in one piece, so they keep their shape
+      let out=0;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);out=Math.max(out,chest(v.y,v.x,v.z)+(c.slot==='pin'?.085:.1)-Math.hypot(v.x,v.z));}
+      each(v=>{v.z-=out;});}
+    return;}
+  // on the head
+  if(c.id==='goldenhead')return;
+  const h=F.head,centre=V(...h.c);
+  if(c.slot==='hat'){geo.computeBoundingBox();const b=geo.boundingBox,low=c.box.min.y,wide=c.box.max.x-c.box.min.x,lift=low>2.45?(wide<.7?2.88:2.66)-low:0;each(v=>{v.y+=lift;});}
+  each(v=>{const d=v.clone().sub(centre),r=d.length();if(r<.001)return;const R=around(h.r,(Math.asin(d.y/r)/Math.PI+.5)*(h.r.length-1),Math.atan2(d.x,d.z))+(/mask/.test(c.id)?.075:.025);
+    if(r<R)v.copy(centre).addScaledVector(d,R/r);});}
 function aimBone(bone,child,to){bone.updateWorldMatrix(true,true);const p=bone.getWorldPosition(V()),cur=child.getWorldPosition(V()).sub(p).normalize(),want=to.clone().sub(p).normalize();
   const q=new THREE.Quaternion().setFromUnitVectors(cur,want),mine=bone.getWorldQuaternion(new THREE.Quaternion()),up=bone.parent.getWorldQuaternion(new THREE.Quaternion()).invert();
   bone.quaternion.copy(up.multiply(q).multiply(mine));}
 // stand the gorilla under a head, with its arms reaching to the hands (or hanging when there are none)
-function poseApe(A,at,e,yaw_,tip,hl,hr){const s=Math.max(.3,Math.min(.45,e/3.27));A.g.scale.setScalar(s);A.g.rotation.set(0,yaw_,0);A.g.position.set(at.x,at.y-e,at.z);
-  if(!A.ready)return;A.g.updateMatrixWorld(true);
-  A.arms.forEach((a,i)=>{const side=i?1:-1,held=[hl,hr][i];
-    a.up.quaternion.copy(a.rest[0]);a.low.quaternion.copy(a.rest[1]);a.up.updateWorldMatrix(true,true);
-    const from=a.up.getWorldPosition(V()),elbow=a.low.getWorldPosition(V()),L1=elbow.distanceTo(from),L2=a.hand.getWorldPosition(V()).distanceTo(elbow);
-    const target=held||V(side*.3,-1,-.25).normalize().multiplyScalar((L1+L2)*.82).applyAxisAngle(UP,yaw_).add(from),to=target.clone().sub(from),d=Math.max(Math.abs(L1-L2)+.02,Math.min(L1+L2-.02,to.length())),n=to.normalize();
+// hq, if given, is which way each controller is turned, so the hands turn with your wrists
+const GRIP=[-1,1].map(side=>{const rest=new THREE.Matrix4().makeBasis(V(side,0,0),V(0,0,-1),V(0,-1,0)),held=new THREE.Matrix4().makeBasis(V(0,0,-1),V(0,1,0),V(-side,0,0));
+  return new THREE.Quaternion().setFromRotationMatrix(held.multiply(rest.transpose()));});
+function poseApe(A,at,e,yaw_,tip,hl,hr,size,hq){const s=size||Math.max(.3,Math.min(.45,e/3.27));A.g.scale.setScalar(s);A.g.rotation.set(0,yaw_,0);A.g.position.set(at.x,at.y-e,at.z);
+  if(!A.ready)return;
+  { // the legs step as fast as the gorilla is really moving
+    const now=performance.now(),g=A.gait||(A.gait={t:now,x:at.x,z:at.z,p:0,a:0}),dt=(now-g.t)/1000;
+    if(dt>.008){const d=Math.hypot(at.x-g.x,at.z-g.z),jumped=d>1;g.a+=((jumped?0:Math.min(1,Math.max(0,d/dt-.15)/1.2))-g.a)*Math.min(1,dt*8);if(!jumped)g.p+=d/(s*.2);g.t=now;g.x=at.x;g.z=at.z;}
+    A.legs.forEach((leg,i)=>{leg.rotation.x=Math.sin(g.p+i*Math.PI)*.75*g.a;});}
+  A.g.updateMatrixWorld(true);
+  A.arms.forEach((a,i)=>{const side=i?1:-1,held=[hl,hr][i],turned=hq&&hq[i];
+    a.up.quaternion.copy(a.rest[0]);a.low.quaternion.copy(a.rest[1]);a.low.position.copy(a.len[0]);a.hand.position.copy(a.len[1]);a.hand.quaternion.identity();a.up.updateWorldMatrix(true,true);
+    const from=a.up.getWorldPosition(V()),elbow=a.low.getWorldPosition(V());let L1=elbow.distanceTo(from),L2=a.hand.getWorldPosition(V()).distanceTo(elbow);
+    let target;
+    if(held){ // your hand is the middle of the palm; the wrist is just behind it
+      const fingers=turned?V(0,0,-1).applyQuaternion(turned):held.clone().sub(from).normalize();target=held.clone().addScaledVector(fingers,-.22*s);}
+    else target=V(side*.34,-1,-.5).normalize().multiplyScalar((L1+L2)*.66).applyAxisAngle(UP,yaw_).add(from); // hanging: elbows out, hands clear of the floor
+    const to=target.clone().sub(from),far=to.length(),long=Math.min(1.4,Math.max(1,far/((L1+L2)*.97))); // arms stretch a little to reach your hand
+    if(long>1){a.low.position.multiplyScalar(long);a.hand.position.multiplyScalar(long);L1*=long;L2*=long;}
+    const d=Math.max(Math.abs(L1-L2)+.02,Math.min(L1+L2-.005,far)),n=to.normalize();
     const pole=V(side*.8,-.4,.6).applyAxisAngle(UP,yaw_);pole.addScaledVector(n,-pole.dot(n)).normalize();
     const c=(L1*L1+d*d-L2*L2)/(2*L1*d),mid=from.clone().addScaledVector(n,L1*c).addScaledVector(pole,L1*Math.sqrt(Math.max(0,1-c*c)));
-    aimBone(a.up,a.low,mid);aimBone(a.low,a.hand,from.clone().addScaledVector(n,d));});
+    aimBone(a.up,a.low,mid);aimBone(a.low,a.hand,from.clone().addScaledVector(n,d));
+    if(turned){a.low.updateWorldMatrix(true,false);a.hand.quaternion.copy(a.low.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(turned).multiply(GRIP[i]));}});
   A.head.quaternion.copy(A.headRest);A.head.updateWorldMatrix(true,true);
   const right=V(1,0,0).applyAxisAngle(UP,yaw_),q=new THREE.Quaternion().setFromAxisAngle(right,Math.max(-.7,Math.min(.7,tip))),mine=A.head.getWorldQuaternion(new THREE.Quaternion()),up=A.head.parent.getWorldQuaternion(new THREE.Quaternion()).invert();
-  A.head.quaternion.copy(up.multiply(q).multiply(mine));}
+  A.head.quaternion.copy(up.multiply(q).multiply(mine));
+  A.g.updateMatrixWorld(true);}
 // ---- the wall behind you in the lobby: mirror, settings screen and the way to the city ----
 const WALL_Z=2.75;
 {const w=new THREE.Mesh(new THREE.BoxGeometry(5,2.8,.12),new THREE.MeshLambertMaterial({color:0xdff6ff}));w.position.set(-1.8,1.4,WALL_Z+.06);roomG.add(w);
@@ -1041,16 +1094,34 @@ function flatSign(parent,w,h,cw,ch,x,y,z,ry=Math.PI){const c=document.createElem
   const slab=new THREE.Mesh(new THREE.BoxGeometry(w+.07,h+.07,.04),new THREE.MeshPhongMaterial({color:0x2b4a5e,specular:0xaaccdd,shininess:80}));slab.position.z=-.024;m.add(slab);return{m,t,c:c.getContext('2d')};}
 function words(s,lines){const c=s.c;c.textAlign='center';c.textBaseline='middle';for(const [t,x,y,size,color] of lines){c.fillStyle=color||'#fff';c.font='bold '+size+'px Game,system-ui';c.fillText(t,x,y,s.c.canvas.width-16);}s.t.needsUpdate=true;}
 function fade(s,a,b){const c=s.c,g=c.createLinearGradient(0,0,0,c.canvas.height);g.addColorStop(0,a);g.addColorStop(1,b);c.fillStyle=g;c.fillRect(0,0,c.canvas.width,c.canvas.height);}
-const myApe=ape();myApe.g.visible=false;
+const myApe=ape();myApe.g.visible=false; // the one in the mirror
+const selfApe=ape();selfApe.g.visible=false;showHead(selfApe,false); // the one you see when you look down
+let selfYaw=0,stride=0;
+function selfView(dt){selfApe.g.visible=selfApe.ready&&!MOD.banned;if(!selfApe.g.visible)return;
+  const vr=renderingVR,q=vr?headQ:cam.quaternion,look=new THREE.Euler().setFromQuaternion(q,'YXZ'),eye=rig.position.clone().add(head);
+  // the body follows your head once you look far enough to one side
+  const turn=Math.atan2(Math.sin(look.y-selfYaw),Math.cos(look.y-selfYaw));
+  if(Math.abs(turn)>.7)selfYaw=look.y-Math.sign(turn)*.7;else selfYaw+=turn*Math.min(1,dt*3);
+  const size=vr?Math.max(.3,Math.min(.45,(head.y-drop)/3.27)):.34,at=V(0,0,.62*size).applyAxisAngle(UP,selfYaw).add(eye);
+  if(selfApe.neck)selfApe.neck.scale.set(.9,.4,.9); // no neck stump under your chin
+  let l=null,r=null,hq=null;
+  if(vr){const left=Math.max(0,hands.findIndex(h=>h.on&&h.src&&h.src.handedness==='left')),both=[left,1-left];
+    [l,r]=both.map(i=>hands[i].on?hands[i].mesh.position:null);hq=both.map(i=>hands[i].on?lasers[i].c.getWorldQuaternion(new THREE.Quaternion()):null);}
+  else{ // no controllers: your arms are held out in front, and swing as you go
+    const speed=Math.min(1,Math.hypot(vel.x,vel.z)/3);stride+=dt*speed*11;
+    const aim=new THREE.Euler(look.x*.55,look.y,0,'YXZ');
+    [l,r]=[-1,1].map(side=>V(side*.27,-.37+Math.sin(stride+side*1.57)*.035*speed,-.46+Math.cos(stride+side*1.57)*.05*speed).applyEuler(aim).add(eye));}
+  for(const t of selfApe.tufts||[])if(t.name==='Tufts_torso')t.visible=false; // loose hair this close to your eyes looks like spikes
+  poseApe(selfApe,at,2.98*size,selfYaw,0,l,r,size,hq);} // your shoulders sit a bit low, out of the way of your eyes
 const mirror=new THREE.Reflector(new THREE.PlaneGeometry(1.5,1.9),{textureWidth:512,textureHeight:648,color:0x808a90});
 mirror.position.set(-1.8,1.05,WALL_Z-.012);mirror.rotation.y=Math.PI;roomG.add(mirror);
 {const f=new THREE.Mesh(new THREE.PlaneGeometry(1.62,2.02),new THREE.MeshBasicMaterial({color:0x3ff0c5}));f.position.set(-1.8,1.05,WALL_Z-.006);f.rotation.y=Math.PI;roomG.add(f);}
 {const reflect=mirror.onBeforeRender;mirror.onBeforeRender=function(r,sc,c){if(mirrorOff)return;const at=rig.position.clone().add(head),vr=R.xr.isPresenting||renderingVR;
    const look=new THREE.Euler().setFromQuaternion(vr?headQ:cam.quaternion,'YXZ'),on=i=>vr&&hands[i].on?hands[i].mesh.position:null;
    const left=hands.findIndex(h=>h.on&&h.src&&h.src.handedness==='left'),li=left<0?0:left;
-   poseApe(myApe,at,head.y-(vr?drop:0),look.y,look.x,on(li),on(1-li));myApe.g.visible=true;myApe.g.updateMatrixWorld(true);
+   poseApe(myApe,at,head.y-(vr?drop:0),look.y,look.x,on(li),on(1-li));myApe.g.visible=true;myApe.g.updateMatrixWorld(true);const self=selfApe.g.visible;selfApe.g.visible=false;
    const shown=hands.map(h=>h.mesh.visible);hands.forEach(h=>{h.mesh.visible=false;});
-   reflect.call(this,r,sc,c);myApe.g.visible=false;hands.forEach((h,i)=>{h.mesh.visible=shown[i];});};}
+   reflect.call(this,r,sc,c);myApe.g.visible=false;selfApe.g.visible=self;hands.forEach((h,i)=>{h.mesh.visible=shown[i];});};}
 const setScreen=flatSign(roomG,1.15,.86,512,384,-3.45,1.3,WALL_Z-.012);buildPC();
 const cityDoor=flatSign(roomG,.95,2.05,256,552,-.2,1.03,WALL_Z-.012);
 {const c=cityDoor.c;fade(cityDoor,'#7fd4ff','#eafff2');c.fillStyle='#2a8fd8';[[20,210,60],[90,150,70],[168,250,66]].forEach(([x,y,w])=>{c.fillRect(x,y,w,500-y);c.fillStyle='#bfe9ff';for(let j=y+14;j<480;j+=30)for(let i=x+9;i<x+w-12;i+=20)c.fillRect(i,j,10,16);c.fillStyle='#2a8fd8';});
@@ -1059,7 +1130,7 @@ const lobbyHint=flatSign(roomG,.72,.14,720,140,.34,1.58,-.17,0);
 fade(lobbyHint,'#0d3550','#0d3550');words(lobbyHint,[['TURN AROUND',360,42,46,'#7dffb0'],['mirror · city',360,100,38]]);
 function drawStyle(){const s=setScreen,c=s.c;wallpaper(c,512,384);pane(c,62,20,388,344,'rgba(234,250,255,.86)');words(s,[['SETTINGS',256,48,56,'#08324a'],['tap here to change',256,104,30,'#08324a'],['YOUR COLOUR',150,190,30,'#08324a'],['🪙 '+STYLE.coins+' coins',256,316,48,'#8a5a00']]);
   c.fillStyle=STYLE.col===-1?'#6e6e76':'#'+(FIN[STYLE.col]?FIN[STYLE.col].show:STYLE.col).toString(16).padStart(6,'0');c.fillRect(290,150,150,80);c.lineWidth=6;c.strokeStyle='#08324a';c.strokeRect(290,150,150,80);s.t.needsUpdate=true;
-  hands.forEach(h=>h.mesh.children[0].material.color.setHex(STYLE.col===-1?0x6e6e76:FIN[STYLE.col]?FIN[STYLE.col].show:STYLE.col));apeColor(myApe,STYLE.col);dress(myApe,STYLE.wear);coinTag.textContent='🪙 '+STYLE.coins;}
+  hands.forEach(h=>h.mesh.children[0].material.color.setHex(STYLE.col===-1?0x6e6e76:FIN[STYLE.col]?FIN[STYLE.col].show:STYLE.col));for(const A of [myApe,selfApe]){apeColor(A,STYLE.col);dress(A,STYLE.wear);}coinTag.textContent='🪙 '+STYLE.coins;}
 const coinTag=document.createElement('div');coinTag.style.cssText='position:fixed;right:12px;top:8px;font:700 18px Game,system-ui;background:rgba(5,25,45,.7);padding:6px 12px;border-radius:8px;pointer-events:none;z-index:5';document.body.appendChild(coinTag);
 const hex=c=>c===-1?'#6e6e76':'#'+c.toString(16).padStart(6,'0');
 function setColor(c){STYLE.col=c;save_('aeroColor',c);drawStyle();colorPanel();}
@@ -1312,7 +1383,7 @@ function flyVR(dt){const axis=side=>{const h=hands.find(h=>h.on&&h.src&&h.src.ha
   const [x,z]=axis('left'),up=-axis('right')[1],dz=v=>Math.abs(v)<.2?0:v,look=new THREE.Euler().setFromQuaternion(headQ,'YXZ').y;
   const d=V(dz(x),0,dz(z)).applyAxisAngle(UP,look).multiplyScalar(7);d.y=dz(up)*5;vel.lerp(d,1-Math.exp(-10*dt));rig.position.addScaledVector(vel,dt);
   rig.position.add(collide(head.clone().add(rig.position),.2));
-  for(const h of hands){h.anchor=h.last=null;h.mesh.visible=h.on;if(!h.on)continue;h.mesh.quaternion.copy(rig.quaternion).multiply(h.grip.quaternion);h.mesh.position.copy(h.grip.position).applyQuaternion(rig.quaternion).add(rig.position);}
+  for(const h of hands){h.anchor=h.last=null;h.mesh.visible=h.on&&!selfApe.ready;if(!h.on)continue;h.mesh.quaternion.copy(rig.quaternion).multiply(h.grip.quaternion);h.mesh.position.copy(h.grip.position).applyQuaternion(rig.quaternion).add(rig.position);}
   hist=[];wasPlanted=false;}
 const phoneButton=document.createElement('button');phoneButton.textContent='📱 Phone (P)';phoneButton.style.cssText='position:fixed;right:12px;top:48px;font:700 16px Game,system-ui;padding:8px 12px;border:0;border-radius:8px;background:#ffd91a;color:#222;z-index:6;display:none';
 phoneButton.onclick=()=>openPhone(!MOD.open);document.body.appendChild(phoneButton);
@@ -1353,7 +1424,7 @@ show(true);
 let held=false;
 function menuButton(){const down=hands.some(h=>{const b=h.on&&h.src&&h.src.gamepad&&h.src.gamepad.buttons;return b&&((b[4]&&b[4].pressed)||(b[5]&&b[5].pressed));});if(down&&!held&&playing)show(true);held=down;}
 let last=0;R.setAnimationLoop((t,frame)=>{const dt=Math.min(.033,(t-last)/1000)||.016,real=Math.min(.12,(t-last)/1000)||.016;last=t;
-try{renderingVR=!!frame;if(frame){const l=frame.session.renderState.baseLayer;if(l&&l.fixedFoveation<1)l.fixedFoveation=1;}if(frame)moveVR(dt,frame);else{for(let left=real;left>.001;left-=.033)moveFlat(Math.min(.033,left));autoFast(real);}epicStep(dt,t);huntStep(dt);scenerySync(t);pokePad();if(parkG.visible)animatePark(t,rig.position);keepInside();if(frame)menuButton();tagHud();if(window.PRIV)PRIV.step();gfxStep(t);REAL.tick(t,scene,R);itemsStep(t,dt);dreamStep(t,dt);dreamLights();sunStep(t,dt);storyStep(dt);polishStep(dt);chessStep(t,dt);backStep();poolStep(dt);styleStep();modStep(dt);hudStep(dt);nameBtn.visible=micBtn.visible=!playing;if(egyptG.visible)animateEgypt(t,head.clone().add(rig.position));touchUI();aim(!!frame);}catch(e){console.error(e);trouble(e.message);}R.render(scene,cam);blackCheck(t);});
+try{renderingVR=!!frame;if(frame){const l=frame.session.renderState.baseLayer;if(l&&l.fixedFoveation<1)l.fixedFoveation=1;}if(frame)moveVR(dt,frame);else{for(let left=real;left>.001;left-=.033)moveFlat(Math.min(.033,left));autoFast(real);}epicStep(dt,t);huntStep(dt);scenerySync(t);pokePad();if(parkG.visible)animatePark(t,rig.position);keepInside();if(frame)menuButton();tagHud();if(window.PRIV)PRIV.step();gfxStep(t);REAL.tick(t,scene,R);itemsStep(t,dt);dreamStep(t,dt);dreamLights();sunStep(t,dt);storyStep(dt);polishStep(dt);chessStep(t,dt);backStep();poolStep(dt);styleStep();selfView(dt);modStep(dt);hudStep(dt);nameBtn.visible=micBtn.visible=!playing;if(egyptG.visible)animateEgypt(t,head.clone().add(rig.position));touchUI();aim(!!frame);}catch(e){console.error(e);trouble(e.message);}R.render(scene,cam);blackCheck(t);});
 // on a computer too slow for HIGH, switch to FAST by itself (only if you never picked one)
 let slow=0,seen=0,chosen=null;try{chosen=localStorage.getItem('aeroGfx');}catch(e){}
 function autoFast(s){if(chosen!==null||!high||document.hidden)return;seen+=s;if(seen<6)return;slow=s>.045?slow+s:Math.max(0,slow-s);if(slow>3){setQuality(false);chosen='fast';toast('Switched to FAST graphics');}}
