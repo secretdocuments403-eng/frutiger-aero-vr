@@ -207,7 +207,11 @@ function build(L,a){plan(a);if(a.g)return a;const th=T[a.theme],{N,cell:C,rows,o
   // the street carries on past its own edge: copies that step round with you
   if(a.wrap)a.tiles=[0,1,2].map(()=>{const c=new THREE.Group();fixed.forEach(o=>{if(!o.isInstancedMesh)return c.add(o.clone());const n=new THREE.InstancedMesh(o.geometry,o.material,o.count);n.instanceMatrix=o.instanceMatrix;c.add(n);if(o.userData.mid){n.userData.mid=o.userData.mid;far.push([n,c]);}});const l=new THREE.InstancedMesh(loose.geometry,loose.material,loose.count);l.instanceMatrix=loose.instanceMatrix;l.frustumCulled=false;c.add(l);g.add(c);return c;});});
  // the playground from the photo: slides, climbing arches and swings
- if(th.play){const tube=(pts,color,rad)=>{const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>V(...p))),24,rad,8,false),light(new THREE.MeshBasicMaterial({color}),th,a,occ));g.add(m);};
+ // the playground model (by Tetiana_Andronova), snowed on: faces that look up are white
+ if(th.play){const spots=[];const open9=(i,j)=>[-1,0,1].every(x=>[-1,0,1].every(y=>a.rows[j+y]&&a.rows[j+y][i+x]==='.'));
+  for(const [i,j] of a.open){if((i*13+j*7)%11||!open9(i,j)||keep.has(i+','+j)||spots.some(([x,y])=>Math.hypot(x-i,y-j)<7))continue;spots.push([i,j]);if(spots.length>9)break;}
+  playModel(model=>spots.forEach(([i,j],n)=>{const o=model.clone();o.position.set(ox+(i+.5)*C,.02,oz+(j+.5)*C);o.rotation.y=n%4*Math.PI/2;o.traverse(m=>{if(m.isMesh)m.material=m.material.map(q=>light(new THREE.MeshBasicMaterial({map:q.map,color:q.color,alphaTest:q.alphaTest,side:THREE.DoubleSide}),th,a,occ));});g.add(o);}));}
+ if(false){const tube=(pts,color,rad)=>{const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>V(...p))),24,rad,8,false),light(new THREE.MeshBasicMaterial({color}),th,a,occ));g.add(m);};
   let n=0;for(const [i,j] of a.open){if((i*13+j*7)%61||keep.has(i+','+j)||n>16)continue;const x=ox+(i+.5)*C,z=oz+(j+.5)*C,kind=n++%3;
    if(kind===0){tube([[x-1.6,0,z],[x-1.4,1.9,z],[x,2.4,z],[x+1.4,1.9,z],[x+1.6,0,z]],0xc8d4e8,.08);for(let k=-2;k<=2;k++)tube([[x+k*.5,2.3-k*k*.1,z-.5],[x+k*.5,2.3-k*k*.1,z+.5]],0xd86a5a,.04);}
    else if(kind===1){tube([[x-1.5,.15,z],[x-.6,.5,z],[x+.5,1.6,z],[x+1,2,z]],0xc87ad0,.22);for(const s of [-.3,.3]){tube([[x+1,2,z+s],[x+1.7,0,z+s]],0xf0c830,.06);tube([[x+1,2,z+s],[x+1,3,z+s],[x+1.5,2.4,z+s]],0xd83a3a,.05);}}
@@ -226,6 +230,16 @@ function build(L,a){plan(a);if(a.g)return a;const th=T[a.theme],{N,cell:C,rows,o
  a.things=a.spots.map((p,i)=>{const [x,z]=at(a,p),o=relic(['key',0,1,2][(L.id+i)%4]);if(L.id===3)o.copy(relic('key'));bloomAt(o,0,0,0,1.6,[0xffe080,0x80f0ff,0xff90d0,0x90ff90][(a.k+i)%4],.7);o.position.set(x,1.15,z);g.add(o);return o;});
  occ.needsUpdate=true;return a;}
 function fill2(q,c){q.fillStyle=c;q.fillRect(0,0,256,320);q.strokeStyle='#ffffffaa';q.lineWidth=8;q.strokeRect(8,8,240,304);}
+
+// loaded once. Each mesh gets two materials: its own, dimmed for night, and snow for the tops
+let playAsked=null;
+function playModel(use){if(!playAsked)playAsked=new Promise((ok,no)=>{const l=new THREE.GLTFLoader();l.setMeshoptDecoder(MeshoptDecoder);l.load('models/playground.glb',f=>{
+  f.scene.updateMatrixWorld(true);f.scene.traverse(o=>{if(!o.isMesh)return;const geo=o.geometry,ix=geo.index.array,p=geo.attributes.position,up=[],rest=[],A=V(),B=V(),C_=V(),n=V(),e=V();
+   for(let i=0;i<ix.length;i+=3){A.fromBufferAttribute(p,ix[i]);B.fromBufferAttribute(p,ix[i+1]);C_.fromBufferAttribute(p,ix[i+2]);n.subVectors(B,A).cross(e.subVectors(C_,A)).transformDirection(o.matrixWorld);(n.y>.75?up:rest).push(ix[i],ix[i+1],ix[i+2]);}
+   geo.setIndex(rest.concat(up));geo.clearGroups();geo.addGroup(0,rest.length,0);geo.addGroup(rest.length,up.length,1);const m=o.material,map=m.map||m.emissiveMap||null;if(map)map.encoding=THREE.LinearEncoding;
+   o.material=[{map,color:new THREE.Color(map?0x8a92b0:0x505870),alphaTest:.3},{map:null,color:new THREE.Color(0xaab6d8),alphaTest:0}];});
+  ok(f.scene);},undefined,no);});
+ playAsked.then(use).catch(e=>{playAsked=null;console.error(e);});}
 
 // ---------- chapter 5's monster: tall, thin, carrying the red light ----------
 const lamplighter=new THREE.Group();lamplighter.visible=false;monster.add(lamplighter);

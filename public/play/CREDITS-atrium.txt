@@ -8,3 +8,11 @@ Band and round stage (public/play/models/stage.glb):
 https://sketchfab.com/3d-models/fnaf-sb-stage-showtime-09f4ef41a91e455f8ec0ebdab6249871
 CC-BY 4.0 (http://creativecommons.org/licenses/by/4.0/)
 Changes: walls, curtain and floor removed, simplified and compressed, scaled down.
+
+All CC-BY 4.0 (http://creativecommons.org/licenses/by/4.0/), changed: simplified, compressed, rescaled.
+- "Level 37: Flooded Tiled Complex" by Blenderust (public/play/models/level37.glb)
+  https://sketchfab.com/3d-models/level-37-flooded-tiled-complex-fdc730ebac5b4c6aa9f620e5e405e84f
+- "[UPDATE] Dirt Road Through Forest" by 99.Miles (public/play/models/forest.glb; hills flattened)
+  https://sketchfab.com/3d-models/update-dirt-road-through-forest-c4676cdf7715484382400ff63faffd45
+- "Playground" by Tetiana_Andronova (public/play/models/playground.glb; fence and ground removed, snow added)
+  https://sketchfab.com/3d-models/playground-7901a2157cd94deda3d1e9621f9f04fc

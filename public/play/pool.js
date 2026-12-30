@@ -612,6 +612,7 @@ function backToStart(){const [x,z]=POOL_START;rig.position.x=x-head.x;rig.positi
 function sfxAt(list){const a=sounds();if(a)list(a);}
 function coins(n,why){STYLE.coins+=n;save_('aeroCoins',STYLE.coins);drawStyle();toast('+'+n+' coins: '+why);}
 window.poolStep=function(dt){const on=playing&&level===11;if(!on){leaveDeep();leaveLong();body.visible=false;cam2d.style.display='none';if(S.wasOn){S.wasOn=false;waveSound(0);blur.style.display='none';S.ride=null;}return;}
+ if(window.L37&&L37.on){S.wasOn=true;hunt.safe=6;body.visible=false;cam2d.style.display='none';waveSound(.25);L37.step();return;}
  S.wasOn=true;S.clock+=dt;const t=S.clock;if(S.seed!==NET.seed)setSeed();
  const x=rig.position.x+head.x,z=rig.position.z+head.z,zone=S.ride?'hall':zoneOf(x,z),want=zone==='deep'&&DEEP?DEEP.th.look:LOOK[zone]||LOOK.south,k=Math.min(1,dt*1.8),feel=(a,b)=>{const dx=x-a,dz=z-b;return dx*dx+dz*dz;};
  for(const key of ['light','lantern','near','far','expo'])now[key]+=(want[key]-now[key])*k;now.fog.lerp(tmp.set(want.fog),k);

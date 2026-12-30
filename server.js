@@ -69,7 +69,7 @@ function notify(c){const now=Date.now();
   fetch(HOOK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({content,allowed_mentions:{parse:['everyone']}})})
     .then(r=>{if(!r.ok)console.log('discord notice refused: '+r.status);}).catch(()=>console.log('discord notice failed'));}
 // every level has its own room, and every private code has its own set of them. '' is the public one
-const LEVELS=[0,1,2,3,4,5,6,7,8,9,10,11,12],rooms=new Map();
+const LEVELS=[0,1,2,3,4,5,6,7,8,9,10,11,12,13],rooms=new Map();
 const fresh=()=>({start:0,it:0,cool:0,got:[],seed:1+Math.floor(Math.random()*1e6),mon:null,empty:0,done:0});
 function roomFor(code,n){const k=code+':'+n;let r=rooms.get(k);if(!r){r=Object.assign(fresh(),{code,n});rooms.set(k,r);}return r;}
 const codeOf=v=>String(v||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,8);
@@ -132,7 +132,7 @@ function step(){const now=Date.now();
     if(!list.length){if(!room.empty)room.empty=now;else if(now-room.empty>10000)rooms.delete(key);continue;}
     room.empty=0;if(!room.start)room.start=now;
     if(room.done&&now-room.done>9000){room.done=0;room.got=[];room.mon=null;room.seed=1+Math.floor(Math.random()*1e6);}
-    if(n>2)continue;
+    if(n>2&&n!==13)continue;
     const playing_=list.filter(c=>!c.state.god);
     if(playing_.length<2){room.it=0;continue;}
     let it=playing_.find(c=>c.id===room.it);
