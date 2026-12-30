@@ -2660,6 +2660,10 @@ async function enterVR(){if(starting||R.xr.isPresenting)return;starting=true;let
  catch(e){console.error(e);gate.remove();if(session)session.end().catch(()=>{});vrText('VR failed ('+e.name+'). Tap to retry');}
  finally{starting=false;}}
 btn.onclick=enterVR;
+// the phone app has no VR in it: on a headset, say so and say what to do instead of just showing a flat picture
+if(location.hostname==='appassets.androidplatform.net'&&/Quest|Oculus/i.test(navigator.userAgent)){const n=document.createElement('button');
+  n.innerHTML='This app can\'t do VR.<br><br>For real VR, open the headset\'s Browser and go to<br><b>frutiger-aero-vr-y3ir.onrender.com/play</b><br><br><small>Tap to play flat anyway</small>';
+  n.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:11;font-size:26px;line-height:1.4';n.onclick=()=>n.remove();document.body.appendChild(n);}
 // opened from the Quest app: go straight into VR, as tapping the app's icon counts as the tap. If it is refused, the big button is still there
 if(/[?&]app=quest\b/.test(location.search)&&navigator.xr)addEventListener('load',async()=>{try{
   if(starting||!await navigator.xr.isSessionSupported('immersive-vr'))return;starting=true;await useSession(await navigator.xr.requestSession('immersive-vr',opts));}
