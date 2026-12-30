@@ -1,0 +1,31 @@
+# Builds the Quest VR app. It only runs for pushes to the quest-app branch.
+name: Quest app
+on:
+  push:
+    branches: [quest-app]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build the app
+        run: bash quest/build.sh > quest/build.log 2>&1
+      - name: Save the app and the log
+        if: always()
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -f quest/build.log
+          git add -f quest/out/app.apk || true
+          git commit -m "Quest app build result"
+          git push
